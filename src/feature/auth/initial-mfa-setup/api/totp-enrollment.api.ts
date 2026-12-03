@@ -6,7 +6,7 @@ import type {
 } from "../types/totp-enrollment.types";
 
 const TOTP_ENROLLMENT_ENDPOINT =
-  "initial-mfa-setup/totp/enroll";
+  "auth/initial-mfa-setup/totp/enroll";
 
 export function enrollTotp(
   payload: TotpEnrollmentRequest,

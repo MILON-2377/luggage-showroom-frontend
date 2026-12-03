@@ -6,7 +6,7 @@ import type {
 } from "../types/totp-verification.types";
 
 const TOTP_VERIFICATION_ENDPOINT =
-  "initial-mfa-setup/totp/verify";
+  "auth/initial-mfa-setup/totp/verify";
 
 export function verifyTotp(
   payload: TotpVerificationRequest,

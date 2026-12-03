@@ -120,3 +120,17 @@
     height: auto;
   }
 }
+
+
+[data-ui-scope="dashboard"] {
+  --background: #1a0b10;
+  --surface: #241016;
+  --surface-muted: #2e151d;
+  --foreground: #f8f1ee;
+  --muted-foreground: #c4aba4;
+  --border: #47232d;
+  --input: #47232d;
+  --ring: #e2c387;
+  --accent: #e2c387;
+  --destructive: #ef4444;
+}

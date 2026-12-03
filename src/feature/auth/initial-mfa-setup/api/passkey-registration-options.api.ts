@@ -6,7 +6,7 @@ import type {
 } from "../types/passkey-registration.types";
 
 const PASSKEY_REGISTRATION_OPTIONS_ENDPOINT =
-  "mfa/passkey/registration/options";
+  "auth/mfa/passkey/registration/options";
 
 export function requestPasskeyRegistrationOptions(
   payload: PasskeyRegistrationOptionsRequest,

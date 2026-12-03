@@ -2,7 +2,7 @@ import { adminFetch } from "@/src/lib/api/client";
 
 import type { ResendInitialMfaSetupRequest } from "../types/resend-initial-mfa-setup.types";
 
-const RESEND_INITIAL_MFA_SETUP_ENDPOINT = "initial-mfa-setup/resend";
+const RESEND_INITIAL_MFA_SETUP_ENDPOINT = "auth/initial-mfa-setup/resend";
 
 export function resendInitialMfaSetup(
   payload: ResendInitialMfaSetupRequest,

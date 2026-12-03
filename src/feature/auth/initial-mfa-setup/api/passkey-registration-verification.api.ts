@@ -6,7 +6,7 @@ import type {
 } from "../types/passkey-registration.types";
 
 const PASSKEY_REGISTRATION_VERIFICATION_ENDPOINT =
-  "mfa/passkey/registration/verify";
+  "auth/mfa/passkey/registration/verify";
 
 export function verifyPasskeyRegistration(
   payload: PasskeyRegistrationVerificationRequest,

@@ -5,7 +5,7 @@ import type {
   InitialMfaSetupResponse,
 } from "../types/initial-mfa-setup.types";
 
-const INITIAL_MFA_SETUP_ENDPOINT = "initial-mfa-setup";
+const INITIAL_MFA_SETUP_ENDPOINT = "auth/initial-mfa-setup";
 
 export function initialMfaSetup(
   payload: InitialMfaSetupRequest,
