@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "predev": "node scripts/generate-pencil-photos.mjs",
+    "prebuild": "node scripts/generate-pencil-photos.mjs",
+    "sync:pencil": "node scripts/generate-pencil-photos.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

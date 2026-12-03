@@ -25,9 +25,12 @@ import {
   VolumeX,
   Check,
   ImageOff,
+  ZoomIn,
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { useLanguage } from "@/src/providers";
+import { pencilPhotos } from "../data/pencil-photos.generated";
+import { CustomizationPhotoPreview, type PhotoPreviewHandle } from "./CustomizationPhotoPreview";
 
 type Finish = "original" | "burgundy" | "black" | "beige" | "olive" | "silver";
 type ModelName = "camo" | "wristlet" | "pink";
@@ -45,11 +48,8 @@ export interface CustomizationSectionProps {
   autoPlay?: boolean;
   artworkSrc?: string;
 }
-export const defaultCustomizationBags: readonly CustomizationBag[] = [
-  { id: "camo", src: "/7.png", labelKey: "camo" },
-  { id: "wristlet", src: "/3.png", labelKey: "wristlet" },
-  { id: "pink", src: "/bag-closed-pink.png", labelKey: "pink" },
-];
+export const defaultCustomizationBags: readonly CustomizationBag[] = pencilPhotos;
+
 const finishes: { id: Finish; hex: string }[] = [
   { id: "original", hex: "#244bba" },
   { id: "burgundy", hex: "#792a3e" },
@@ -304,6 +304,8 @@ export default function CustomizationSection({
   const router = useRouter(),
     id = useId();
   const list = bags.length ? bags : defaultCustomizationBags;
+  const preview = useRef<PhotoPreviewHandle>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [selected, setSelected] = useState(0),
     [finish, setFinish] = useState<Finish>("original"),
     [feature, setFeature] = useState(2);
@@ -316,7 +318,8 @@ export default function CustomizationSection({
     [run, setRun] = useState(0);
   const root = useRef<HTMLElement>(null),
     frame = useRef<HTMLDivElement>(null),
-    stage = useRef<HTMLDivElement>(null);
+    stage = useRef<HTMLDivElement>(null),
+    thumbnailRail = useRef<HTMLDivElement>(null);
   const product = useRef<HTMLCanvasElement>(null),
     weather = useRef<HTMLCanvasElement>(null);
   const cache = useRef(new Map<string, Promise<Model>>()),
@@ -330,13 +333,22 @@ export default function CustomizationSection({
   const currentIndex = Math.min(selected, list.length - 1),
     bag = list[currentIndex];
   const bagName = (item: CustomizationBag) =>
-    item.name || motion.models[item.labelKey || "camo"];
+    item.name ||
+    (item.labelKey
+      ? motion.models[item.labelKey]
+      : `${t.productPage.categories.find((category) => category.id === "pencil")?.label ?? "Pencil cases"} ${list.indexOf(item) + 1}`);
   const finishName = (value: Finish) =>
     value === "original"
       ? motion.original
       : value === "burgundy"
         ? motion.burgundy
         : copy.colors[value];
+
+  useEffect(() => {
+    const rail = thumbnailRail.current;
+    const button = rail?.children[currentIndex] as HTMLElement | undefined;
+    if (rail && button) rail.scrollTo({ left: button.offsetLeft - rail.offsetLeft - (rail.clientWidth - button.clientWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }, [currentIndex, reduced]);
 
   const stopSound = useCallback(() => {
     audio.current?.nodes.forEach((node) => {
@@ -421,6 +433,12 @@ export default function CustomizationSection({
     if (!promise) {
       promise = loadModel(bag.src);
       cache.current.set(bag.src, promise);
+      // Bound memory while cycling through a large local photo library.
+      while (cache.current.size > 4) {
+        const oldest = cache.current.keys().next().value;
+        if (oldest === undefined) break;
+        cache.current.delete(oldest);
+      }
     }
     promise
       .then((value) => {
@@ -512,9 +530,9 @@ export default function CustomizationSection({
     function tick(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (model && visible && !paused && !reduced && !document.hidden)
+      if (model && visible && !paused && !previewOpen && !reduced && !document.hidden)
         time.current += dt;
-      const age = reduced || paused || !visible || document.hidden ? SETTLED : time.current,
+      const age = reduced || paused || previewOpen || !visible || document.hidden ? SETTLED : time.current,
         pose = arrival(age),
         shaking = age >= 0.12 && age < SETTLED;
       const mix = reduced
@@ -593,6 +611,7 @@ export default function CustomizationSection({
         model &&
         visible &&
         !paused &&
+        !previewOpen &&
         !reduced &&
         autoPlay &&
         automatic.current &&
@@ -617,6 +636,7 @@ export default function CustomizationSection({
     model,
     visible,
     paused,
+    previewOpen,
     reduced,
     autoPlay,
     currentIndex,
@@ -772,6 +792,8 @@ export default function CustomizationSection({
             </p>
             <div
               ref={stage}
+              onPointerEnter={event => { if (event.pointerType === "mouse") preview.current?.show(bag.src, bagName(bag), event.currentTarget); }}
+              onPointerLeave={() => preview.current?.leave()}
               className="relative isolate mt-4 aspect-[1.15/1] min-h-[330px] sm:min-h-[440px] lg:min-h-[520px]"
             >
               <Image
@@ -792,6 +814,7 @@ export default function CustomizationSection({
                   className="object-contain px-12 pb-20"
                 />
               )}
+              <Button variant="ghost" size="icon" aria-label={`${motion.photoPreview.open}: ${bagName(bag)}`} onClick={event => preview.current?.show(bag.src, bagName(bag), event.currentTarget, true)} className="absolute right-4 top-8 z-10 rounded-full border border-[#cfaf78] bg-[#fff5e2]/85 text-[#764431] shadow-md hover:bg-[#fff5e2]"><ZoomIn className="size-4" aria-hidden="true" /></Button>
               <canvas
                 ref={product}
                 role="img"
@@ -890,7 +913,8 @@ export default function CustomizationSection({
                 </div>
               </div>
               <div
-                className="mt-3 flex gap-3 overflow-x-auto pb-2"
+                ref={thumbnailRail}
+                className="relative mt-3 flex gap-3 overflow-x-auto pb-2"
                 role="group"
                 aria-label={motion.chooseBag}
               >
@@ -900,7 +924,9 @@ export default function CustomizationSection({
                     variant="ghost"
                     aria-label={bagName(item)}
                     aria-pressed={currentIndex === index}
-                    onClick={() => chooseBag(index)}
+                    onPointerEnter={event => { if (event.pointerType === "mouse") preview.current?.show(item.src, bagName(item), event.currentTarget); }}
+                    onPointerLeave={() => preview.current?.leave()}
+                    onClick={event => { chooseBag(index); preview.current?.show(item.src, bagName(item), event.currentTarget, true); }}
                     className={
                       "relative h-[82px] min-w-[90px] flex-1 rounded-2xl border p-2 transition-[background-color,transform] hover:-translate-y-1 motion-reduce:transform-none " +
                       (currentIndex === index
@@ -980,6 +1006,7 @@ export default function CustomizationSection({
           className="pointer-events-none absolute inset-0 z-40 h-full w-full"
         />
       </div>
+      <CustomizationPhotoPreview ref={preview} onOpenChange={setPreviewOpen} />
     </section>
   );
 }
