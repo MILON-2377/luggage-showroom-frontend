@@ -32,7 +32,7 @@ export function FormSection({
               {title}
             </h2>
             {badge && (
-              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--muted-foreground)]">
+              <span className="rounded-md border border-[#e2c387]/35 bg-[#e2c387]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#e2c387]">
                 {badge}
               </span>
             )}

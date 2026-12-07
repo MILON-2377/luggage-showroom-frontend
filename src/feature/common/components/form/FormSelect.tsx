@@ -28,7 +28,7 @@ export function FormSelect<T extends string = string>({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className={`flex h-9 w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--background)] pr-9 pl-3 text-sm text-[var(--foreground)] transition-colors outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-red-500 ${className}`}
+        className={`flex h-9 w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--background)] pr-9 pl-3 text-sm text-[var(--foreground)] transition-colors outline-none hover:border-[#e2c387]/40 focus:border-[#e2c387]/60 focus:ring-2 focus:ring-[#e2c387]/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-red-400 ${className}`}
         {...rest}
       >
         {placeholder && (

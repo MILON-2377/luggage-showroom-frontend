@@ -22,7 +22,7 @@ export function FormActions({
   statusText,
 }: FormActionsProps) {
   return (
-    <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-5 py-3.5 shadow-sm backdrop-blur-sm">
+    <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-5 py-3.5 shadow-lg backdrop-blur-sm">
       <div className="text-xs text-[var(--muted-foreground)]">
         {isSubmitting ? "Saving changes..." : statusText ?? ""}
       </div>
@@ -41,7 +41,11 @@ export function FormActions({
 
         {secondaryAction}
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="border border-[#e2c387]/50 bg-[#e2c387]/15 text-[#e2c387] hover:bg-[#e2c387]/25"
+        >
           {submitLabel}
         </Button>
       </div>

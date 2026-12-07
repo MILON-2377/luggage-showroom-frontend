@@ -27,9 +27,11 @@ export function FormCheckbox({
   return (
     <Label
       htmlFor={checkboxId}
-      className={`flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 px-3.5 py-2.5 transition-colors hover:border-[var(--accent)]/50 ${
-        disabled ? "cursor-not-allowed opacity-50" : ""
-      }`}
+      className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-2.5 transition-colors ${
+        checked
+          ? "border-[#e2c387]/50 bg-[#e2c387]/10"
+          : "border-[var(--border)] bg-[var(--surface)]/60 hover:border-[#e2c387]/40 hover:bg-black/15"
+      } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
     >
       <input
         id={checkboxId}
@@ -37,7 +39,7 @@ export function FormCheckbox({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 rounded border-[var(--border)] accent-[var(--accent)]"
+        className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-[var(--border)] accent-[#e2c387] disabled:cursor-not-allowed"
       />
 
       <span className="space-y-0.5">

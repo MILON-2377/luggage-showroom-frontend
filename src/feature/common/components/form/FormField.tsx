@@ -46,7 +46,7 @@ export function FormField({
         >
           {label}
           {required && (
-            <span aria-hidden="true" className="ml-1 text-[var(--accent)]">
+            <span aria-hidden="true" className="ml-1 text-[#e2c387]">
               *
             </span>
           )}
@@ -69,7 +69,7 @@ export function FormField({
       })}
 
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-500">
+        <p id={errorId} role="alert" className="text-xs text-red-400">
           {error}
         </p>
       )}
