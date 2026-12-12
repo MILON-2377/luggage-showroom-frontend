@@ -1,19 +1,15 @@
+
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { motion, useReducedMotion, useSpring } from "motion/react";
-import { ArrowDown, ArrowUpRight, MessageCircle } from "lucide-react";
-
-import { Button, buttonVariants } from "@/src/components/ui/button";
-import { cn } from "@/src/lib/utils";
-import { useLanguage } from "@/src/providers";
-
-import { ContactIcon } from "./ContactIcon";
 import { ContactMethods } from "./ContactMethods";
-import { ContactOrbit } from "./ContractOrbit";
-import { PublicInquiryForm } from "./PublicInquiryForm";
+import { motion, useSpring, useReducedMotion } from "motion/react";
+import { useLanguage } from "@/src/providers";
+import { Button, buttonVariants } from "@/src/components/ui/button";
+import { Input } from "@/src/components/ui/input";
+import { cn } from "@/src/lib/utils";
+import { Mail, Phone, MessageCircle, MapPin, Clock3, ArrowUpRight, Check, ArrowDown } from "lucide-react";
 
 const contact = {
   whatsapp: "",
@@ -27,14 +23,105 @@ const contact = {
   }[],
 };
 
+type IconKind =
+  | "email"
+  | "phone"
+  | "chat"
+  | "pin"
+  | "clock"
+  | "arrow";
+
+function Icon({ kind }: { kind: IconKind }) {
+  const icons = { email: Mail, phone: Phone, chat: MessageCircle, pin: MapPin, clock: Clock3, arrow: ArrowUpRight };
+  const Component = icons[kind];
+  return <Component className="size-[22px] shrink-0" strokeWidth={1.3} aria-hidden="true" />;
+}
+
+function ContactOrbit() {
+  const tiles = useRef<(HTMLDivElement | null)[]>([]);
+  const ring = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const parent = ring.current?.parentElement;
+    if (!parent) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let radius = 120;
+    let angle = -Math.PI / 6;
+    let previous = 0;
+    let frame = 0;
+    const inclination = (58 * Math.PI) / 180;
+
+    function position() {
+      tiles.current.forEach((tile, index) => {
+        if (!tile) return;
+        const phase = angle + index * (Math.PI * 2 / 3);
+        const x = Math.cos(phase) * radius;
+        const y = Math.sin(phase) * radius * Math.cos(inclination);
+        const z = Math.sin(phase) * radius * Math.sin(inclination);
+        tile.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotate(${Math.cos(phase) * 9}deg)`;
+      });
+    }
+
+    function measure() {
+      radius = Math.min(parent!.clientWidth * 0.44, 155);
+      position();
+    }
+
+    function animate(time: number) {
+      if (!document.hidden) {
+        if (previous) angle += Math.min(time - previous, 50) / 18000 * Math.PI * 2;
+        previous = time;
+        position();
+      } else previous = 0;
+      frame = requestAnimationFrame(animate);
+    }
+
+    function updateMotion() {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      position();
+      if (!media.matches) frame = requestAnimationFrame(animate);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    media.addEventListener("change", updateMotion);
+    measure();
+    updateMotion();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      media.removeEventListener("change", updateMotion);
+    };
+  }, []);
+
+  return (
+    <>
+      <div ref={ring} className="pointer-events-none absolute left-1/2 top-[43%] aspect-square w-[88%] max-w-[310px] rounded-full border border-[#d8ba7d]/50 shadow-[0_0_18px_rgba(210,175,110,0.08)] [transform:translate(-50%,-50%)_rotateX(58deg)]" />
+      {[Mail, Phone, MapPin].map((ContactIcon, index) => (
+        <div
+          key={index}
+          ref={node => { tiles.current[index] = node; }}
+          data-contact-orbit={index}
+          style={{ transform: `translate(-50%, -50%) translate3d(${Math.cos(-Math.PI / 6 + index * Math.PI * 2 / 3) * 120}px, ${Math.sin(-Math.PI / 6 + index * Math.PI * 2 / 3) * 64}px, ${Math.sin(-Math.PI / 6 + index * Math.PI * 2 / 3) * 102}px)` }}
+          className="pointer-events-none absolute left-1/2 top-[43%] flex size-12 items-center justify-center rounded-2xl border border-[#d5bb84]/60 bg-[linear-gradient(135deg,#eee0bd,#b6975f_55%,#806239)] text-[#47351f] shadow-[5px_9px_14px_rgba(0,0,0,0.4),inset_1px_1px_2px_rgba(255,255,255,0.7),inset_-2px_-2px_3px_rgba(70,45,15,0.2)] will-change-transform"
+        >
+          <ContactIcon className="size-5" strokeWidth={1.4} aria-hidden="true" />
+        </div>
+      ))}
+    </>
+  );
+}
+
+
 export default function ContactUsSection() {
   const { t, locale } = useLanguage();
-  const searchParams = useSearchParams();
 
   const data = t.contactUs;
   const business = t.finalCta.contactInfo;
 
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [draftPrepared, setDraftPrepared] = useState(false);
   const [copied, setCopied] = useState(false);
   const reduceMotion = useReducedMotion();
   const artRotateX = useSpring(10, { stiffness: 110, damping: 22 });
@@ -46,11 +133,13 @@ export default function ContactUsSection() {
     .replace(/[^+\d]/g, "");
 
   const hasFactoryLocation = Boolean(
-    contact.factoryMapQuery || contact.factoryAddress,
+    contact.factoryMapQuery || contact.factoryAddress
   );
 
   const mapQuery =
-    contact.factoryMapQuery || contact.factoryAddress || business.address;
+    contact.factoryMapQuery ||
+    contact.factoryAddress ||
+    business.address;
 
   async function copyEmail() {
     try {
@@ -59,6 +148,35 @@ export default function ContactUsSection() {
     } catch {
       setCopied(false);
     }
+  }
+
+  function prepareEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const fields = new FormData(event.currentTarget);
+    const labels = data.form.emailBodyLabels;
+
+    const subject =
+      `[${data.form.emailSubjectPrefix}] ` +
+      `${fields.get("subject")} — ` +
+      `${fields.get("company") || fields.get("name")}`;
+
+    const body = [
+      `${labels.name}: ${fields.get("name")}`,
+      `${labels.company}: ${fields.get("company") || "—"}`,
+      `${labels.email}: ${fields.get("email")}`,
+      `${labels.telephone}: ${fields.get("phone") || "—"}`,
+      `${labels.country}: ${fields.get("country") || "—"}`,
+      "",
+      String(fields.get("message") || ""),
+    ].join("\n");
+
+    window.location.href =
+      `mailto:${business.email}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    setDraftPrepared(true);
   }
 
   return (
@@ -84,26 +202,16 @@ export default function ContactUsSection() {
                 {data.introduction.eyebrow}
               </span>
 
-              <h1
-                id="contact-heading"
-                className="my-[26px] font-serif text-[clamp(44px,5.5vw,76px)] font-normal leading-[1.06] tracking-[-0.045em] max-[720px]:text-[49px]"
-              >
+              <h1 id="contact-heading" className="my-[26px] font-serif text-[clamp(44px,5.5vw,76px)] font-normal leading-[1.06] tracking-[-0.045em] max-[720px]:text-[49px]">
                 {data.introduction.title}
                 <br />
-                <em className="font-normal text-accent">
-                  {data.introduction.highlightedTitle}
-                </em>
+                <em className="font-normal text-accent">{data.introduction.highlightedTitle}</em>
               </h1>
 
-              <p className="text-[13px] leading-[1.9] text-secondary">
-                {data.introduction.description}
-              </p>
+              <p className="text-[13px] leading-[1.9] text-secondary">{data.introduction.description}</p>
 
               <a
-                className={cn(
-                  buttonVariants({ variant: "default" }),
-                  "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background",
-                )}
+                className={cn(buttonVariants({ variant: "default" }), "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background")}
                 href="#general-enquiry"
               >
                 {data.introduction.button}
@@ -116,21 +224,11 @@ export default function ContactUsSection() {
               onPointerMove={(event) => {
                 if (reduceMotion || event.pointerType !== "mouse") return;
                 const rect = event.currentTarget.getBoundingClientRect();
-                artRotateX.set(
-                  10 - ((event.clientY - rect.top) / rect.height - 0.5) * 16,
-                );
-                artRotateY.set(
-                  -14 + ((event.clientX - rect.left) / rect.width - 0.5) * 24,
-                );
+                artRotateX.set(10 - ((event.clientY - rect.top) / rect.height - 0.5) * 16);
+                artRotateY.set(-14 + ((event.clientX - rect.left) / rect.width - 0.5) * 24);
               }}
-              onPointerLeave={() => {
-                artRotateX.set(10);
-                artRotateY.set(-14);
-              }}
-              onPointerCancel={() => {
-                artRotateX.set(10);
-                artRotateY.set(-14);
-              }}
+              onPointerLeave={() => { artRotateX.set(10); artRotateY.set(-14); }}
+              onPointerCancel={() => { artRotateX.set(10); artRotateY.set(-14); }}
               className="relative mx-auto w-full max-w-[390px] justify-self-center [perspective:1100px] max-[720px]:max-w-[330px]"
             >
               <div className="absolute inset-0 translate-x-3 translate-y-4 rounded-t-[160px] rounded-b-[28px] bg-[#a58b65]/25" />
@@ -144,18 +242,16 @@ export default function ContactUsSection() {
                     <div className="absolute left-1/2 top-[43%] size-[260px] rounded-full border border-[#c7aa76]/20 [transform:translate(-50%,-50%)_rotateY(28deg)] max-[380px]:size-[220px]" />
                     <motion.div
                       animate={reduceMotion ? { y: 0 } : { y: [-6, 6, -6] }}
-                      transition={{
-                        duration: 6,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
+                      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                       className="absolute left-1/2 top-[43%] size-[156px] -translate-x-1/2 -translate-y-1/2 [transform-style:preserve-3d]"
                     >
+                      {/* Polished gold communication sphere */}
                       <div className="absolute inset-0 rounded-full border border-[#eed9a7]/40 bg-[radial-gradient(circle_at_28%_23%,#fff5d8_0%,#e0c68c_17%,#af8950_40%,#6b512e_67%,#242019_91%)] shadow-[inset_5px_5px_14px_rgba(255,245,210,0.25),inset_-12px_-14px_20px_rgba(20,15,8,0.5),12px_22px_30px_rgba(0,0,0,0.45)]" />
                       <div className="absolute left-5 top-5 h-7 w-12 -rotate-35 rounded-full bg-[#fff4cf]/60 blur-lg [transform:translateZ(25px)]" />
                       <div className="absolute inset-3 rounded-full border border-[#f6e6b5]/30 [transform:translateZ(18px)_rotateY(55deg)_rotateZ(-25deg)]" />
                       <div className="absolute inset-3 rounded-full border border-[#f6e6b5]/20 [transform:translateZ(15px)_rotateX(65deg)_rotateZ(-25deg)]" />
 
+                      {/* Raised porcelain speech bubble and gold sidewall */}
                       <div className="absolute left-5 top-[49px] h-[66px] w-[100px] rounded-[23px] bg-[#9e8051] shadow-[6px_10px_14px_rgba(0,0,0,0.3)] [transform:translateZ(53px)_translate(5px,5px)_rotate(-9deg)]" />
                       <div className="absolute left-5 top-[49px] flex h-[66px] w-[100px] items-center justify-center gap-2 rounded-[23px] border border-white/90 bg-[linear-gradient(135deg,#fffdf3,#eee3cc)] shadow-[inset_2px_2px_3px_white,inset_-3px_-3px_6px_rgba(120,95,55,0.18)] [transform:translateZ(58px)_rotate(-9deg)]">
                         <span className="size-2.5 rounded-full bg-[#a48852] shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" />
@@ -163,9 +259,7 @@ export default function ContactUsSection() {
                         <span className="size-2.5 rounded-full bg-[#a48852] shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" />
                         <div className="absolute -bottom-2 left-5 size-5 rounded-br-[5px] bg-[#f1e7d1] [clip-path:polygon(0_0,100%_0,0_100%)]" />
                       </div>
-                      <div className="absolute right-0 top-7 flex size-10 items-center justify-center rounded-full border border-[#f8e9c3] bg-[linear-gradient(135deg,#f3dfb0,#a57c3e)] text-[#5d4527] shadow-[3px_5px_8px_rgba(0,0,0,0.3),inset_0_1px_2px_white] [transform:translateZ(65px)]">
-                        <MessageCircle className="size-5" strokeWidth={1.3} />
-                      </div>
+                      <div className="absolute right-0 top-7 flex size-10 items-center justify-center rounded-full border border-[#f8e9c3] bg-[linear-gradient(135deg,#f3dfb0,#a57c3e)] text-[#5d4527] shadow-[3px_5px_8px_rgba(0,0,0,0.3),inset_0_1px_2px_white] [transform:translateZ(65px)]"><MessageCircle className="size-5" strokeWidth={1.3} /></div>
                     </motion.div>
 
                     <ContactOrbit />
@@ -177,15 +271,9 @@ export default function ContactUsSection() {
                   </motion.div>
                 </div>
                 <div className="relative mx-7 border-t border-white/10 pt-5 pb-7">
-                  <span className="block text-[8px] tracking-[0.22em] text-[#bfa372]">
-                    {data.introduction.artLabel}
-                  </span>
-                  <div className="mt-3 font-serif text-[27px] leading-[1.15] text-[#f1e8d8]">
-                    {data.introduction.artTitle}
-                  </div>
-                  <span className="mt-4 block text-[7px] tracking-[0.15em] text-[#a99b85]">
-                    {data.introduction.artCaption}
-                  </span>
+                  <span className="block text-[8px] tracking-[0.22em] text-[#bfa372]">{data.introduction.artLabel}</span>
+                  <div className="mt-3 font-serif text-[27px] leading-[1.15] text-[#f1e8d8]">{data.introduction.artTitle}</div>
+                  <span className="mt-4 block text-[7px] tracking-[0.15em] text-[#a99b85]">{data.introduction.artCaption}</span>
                 </div>
               </div>
             </div>
@@ -194,8 +282,7 @@ export default function ContactUsSection() {
           <div className="flex justify-between border-t border-border py-5 text-[8px] tracking-[0.12em] text-secondary max-[720px]:gap-5 max-[720px]:text-[7px] max-[720px]:leading-[1.8]">
             <span>{data.introduction.footerText}</span>
             <a href="#contact-methods">
-              {data.introduction.scrollText}{" "}
-              <ArrowDown className="inline size-3" aria-hidden="true" />
+              {data.introduction.scrollText} <ArrowDown className="inline size-3" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -203,14 +290,7 @@ export default function ContactUsSection() {
 
       <div className="mx-auto max-w-[1280px] px-7 max-[720px]:px-5 pt-[75px] max-[720px]:pt-[45px]">
         {/* 02–04. Email, telephone and WhatsApp */}
-        <ContactMethods
-          data={data}
-          business={business}
-          copied={copied}
-          copyEmail={copyEmail}
-          phoneHref={phoneHref}
-          whatsapp={contact.whatsapp}
-        />
+        <ContactMethods data={data} business={business} copied={copied} copyEmail={copyEmail} phoneHref={phoneHref} whatsapp={contact.whatsapp} />
 
         {/* 05–08. Addresses, hours and response time */}
         <section
@@ -223,13 +303,9 @@ export default function ContactUsSection() {
                 {data.locations.headOffice.label}
               </span>
 
-              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">
-                {data.locations.headOffice.title}
-              </h3>
+              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.locations.headOffice.title}</h3>
 
-              <address className="max-w-[460px] text-[13px] leading-[1.9] text-secondary not-italic">
-                {business.address}
-              </address>
+              <address className="max-w-[460px] text-[13px] leading-[1.9] text-secondary not-italic">{business.address}</address>
             </article>
 
             <article>
@@ -237,12 +313,11 @@ export default function ContactUsSection() {
                 {data.locations.factory.label}
               </span>
 
-              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">
-                {data.locations.factory.title}
-              </h3>
+              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.locations.factory.title}</h3>
 
               <address className="max-w-[460px] text-[13px] leading-[1.9] text-secondary not-italic">
-                {contact.factoryAddress || data.locations.factory.pendingAddress}
+                {contact.factoryAddress ||
+                  data.locations.factory.pendingAddress}
               </address>
             </article>
           </div>
@@ -254,7 +329,7 @@ export default function ContactUsSection() {
               </span>
 
               <div className="mt-4 flex items-center gap-[15px] text-sm [&_b]:mt-[5px] [&_b]:block [&_b]:text-[10px] [&_b]:font-normal [&_b]:text-accent">
-                <ContactIcon kind="clock" />
+                <Icon kind="clock" />
                 <span>
                   {data.businessHours.timeZone}
                   <b>{data.businessHours.utcOffset}</b>
@@ -262,7 +337,8 @@ export default function ContactUsSection() {
               </div>
 
               <p className="text-[13px] leading-[1.9] text-secondary">
-                {contact.businessHours || data.businessHours.pendingHours}
+                {contact.businessHours ||
+                  data.businessHours.pendingHours}
               </p>
             </article>
 
@@ -271,12 +347,11 @@ export default function ContactUsSection() {
                 {data.responseTime.label}
               </span>
 
-              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">
-                {data.responseTime.title}
-              </h3>
+              <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.responseTime.title}</h3>
 
               <p className="text-[13px] leading-[1.9] text-secondary">
-                {contact.responseTime || data.responseTime.description}
+                {contact.responseTime ||
+                  data.responseTime.description}
               </p>
             </article>
           </div>
@@ -292,29 +367,19 @@ export default function ContactUsSection() {
               {data.factoryVisit.eyebrow}
             </span>
 
-            <h2
-              id="visit-heading"
-              className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]"
-            >
+            <h2 id="visit-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">
               {data.factoryVisit.title}
               <br />
-              <em className="font-normal text-accent">
-                {data.factoryVisit.highlightedTitle}
-              </em>
+              <em className="font-normal text-accent">{data.factoryVisit.highlightedTitle}</em>
             </h2>
 
-            <p className="text-[13px] leading-[1.9] text-secondary">
-              {data.factoryVisit.description}
-            </p>
+            <p className="text-[13px] leading-[1.9] text-secondary">{data.factoryVisit.description}</p>
 
             <a
               href={`mailto:${business.email}?subject=${encodeURIComponent(
-                data.factoryVisit.button,
+                data.factoryVisit.button
               )}`}
-              className={cn(
-                buttonVariants({ variant: "secondary" }),
-                "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background mt-[18px] bg-background text-primary hover:bg-background/90",
-              )}
+              className={cn(buttonVariants({ variant: "secondary" }), "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background mt-[18px] bg-background text-primary hover:bg-background/90")}
             >
               {data.factoryVisit.button}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -322,22 +387,16 @@ export default function ContactUsSection() {
           </div>
 
           <ol>
-            {data.factoryVisit.steps.map(
-              (step: { number: string; title: string; description: string }) => (
-                <li key={step.number}>
-                  <span>{step.number}</span>
+            {data.factoryVisit.steps.map((step) => (
+              <li key={step.number}>
+                <span>{step.number}</span>
 
-                  <div>
-                    <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">
-                      {step.title}
-                    </h3>
-                    <p className="text-[13px] leading-[1.9] text-secondary">
-                      {step.description}
-                    </p>
-                  </div>
-                </li>
-              ),
-            )}
+                <div>
+                  <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{step.title}</h3>
+                  <p className="text-[13px] leading-[1.9] text-secondary">{step.description}</p>
+                </div>
+              </li>
+            ))}
           </ol>
         </section>
 
@@ -352,12 +411,7 @@ export default function ContactUsSection() {
                 {data.map.eyebrow}
               </span>
 
-              <h2
-                id="map-heading"
-                className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]"
-              >
-                {data.map.title}
-              </h2>
+              <h2 id="map-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">{data.map.title}</h2>
             </div>
 
             <p className="text-[13px] leading-[1.9] text-secondary">
@@ -373,7 +427,7 @@ export default function ContactUsSection() {
                 <iframe
                   title={data.map.iframeTitle}
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                    mapQuery,
+                    mapQuery
                   )}&output=embed`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
@@ -383,38 +437,29 @@ export default function ContactUsSection() {
                 <a
                   className="absolute right-4 bottom-4 inline-flex items-center gap-1 bg-surface px-[18px] py-3 text-[11px] text-primary shadow-[0_3px_20px_#0002]"
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    mapQuery,
+                    mapQuery
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {data.map.openLarger}{" "}
-                  <ArrowUpRight className="inline size-3" aria-hidden="true" />
+                  {data.map.openLarger} <ArrowUpRight className="inline size-3" aria-hidden="true" />
                 </a>
               </>
             ) : (
               <div className="flex h-full flex-col items-center justify-center bg-[linear-gradient(90deg,#a58b650b_1px,transparent_1px),linear-gradient(#a58b650b_1px,transparent_1px)] bg-size-[45px_45px] p-[30px] text-center [&_h3]:my-2.5 [&_h3]:text-[28px] [&_p]:mt-0 [&_p]:mb-5 [&_p]:max-w-[360px] [&_p]:text-[11px]">
                 <div className="mb-[18px] rounded-full border border-border bg-surface p-4 text-accent">
-                  <ContactIcon kind="pin" />
+                  <Icon kind="pin" />
                 </div>
 
                 <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                   {data.map.placeholderLabel}
                 </span>
 
-                <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">
-                  {data.map.placeholderTitle}
-                </h3>
-                <p className="text-[13px] leading-[1.9] text-secondary">
-                  {data.map.placeholderDescription}
-                </p>
+                <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.map.placeholderTitle}</h3>
+                <p className="text-[13px] leading-[1.9] text-secondary">{data.map.placeholderDescription}</p>
 
-                <Button
-                  variant="default"
-                  className={cn(
-                    buttonVariants({ variant: "default" }),
-                    "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background",
-                  )}
+                <Button variant="default"
+                  className={cn(buttonVariants({ variant: "default" }), "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background")}
                   type="button"
                   onClick={() => setMapLoaded(true)}
                 >
@@ -439,32 +484,120 @@ export default function ContactUsSection() {
               {data.form.eyebrow}
             </span>
 
-            <h2
-              id="enquiry-heading"
-              className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]"
-            >
+            <h2 id="enquiry-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">
               {data.form.title}
               <br />
-              <em className="font-normal text-accent">
-                {data.form.highlightedTitle}
-              </em>
+              <em className="font-normal text-accent">{data.form.highlightedTitle}</em>
             </h2>
 
-            <p className="text-[13px] leading-[1.9] text-secondary">
-              {data.form.description}
-            </p>
+            <p className="text-[13px] leading-[1.9] text-secondary">{data.form.description}</p>
 
             <div className="mt-[35px] flex items-center gap-[15px] border-t border-border pt-[22px] text-accent [&_span]:text-[10px] [&_span]:text-secondary [&_a]:mt-2 [&_a]:block [&_a]:text-primary [&_a]:[overflow-wrap:anywhere]">
-              <ContactIcon kind="email" />
+              <Icon kind="email" />
 
               <span>
                 {data.form.directEmail}
-                <a href={`mailto:${business.email}`}>{business.email}</a>
+                <a href={`mailto:${business.email}`}>
+                  {business.email}
+                </a>
               </span>
             </div>
           </div>
 
-          <PublicInquiryForm key={searchParams.toString()} />
+          <form onSubmit={prepareEmail} className="border border-border bg-surface p-[30px] max-[720px]:px-5 max-[720px]:py-6">
+            <div className="mb-[25px] grid grid-cols-2 gap-[23px] max-[720px]:grid-cols-1 max-[720px]:gap-5">
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.name} <span>*</span>
+                <Input className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  maxLength={100}
+                  placeholder={data.form.namePlaceholder}
+                />
+              </label>
+
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.company}
+                <Input className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]"
+                  name="company"
+                  autoComplete="organization"
+                  maxLength={150}
+                  placeholder={data.form.companyPlaceholder}
+                />
+              </label>
+
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.email} <span>*</span>
+                <Input className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  placeholder={data.form.emailPlaceholder}
+                />
+              </label>
+
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.telephone}
+                <Input className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={40}
+                  placeholder={data.form.telephonePlaceholder}
+                />
+              </label>
+
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.country}
+                <Input className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]"
+                  name="country"
+                  autoComplete="country-name"
+                  maxLength={100}
+                  placeholder={data.form.countryPlaceholder}
+                />
+              </label>
+
+              <label className="block text-[10px] text-primary [&>span]:text-accent">
+                {data.form.subject}
+                <select className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)]" name="subject">
+                  {Object.entries(data.form.subjects).map(
+                    ([key, label]) => (
+                      <option key={key} value={label}>
+                        {label}
+                      </option>
+                    )
+                  )}
+                </select>
+              </label>
+            </div>
+
+            <label className="block text-[10px] text-primary [&>span]:text-accent">
+              {data.form.message} <span>*</span>
+              <textarea className="block h-auto w-full rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-xs leading-[1.5] text-primary shadow-none outline-none placeholder:text-secondary/70 focus-visible:border-accent focus-visible:ring-0 focus-visible:shadow-[0_1px_0_var(--accent)] min-h-[120px] resize-y"
+                name="message"
+                rows={5}
+                required
+                maxLength={4000}
+                placeholder={data.form.messagePlaceholder}
+              />
+            </label>
+
+            <p className="mt-[17px] mb-[22px] text-[10px] leading-[1.9] text-secondary">
+              {data.form.requiredNote}
+            </p>
+
+            <Button variant="default" className={cn(buttonVariants({ variant: "default" }), "h-auto justify-between gap-10 rounded-none border border-primary bg-primary px-6 py-[17px] text-[11px] font-medium text-background")} type="submit">
+              {data.form.button}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Button>
+
+            <p role="status" className="mt-[15px] mb-0 text-[11px] leading-[1.9] text-secondary empty:hidden">
+              {draftPrepared ? data.form.draftPrepared : ""}
+            </p>
+          </form>
         </section>
 
         {/* 12. Social media */}
@@ -477,15 +610,8 @@ export default function ContactUsSection() {
               {data.social.eyebrow}
             </span>
 
-            <h2
-              id="social-heading"
-              className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]"
-            >
-              {data.social.title}
-            </h2>
-            <p className="text-[13px] leading-[1.9] text-secondary">
-              {data.social.description}
-            </p>
+            <h2 id="social-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">{data.social.title}</h2>
+            <p className="text-[13px] leading-[1.9] text-secondary">{data.social.description}</p>
           </div>
 
           <div className="max-w-[370px] [&>div]:border-l [&>div]:border-border [&>div]:pl-[25px] [&_a]:mt-3 [&_a]:flex [&_a]:items-center [&_a]:justify-between [&_a]:gap-[25px] [&_a]:text-[11px] max-[720px]:[&>div]:border-l-0 max-[720px]:[&>div]:pl-0">
@@ -498,7 +624,7 @@ export default function ContactUsSection() {
                   rel="noopener noreferrer"
                 >
                   {profile.name}
-                  <ContactIcon kind="arrow" />
+                  <Icon kind="arrow" />
                 </a>
               ))
             ) : (
@@ -507,17 +633,14 @@ export default function ContactUsSection() {
                   {data.social.profilesLabel}
                 </span>
 
-                <p className="text-[13px] leading-[1.9] text-secondary">
-                  {data.social.pendingProfiles}
-                </p>
+                <p className="text-[13px] leading-[1.9] text-secondary">{data.social.pendingProfiles}</p>
 
                 <a
                   href={`mailto:${business.email}?subject=${encodeURIComponent(
-                    data.social.requestProfiles,
+                    data.social.requestProfiles
                   )}`}
                 >
-                  {data.social.requestProfiles}{" "}
-                  <ArrowUpRight className="inline size-3" aria-hidden="true" />
+                  {data.social.requestProfiles} <ArrowUpRight className="inline size-3" aria-hidden="true" />
                 </a>
               </div>
             )}
