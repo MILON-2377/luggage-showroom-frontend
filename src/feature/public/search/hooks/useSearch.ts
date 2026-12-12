@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { useLanguage } from "@/src/providers";
-import { draftProducts } from "@/src/feature/public/product/data/products";
-import { getProductSlug } from "@/src/feature/public/product/data/product-details";
-import type { ProductCopy } from "@/src/feature/public/product/types/product.types";
+import { draftProducts } from "@/src/feature/public/products/data/products";
+import { getProductSlug } from "@/src/feature/public/products/data/product-details";
+import type { ProductCopy } from "@/src/feature/public/products/types/product.types";
 import type {
   SearchCategory,
   SearchProduct,

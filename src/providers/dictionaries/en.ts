@@ -1,8 +1,4 @@
 
-
-
-
-
 const en = {
   dashboardAtelier: {
     "eyebrow": "Operations overview",
@@ -37,15 +33,14 @@ const en = {
     "emptyActivity": "No activity source connected yet.",
     "search": "Find a workspace…",
     "noResults": "No matching workspace."
-},
-
+  },
 
   dashboardPage: {
     layout: {
       brandSubtitle: "Operations Console",
       groups: {
         operations: "Operations",
-        system: "System"
+        system: "System",
       },
       nav: {
         overview: "Overview",
@@ -56,6 +51,7 @@ const en = {
         catalogCategories: "Categories",
         catalogAttributes: "Attributes",
         orders: "Orders",
+        inquiries: "Inquiries",
         customers: "Customers",
         security: "Security & MFA",
       },
@@ -89,8 +85,14 @@ const en = {
       description:
         "Track active orders, shipments, and fulfillment pipelines.",
     },
+    inquiries: {
+      badge: "Intake // 05",
+      title: "Customer Inquiries",
+      description:
+        "Review incoming B2B inquiries, attachments, and quotation requests.",
+    },
     customers: {
-      badge: "Directory // 05",
+      badge: "Directory // 06",
       title: "Customer Accounts",
       description:
         "Client profiles, order history, and account permissions.",
@@ -102,7 +104,6 @@ const en = {
         "Configure passkeys, TOTP authenticators, and recovery keys.",
     },
   },
-
   quotePage: {
     atelier: {
       changePhoto: "Change the displayed bag",
