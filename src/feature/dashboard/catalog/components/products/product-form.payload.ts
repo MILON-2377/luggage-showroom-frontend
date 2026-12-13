@@ -68,7 +68,7 @@ export function buildVariantsPayload(
         };
 
         if (mode === "edit" && row.id) {
-            return { ...base, id: row.id } as UpdateProductVariantInput;
+            return { ...base, id: row.id.trim() } as UpdateProductVariantInput;
         }
         return base;
     });
@@ -84,10 +84,12 @@ export function buildAttributeValuesPayload(
             .map((id) => id.trim())
             .filter(Boolean);
 
+        const normalizedValue = row.value.trim();
+
         const base: ProductAttributeValueInput = row.is_custom
             ? {
                 is_custom: true,
-                value: row.value.trim(),
+                value: normalizedValue,
                 custom_attribute_name: row.custom_attribute_name.trim() || null,
                 custom_attribute_unit: row.custom_attribute_unit.trim() || null,
                 display_order: Math.max(
@@ -98,7 +100,7 @@ export function buildAttributeValuesPayload(
             : {
                 is_custom: false,
                 attribute_id: row.attribute_id.trim() || null,
-                value: row.value.trim(),
+                value: normalizedValue,
                 option_id:
                     selectedOptionIds.length === 0 && row.option_id.trim()
                         ? row.option_id.trim()
@@ -114,7 +116,7 @@ export function buildAttributeValuesPayload(
             };
 
         if (mode === "edit" && row.id) {
-            return { ...base, id: row.id } as UpdateProductAttributeValueInput;
+            return { ...base, id: row.id.trim() } as UpdateProductAttributeValueInput;
         }
         return base;
     });
@@ -125,14 +127,15 @@ export function buildMediaPayload(
     mediaRows: MediaDraftRow[],
 ): ProductMediaInput[] {
     return mediaRows.map((row) => {
+        const mediaAssetId = row.media_asset_id.trim();
         const base: ProductMediaInput = {
-            media_asset_id: row.media_asset_id.trim(),
+            media_asset_id: mediaAssetId,
             media_role: row.media_role,
             display_order: Math.max(0, Number.parseInt(row.display_order, 10) || 0),
         };
 
-        if (mode === "edit" && row.id) {
-            return { ...base, id: row.id } as UpdateProductMediaInput;
+        if (mode === "edit" && row.id && row.id.trim() !== mediaAssetId) {
+            return { ...base, id: row.id.trim() } as UpdateProductMediaInput;
         }
         return base;
     });

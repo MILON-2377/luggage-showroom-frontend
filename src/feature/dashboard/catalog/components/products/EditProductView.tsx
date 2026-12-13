@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import type { SelectOption } from "@/src/feature/common/components";
+import { getFriendlyApiErrorMessage } from "@/src/lib/api/errors/api-error";
 
 import {
     useProductDetailQuery,
@@ -29,10 +30,22 @@ export function EditProductView({
     const updateMutation = useUpdateProductMutation(productId);
 
     async function handleUpdateSubmit(payload: ProductFormSubmitPayload) {
-        await updateMutation.mutateAsync(payload as UpdateProductRequest);
-        router.push("/dashboard/catalog/products");
-        router.refresh();
+        try {
+            await updateMutation.mutateAsync(payload as UpdateProductRequest);
+            router.push("/dashboard/catalog/products");
+            router.refresh();
+        } catch {
+            // Caught so ApiError does not trigger an unhandledRejection;
+            // updateMutation.error is rendered in the banner below.
+        }
     }
+
+    const friendlyUpdateError = updateMutation.isError
+        ? getFriendlyApiErrorMessage(
+              updateMutation.error,
+              "Failed to update product.",
+          )
+        : null;
 
     return (
         <div className="space-y-6">
@@ -54,11 +67,11 @@ export function EditProductView({
                 </Link>
             </div>
 
-            {updateMutation.isError && (
+            {friendlyUpdateError && (
                 <CatalogErrorState
                     variant="banner"
-                    error={updateMutation.error}
-                    fallbackMessage="Failed to update product."
+                    error={new Error(friendlyUpdateError)}
+                    fallbackMessage={friendlyUpdateError}
                 />
             )}
 

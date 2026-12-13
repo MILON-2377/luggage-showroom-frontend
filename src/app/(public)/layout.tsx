@@ -1,4 +1,5 @@
 import { PublicHeader } from "@/src/feature/layout/components/public/PublicHeader";
+import { InquiryBasketProvider } from "@/src/feature/public/inquiry";
 
 export default function PublicLayout({
   children,
@@ -6,9 +7,11 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main>
-      <PublicHeader />
-      {children}
-    </main>
+    <InquiryBasketProvider>
+      <main>
+        <PublicHeader />
+        {children}
+      </main>
+    </InquiryBasketProvider>
   );
 }

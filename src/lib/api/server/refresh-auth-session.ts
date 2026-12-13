@@ -10,13 +10,21 @@ import { getRefreshToken } from "./get-refresh-token";
 const REFRESH_TIMEOUT_MS = 10_000;
 const MAX_TOKEN_LENGTH = 4096;
 const TOKEN_PATTERN = /^[A-Za-z0-9\-._~+/]+=*$/;
+const RECENT_REFRESH_TTL_MS = 3_000;
 
 export type RefreshAuthResult = {
   accessToken: string;
   setCookies: string[];
 };
 
+type CachedRefreshEntry = {
+  refreshToken: string;
+  result: RefreshAuthResult;
+  expiresAt: number;
+};
+
 let inflightRefresh: Promise<RefreshAuthResult | null> | null = null;
+let recentRefreshCache: CachedRefreshEntry | null = null;
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
@@ -124,6 +132,7 @@ async function performRefresh(
 
   if (response.status === 401 || response.status === 403) {
     await response.body?.cancel().catch(() => undefined);
+    recentRefreshCache = null;
     await clearAuthCookies();
     return null;
   }
@@ -138,8 +147,16 @@ async function performRefresh(
   const result = getRotatedCookies(response);
 
   if (!result) {
+    recentRefreshCache = null;
     await clearAuthCookies();
+    return null;
   }
+
+  recentRefreshCache = {
+    refreshToken,
+    result,
+    expiresAt: Date.now() + RECENT_REFRESH_TTL_MS,
+  };
 
   return result;
 }
@@ -153,6 +170,15 @@ export async function refreshAuthSession(): Promise<RefreshAuthResult | null> {
 
   if (!refreshToken) {
     return null;
+  }
+
+  const now = Date.now();
+  if (
+    recentRefreshCache &&
+    recentRefreshCache.refreshToken === refreshToken &&
+    recentRefreshCache.expiresAt > now
+  ) {
+    return recentRefreshCache.result;
   }
 
   const refreshPromise = performRefresh(refreshToken).finally(() => {

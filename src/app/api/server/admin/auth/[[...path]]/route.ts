@@ -6,7 +6,7 @@ const proxyHandler = createProxyHandler("ADMIN");
 
 type RouteContext = {
   params: Promise<{
-    path: string[];
+    path?: string[];
   }>;
 };
 
@@ -14,10 +14,12 @@ async function handleRequest(
   request: Request,
   { params }: RouteContext,
 ): Promise<Response> {
+  const { path } = await params;
+
   return proxyHandler(request, {
-    params: params.then(({ path }) => ({
-      path: ["auth", ...path],
-    })),
+    params: Promise.resolve({
+      path: ["auth", ...(path ?? [])],
+    }),
   });
 }
 

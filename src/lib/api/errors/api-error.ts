@@ -65,3 +65,94 @@ export class ApiError extends Error {
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
+
+const SENSITIVE_PATTERNS = [
+  /traceback/i,
+  /sql|postgres|psycopg|sqlalchemy|database|db_/i,
+  /secret|token|password|cookie|authorization|env|api_key/i,
+  /internal server|stack|exception|file ".*"/i,
+  /\/app\/|\/src\/|node_modules/i,
+];
+
+function isSafeUserMessage(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.length > 240) return false;
+  return !SENSITIVE_PATTERNS.some((pattern) => pattern.test(trimmed));
+}
+
+function formatFieldLabel(loc: unknown): string | null {
+  if (!Array.isArray(loc) || loc.length === 0) return null;
+
+  const parts = loc
+    .filter(
+      (part): part is string | number =>
+        typeof part === "string" || typeof part === "number",
+    )
+    .filter((part) => part !== "body" && part !== "query" && part !== "path");
+
+  if (parts.length === 0) return null;
+  return String(parts[parts.length - 1]).replaceAll("_", " ");
+}
+
+export function getFriendlyApiErrorMessage(
+  error: unknown,
+  fallback = "Unable to complete request. Please review your entries and try again.",
+): string {
+  if (!isApiError(error)) {
+    return fallback;
+  }
+
+  if (error.isServerError) {
+    return "Something went wrong on our end. Please try again in a moment.";
+  }
+
+  const body = error.details as
+    | { detail?: unknown; message?: unknown }
+    | undefined;
+
+  if (body && Array.isArray(body.detail)) {
+    const messages: string[] = [];
+
+    for (const item of body.detail) {
+      if (!item || typeof item !== "object") continue;
+      const record = item as { loc?: unknown; msg?: unknown };
+      if (typeof record.msg !== "string") continue;
+
+      const cleanMsg = record.msg.replace(/^Value error,\s*/i, "").trim();
+      if (!isSafeUserMessage(cleanMsg)) continue;
+
+      const field = formatFieldLabel(record.loc);
+      messages.push(field ? `${field}: ${cleanMsg}` : cleanMsg);
+    }
+
+    if (messages.length > 0) {
+      return messages.slice(0, 3).join(" • ");
+    }
+  }
+
+  if (
+    body &&
+    typeof body.detail === "string" &&
+    isSafeUserMessage(body.detail)
+  ) {
+    return body.detail.trim();
+  }
+
+  if (
+    body &&
+    typeof body.message === "string" &&
+    isSafeUserMessage(body.message)
+  ) {
+    return body.message.trim();
+  }
+
+  if (error.status === 422) {
+    return "Some fields are invalid or incomplete. Please review your inputs and try again.";
+  }
+
+  if (isSafeUserMessage(error.message)) {
+    return error.message.trim();
+  }
+
+  return fallback;
+}

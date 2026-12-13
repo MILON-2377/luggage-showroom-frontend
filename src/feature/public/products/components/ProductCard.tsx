@@ -1,23 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { ArrowUpRight, Package, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Package, Plus } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
+import { useInquiryBasket } from "@/src/feature/public/inquiry";
 import { useLanguage } from "@/src/providers";
 
 import type { PublicProductListItem } from "../types/product.types";
 
 interface ProductCardProps {
   product: PublicProductListItem;
-  onOpen: () => void;
-  onInquire: () => void;
+  onInquire?: () => void;
 }
 
 function formatStartingPrice(
@@ -40,11 +42,15 @@ function formatStartingPrice(
 
 export default function ProductCard({
   product,
-  onOpen,
   onInquire,
 }: ProductCardProps) {
-  const { t } = useLanguage();
+  const router = useRouter();
+  const { locale, t } = useLanguage();
+  const isZh = locale === "zh";
   const c = t.productPage;
+
+  const { isFull, addCatalogProduct } = useInquiryBasket();
+  const [justAdded, setJustAdded] = useState(false);
 
   const reducedMotion = useReducedMotion();
   const [failedImage, setFailedImage] = useState<string | null>(null);
@@ -62,6 +68,7 @@ export default function ProductCard({
     damping: 22,
   });
 
+  const detailsHref = `/products/${encodeURIComponent(product.product_id)}`;
   const imageUrl = product.primary_image?.url ?? null;
   const priceLabel = formatStartingPrice(
     product.starting_price,
@@ -71,6 +78,22 @@ export default function ProductCard({
   function resetTilt() {
     pointerX.set(0);
     pointerY.set(0);
+  }
+
+  function handleAddToInquiry() {
+    const result = addCatalogProduct({
+      productId: product.product_id,
+      productName: product.name,
+      productCode: product.product_code,
+      currency: product.currency ?? "",
+      quantity: 1,
+    });
+
+    if (!result.ok) return;
+
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1600);
+    onInquire?.();
   }
 
   return (
@@ -109,9 +132,10 @@ export default function ProductCard({
 
         {/* Quick view */}
         <Button
+          type="button"
           variant="ghost"
           size="icon"
-          onClick={onOpen}
+          onClick={() => router.push(detailsHref)}
           aria-label={`${t.productDetails.fullDetails}: ${product.name}`}
           className="absolute right-[12%] top-[15%] z-20 size-10 rounded-full text-secondary"
         >
@@ -138,9 +162,8 @@ export default function ProductCard({
         />
 
         {/* Product image */}
-        <button
-          type="button"
-          onClick={onOpen}
+        <Link
+          href={detailsHref}
           aria-label={`${t.productDetails.fullDetails}: ${product.name}`}
           className="absolute inset-x-[9%] bottom-[20%] top-[25%] flex items-center justify-center rounded-3xl outline-none [perspective:800px] focus-visible:ring-2 focus-visible:ring-accent/50"
         >
@@ -180,12 +203,11 @@ export default function ProductCard({
               strokeWidth={1}
             />
           )}
-        </button>
+        </Link>
 
         {/* Studio caption */}
-        <button
-          type="button"
-          onClick={onOpen}
+        <Link
+          href={detailsHref}
           className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg py-2 text-[8px] font-medium uppercase tracking-[0.13em] text-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
         >
           <span>{product.product_code}</span>
@@ -196,7 +218,7 @@ export default function ProductCard({
             {t.productDetails.fullDetails}
             <ArrowUpRight className="size-3" aria-hidden="true" />
           </span>
-        </button>
+        </Link>
       </div>
 
       {/* Information panel */}
@@ -213,18 +235,18 @@ export default function ProductCard({
         </div>
 
         <h3 className="mt-3 min-h-[3.36em] font-serif text-[27px] font-normal leading-[1.12] tracking-tight text-primary">
-          <button
-            type="button"
-            onClick={onOpen}
+          <Link
+            href={detailsHref}
             className="rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             {product.name}
-          </button>
+          </Link>
         </h3>
 
         <Button
+          type="button"
           variant="outline"
-          onClick={onOpen}
+          onClick={() => router.push(detailsHref)}
           className="mt-4 w-full justify-between gap-3 rounded-xl text-xs"
         >
           <span>{t.productDetails.fullDetails}</span>
@@ -241,18 +263,34 @@ export default function ProductCard({
         <div className="mt-auto pt-6">
           <div className="flex min-h-14 items-center justify-between gap-3 border-t border-border pt-3">
             <span className="text-[10px] text-secondary">
-              {product.is_featured ? c.concept : product.product_code}
+              {justAdded
+                ? isZh
+                  ? "已加入询盘清单"
+                  : "Added to inquiry list"
+                : product.is_featured
+                  ? c.concept
+                  : product.product_code}
             </span>
 
             <Button
+              type="button"
               variant="outline"
               size="icon"
-              onClick={onInquire}
+              disabled={isFull && !justAdded}
+              onClick={handleAddToInquiry}
               aria-label={`${c.inquire}: ${product.name}`}
               title={c.inquire}
-              className="size-10 shrink-0 rounded-full border-border bg-surface"
+              className="size-10 shrink-0 rounded-full border-border bg-surface transition-colors hover:border-accent/50"
             >
-              <Plus className="size-4" strokeWidth={1.3} aria-hidden="true" />
+              {justAdded ? (
+                <Check
+                  className="size-4 text-emerald-500"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              ) : (
+                <Plus className="size-4" strokeWidth={1.3} aria-hidden="true" />
+              )}
             </Button>
           </div>
         </div>

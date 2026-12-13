@@ -1,6 +1,9 @@
+// src/feature/auth/hooks/useAdminLogin.ts
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+
+import { resetClientAuthRefreshState } from "@/src/lib/api/client/api-fetch";
 
 import { adminLogin } from "../api/admin-login.api";
 import type {
@@ -10,7 +13,11 @@ import type {
 
 export function useAdminLogin() {
   return useMutation<AdminLoginResponse, Error, AdminLoginRequest>({
-    mutationFn: (payload) => adminLogin(payload),
+    mutationFn: async (payload) => {
+      const response = await adminLogin(payload);
+      resetClientAuthRefreshState();
+      return response;
+    },
     retry: false,
   });
 }

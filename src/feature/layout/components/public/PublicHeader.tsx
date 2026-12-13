@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+
 import { buttonVariants } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { PublicNavigation } from "./PublicNavigation";
 import { MobileNavigation } from "./MobileNavigation";
+import { PublicInquiryNavAction } from "./PublicInquiryNavAction";
 
 export function PublicHeader() {
   return (
@@ -28,11 +30,13 @@ export function PublicHeader() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 lg:flex">
+          <PublicInquiryNavAction />
+
           <Link
-            href="/contact"
+            href="/inquiry"
             className={cn(
-              buttonVariants({ variant:"default", size:"default"}),
-              "group gap-1.5 font-semibold shadow-sm transition-all hover:shadow-md"
+              buttonVariants({ variant: "default", size: "default" }),
+              "group gap-1.5 font-semibold shadow-sm transition-all hover:shadow-md",
             )}
           >
             <span>Request a Quote</span>
@@ -40,8 +44,9 @@ export function PublicHeader() {
           </Link>
         </div>
 
-        {/* Mobile Menu Trigger */}
-        <div className="flex items-center lg:hidden">
+        {/* Mobile Actions & Menu Trigger */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <PublicInquiryNavAction className="px-3" />
           <MobileNavigation />
         </div>
       </div>

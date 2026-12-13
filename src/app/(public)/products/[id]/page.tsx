@@ -1,8 +1,6 @@
-"use client";
-
-import { use } from "react";
-
 import ProductDetailsSection from "@/src/feature/public/products/components/details/ProductDetailsSection";
+
+export const instant = false;
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -10,10 +8,10 @@ interface ProductDetailsPageProps {
   }>;
 }
 
-export default function ProductDetailsPage({
+export default async function ProductDetailsPage({
   params,
 }: ProductDetailsPageProps) {
-  const { id } = use(params);
+  const { id } = await params;
 
   return <ProductDetailsSection productId={decodeURIComponent(id)} />;
 }
