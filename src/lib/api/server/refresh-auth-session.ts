@@ -1,4 +1,4 @@
-
+// src/lib/api/server/refresh-auth-session.ts
 import "server-only";
 
 import { API_CONFIG } from "@/src/config/api";
@@ -16,10 +16,7 @@ export type RefreshAuthResult = {
   setCookies: string[];
 };
 
-const inflightRefreshes = new Map<
-  string,
-  Promise<RefreshAuthResult | null>
->();
+let inflightRefresh: Promise<RefreshAuthResult | null> | null = null;
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
@@ -148,23 +145,23 @@ async function performRefresh(
 }
 
 export async function refreshAuthSession(): Promise<RefreshAuthResult | null> {
+  if (inflightRefresh) {
+    return inflightRefresh;
+  }
+
   const refreshToken = await getRefreshToken();
 
   if (!refreshToken) {
     return null;
   }
 
-  const existing = inflightRefreshes.get(refreshToken);
-
-  if (existing) {
-    return existing;
-  }
-
-  const refresh = performRefresh(refreshToken).finally(() => {
-    inflightRefreshes.delete(refreshToken);
+  const refreshPromise = performRefresh(refreshToken).finally(() => {
+    if (inflightRefresh === refreshPromise) {
+      inflightRefresh = null;
+    }
   });
 
-  inflightRefreshes.set(refreshToken, refresh);
+  inflightRefresh = refreshPromise;
 
-  return refresh;
+  return refreshPromise;
 }

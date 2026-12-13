@@ -1,4 +1,4 @@
-
+// src/lib/api/server/fetch-authenticated-upstream.ts
 import "server-only";
 
 import { fetchUpstream } from "./fetch-upstream";
@@ -170,7 +170,6 @@ export async function fetchAuthenticatedUpstream({
     requestId,
     timeoutMs,
   });
-
 
   return attachSetCookies(
     retriedResponse,
