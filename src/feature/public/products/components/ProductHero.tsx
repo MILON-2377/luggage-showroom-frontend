@@ -2,6 +2,7 @@
 import { ArrowDown, Layers3 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { useLanguage } from "@/src/providers";
+import ProductPencilShowcase from "./ProductPencilShowcase";
 export default function ProductHero() {
   const { t } = useLanguage();
   const c = t.productPage;
@@ -43,40 +44,10 @@ export default function ProductHero() {
               <ArrowDown className="size-4 text-accent" aria-hidden="true" />
             </Button>
           </div>
-          <div className="relative mx-auto w-full max-w-md [perspective:1000px]">
-            <div
-              aria-hidden="true"
-              className="absolute inset-5 translate-x-4 translate-y-4 rounded-t-[120px] rounded-b-3xl border border-accent/30"
-            />
-            <div className="relative overflow-hidden rounded-t-[130px] rounded-b-3xl border border-accent/30 bg-primary px-7 pb-6 pt-9 shadow-[0_30px_65px_-30px_rgba(0,0,0,0.45)] motion-safe:[transform:rotateY(-7deg)_rotateX(3deg)]">
-              <div className="relative -mx-7 -mt-9 mb-6 overflow-hidden rounded-t-[130px] bg-primary">
-                <img
-                  src="/product-hero-3d.png"
-                  alt=""
-                  aria-hidden="true"
-                  fetchPriority="high"
-                  className="h-72 w-full object-contain sm:h-80"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-primary to-transparent"
-                />
-              </div>
-              <div className="border-t border-primary-foreground/15 pt-5">
-                <p className="text-[10px] uppercase tracking-widest text-accent">
-                  {c.heroLabel}
-                </p>
-                <p className="mt-3 font-serif text-2xl text-primary-foreground">
-                  {c.heroTitle}
-                </p>
-                <p className="mt-3 text-xs leading-6 text-primary-foreground/60">
-                  {c.draftNotice}
-                </p>
-              </div>
-            </div>
-          </div>
+          <ProductPencilShowcase />
         </div>
       </div>
     </section>
   );
 }
+
