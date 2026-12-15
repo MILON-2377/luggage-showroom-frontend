@@ -84,10 +84,10 @@ export default function AddCustomItemCard() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface/60 p-4 sm:p-5">
+    <div className="rounded-[22px] border border-[#d0b697] bg-[#fff9f0]/70 p-5 shadow-[0_8px_24px_-16px_#805c35] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-medium text-primary">
+          <h3 className="font-serif text-xl font-normal text-primary">
             {isZh
               ? "添加目录外 / 定制款式"
               : "Add Unlisted / Custom Sourcing Item"}
@@ -105,7 +105,7 @@ export default function AddCustomItemCard() {
           size="sm"
           onClick={handleAdd}
           disabled={isFull}
-          className="gap-1.5 rounded-xl text-xs"
+          className="gap-2 rounded-full border-[#a97d48] bg-[#741326] px-5 text-xs text-[#fff0dc] shadow-md hover:bg-[#911d33]"
         >
           <PlusCircle className="size-3.5 text-accent" aria-hidden="true" />
           <span>{isZh ? "加入清单" : "Add to List"}</span>
@@ -126,9 +126,9 @@ export default function AddCustomItemCard() {
               if (error) setError(null);
             }}
             placeholder={
-              isZh ? "例如：高定缎面拖尾婚纱" : "e.g. Custom Satin A-Line Gown"
+              isZh ? "例如：定制文具盒或旅行包" : "e.g. Custom pencil case or travel bag"
             }
-            className="h-9 rounded-lg text-xs"
+            className="h-11 rounded-xl text-xs"
           />
         </div>
 
@@ -146,7 +146,7 @@ export default function AddCustomItemCard() {
               setQuantity(e.target.value);
               if (error) setError(null);
             }}
-            className="h-9 rounded-lg font-mono text-xs tabular-nums"
+            className="h-11 rounded-xl font-mono text-xs tabular-nums"
           />
         </div>
 
@@ -167,7 +167,7 @@ export default function AddCustomItemCard() {
               if (error) setError(null);
             }}
             placeholder="0.00"
-            className="h-9 rounded-lg font-mono text-xs tabular-nums"
+            className="h-11 rounded-xl font-mono text-xs tabular-nums"
           />
         </div>
 
@@ -188,7 +188,7 @@ export default function AddCustomItemCard() {
               if (error) setError(null);
             }}
             placeholder="USD"
-            className="h-9 rounded-lg font-mono text-xs uppercase"
+            className="h-11 rounded-xl font-mono text-xs uppercase"
           />
         </div>
       </div>

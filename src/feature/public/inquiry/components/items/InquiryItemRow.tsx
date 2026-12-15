@@ -1,5 +1,6 @@
 "use client";
 
+import InquiryProductPhoto from "./InquiryProductPhoto";
 import { Trash2 } from "lucide-react";
 
 import { Badge } from "@/src/components/ui/badge";
@@ -48,7 +49,9 @@ export default function InquiryItemRow({
   const specsError = fieldErrors[`items.${index}.specifications`];
 
   return (
-    <article className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <article className="group overflow-hidden rounded-t-[180px] rounded-b-[22px] border border-[#d0b99a] bg-[#fffcf6] shadow-[0_16px_30px_-18px_#68442566,inset_0_1px_0_#fff] transition duration-300 hover:-translate-y-1 hover:border-[#9b713b] hover:shadow-[0_22px_40px_-18px_#68442588] motion-reduce:transform-none">
+      <InquiryProductPhoto productId={item.productId} productName={item.productName} isCustom={item.isCustom} />
+      <div className="space-y-5 p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +97,7 @@ export default function InquiryItemRow({
               )}
             </div>
           ) : (
-            <h3 className="text-sm font-medium text-primary sm:text-base">
+            <h3 className="font-serif text-2xl font-normal leading-tight text-primary">
               {item.productName}
             </h3>
           )}
@@ -114,11 +117,11 @@ export default function InquiryItemRow({
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2">
         <div className="space-y-1.5">
           <Label
             htmlFor={`item-qty-${item.basketItemId}`}
-            className="text-[11px] text-secondary"
+            className="flex min-h-8 items-end text-[11px] leading-4 text-secondary"
           >
             {isZh ? "采购数量 *" : "Quantity *"}
           </Label>
@@ -145,7 +148,7 @@ export default function InquiryItemRow({
         <div className="space-y-1.5">
           <Label
             htmlFor={`item-price-${item.basketItemId}`}
-            className="text-[11px] text-secondary"
+            className="flex min-h-8 items-end text-[11px] leading-4 text-secondary"
           >
             {isZh ? "目标单价（可选）" : "Target Price (Optional)"}
           </Label>
@@ -168,7 +171,7 @@ export default function InquiryItemRow({
         <div className="space-y-1.5">
           <Label
             htmlFor={`item-currency-${item.basketItemId}`}
-            className="text-[11px] text-secondary"
+            className="flex min-h-8 items-end text-[11px] leading-4 text-secondary"
           >
             {isZh ? "币种（如 USD）" : "Currency (e.g. USD)"}
           </Label>
@@ -191,6 +194,9 @@ export default function InquiryItemRow({
         </div>
       </div>
 
+      <details className="rounded-xl border border-[#d8c0a3]/70 bg-[#f2e5d4]/55 open:pb-3">
+      <summary className="cursor-pointer px-3 py-3 font-serif text-base text-[#5c241f]">{isZh ? "定制规格" : "Specifications"}</summary>
+      <div className="px-3">
       <InquiryItemSpecEditor
         specifications={item.specifications}
         onChange={(nextSpecs) =>
@@ -198,9 +204,11 @@ export default function InquiryItemRow({
         }
       />
 
+      </div></details>
       {specsError && (
         <p className="text-[11px] text-destructive">{specsError}</p>
       )}
+      </div>
     </article>
   );
 }

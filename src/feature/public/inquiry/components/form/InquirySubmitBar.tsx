@@ -28,7 +28,7 @@ export default function InquirySubmitBar({
   const isDisabled = isSubmitting || isUploadingAttachments;
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <div className="space-y-3 rounded-[24px] border border-[#d0b697] bg-[#fffbf3]/90 p-5 shadow-[0_12px_24px_-14px_#805c3577] sm:p-6">
       {submitError && (
         <div
           role="alert"
@@ -87,7 +87,7 @@ export default function InquirySubmitBar({
           type="submit"
           size="lg"
           disabled={isDisabled}
-          className="h-11 gap-2 rounded-xl px-6 text-xs font-medium"
+          className="group h-14 gap-4 rounded-full border-4 border-double border-[#d8b576] bg-[linear-gradient(140deg,#9c1e39,#590a1b)] px-7 font-serif text-xl font-normal text-[#fff0d9] shadow-[0_5px_12px_#64132433,inset_0_1px_0_#ffffff55] transition hover:brightness-110 disabled:opacity-50"
         >
           {isSubmitting ? (
             <>
@@ -96,7 +96,7 @@ export default function InquirySubmitBar({
             </>
           ) : (
             <>
-              <Send className="size-3.5" aria-hidden="true" />
+              <Send className="size-7 rounded-full bg-[#eed3a5] p-1.5 text-[#5e241b] transition-transform group-hover:rotate-[-12deg] motion-reduce:transform-none" aria-hidden="true" />
               <span>{isZh ? "提交正式询盘" : "Submit Official Inquiry"}</span>
             </>
           )}

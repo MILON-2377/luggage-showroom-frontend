@@ -59,7 +59,7 @@ export default function InquiryAttachmentDropzone({
           "flex flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-6 text-center transition-colors",
           isDragging
             ? "border-accent bg-accent/10"
-            : "border-border bg-surface/50 hover:border-accent/40",
+            : "border-[#be955f] bg-[#f9eddb]/70 hover:border-[#7a1325] hover:bg-[#fff8ec]",
           isMaxReached && "pointer-events-none opacity-60",
         )}
       >

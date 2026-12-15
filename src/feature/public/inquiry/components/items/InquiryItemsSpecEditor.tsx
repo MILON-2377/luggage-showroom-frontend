@@ -93,7 +93,7 @@ export default function InquiryItemSpecEditor({
             }}
             placeholder={isZh ? "参数名（如 颜色/Logo）" : "Key (e.g. Color, Logo)"}
             aria-label={isZh ? "规格参数名称" : "Specification key"}
-            className="h-9 rounded-lg text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           <Input
             type="text"
@@ -107,7 +107,7 @@ export default function InquiryItemSpecEditor({
             }}
             placeholder={isZh ? "参数值（如 象牙白）" : "Value (e.g. Ivory)"}
             aria-label={isZh ? "规格参数值" : "Specification value"}
-            className="h-9 rounded-lg text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           <Button
             type="button"
@@ -116,7 +116,7 @@ export default function InquiryItemSpecEditor({
             onClick={handleAddSpec}
             disabled={!specKey.trim() || !specValue.trim()}
             aria-label={isZh ? "添加规格参数" : "Add specification"}
-            className="h-9 rounded-lg px-2.5 text-xs"
+            className="h-11 rounded-xl px-2.5 text-xs"
           >
             <Plus className="size-3.5" aria-hidden="true" />
           </Button>

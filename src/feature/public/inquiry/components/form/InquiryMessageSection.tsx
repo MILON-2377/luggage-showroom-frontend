@@ -39,7 +39,7 @@ export default function InquiryMessageSection({
               ? "例如：2026 春夏款批量采购与定制报价"
               : "e.g. Bulk wholesale pricing & custom sizing inquiry"
           }
-          className="h-10 rounded-xl text-xs"
+          className="h-11 rounded-xl text-xs"
         />
         {fieldErrors.subject && (
           <p className="text-xs text-destructive">{fieldErrors.subject}</p>
