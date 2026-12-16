@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 import { useLanguage } from "@/src/providers";
@@ -15,12 +16,11 @@ import InquiryPageLayout from "../layout/InquiryPageLayout";
 import type { PublicInquirySource } from "../types/inquiry.types";
 import InquiryAttachmentDropzone from "./attachments/InquiryAttachmentDropzone";
 import InquiryAttachmentList from "./attachments/InquiryAttachmentList";
-import InquiryBasketSummary from "./basket/InquiryBasketSummary";
 import InquiryContactSection from "./form/InquiryContactSection";
 import InquiryMessageSection from "./form/InquiryMessageSection";
 import InquirySubmitBar from "./form/InquirySubmitBar";
-import AddCustomItemCard from "./items/AddCustomItemCard";
-import InquiryItemList from "./items/InquiryItemList";
+import InquirySelectionGallery from "./presentation/InquirySelectionGallery";
+import InquiryConciergePanel from "./presentation/InquiryConciergePanel";
 import InquirySuccessReceipt from "./receipt/InquirySuccessReceipt";
 
 const INITIAL_CONTACT: InquiryContactDraft = {
@@ -156,56 +156,16 @@ export default function InquiryWorkspace() {
   }
 
   return (
-    <InquiryPageLayout
-      aside={
-        <>
-          <InquiryBasketSummary />
-          <div className="rounded-2xl border border-border bg-surface/60 p-4 text-xs leading-6 text-secondary">
-            <p className="font-medium text-primary">
-              {isZh ? "报价响应说明" : "Quotation Turnaround"}
-            </p>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px]">
-              <li>
-                {isZh
-                  ? "单次最多支持 50 款商品合并询价"
-                  : "Combine up to 50 catalog or custom items in one inquiry"}
-              </li>
-              <li>
-                {isZh
-                  ? "支持上传最多 10 个技术包或参考图附件"
-                  : "Attach up to 10 tech packs, size charts, or photos"}
-              </li>
-              <li>
-                {isZh
-                  ? "专属外贸顾问将在 24 小时内邮件回复"
-                  : "Dedicated export specialists reply within 24 hours"}
-              </li>
-            </ul>
-          </div>
-        </>
-      }
-    >
-      <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
-        <section className="space-y-4 rounded-3xl border border-border bg-background p-5 sm:p-6">
+    <InquiryPageLayout headerAction={<span className="inline-flex items-center gap-2 rounded-full border border-[#bc986a] bg-[#fffcf6]/70 px-4 py-2 text-xs text-[#6e1d29]"><ShoppingBag className="size-4" aria-hidden="true" />{isZh ? "询盘清单" : "Inquiry basket"}<span className="rounded-full bg-[#751327] px-2.5 py-1 text-[#fff1dc]">{items.length}</span></span>}>
+      <form onSubmit={handleFormSubmit} noValidate className="space-y-8">
+        <InquirySelectionGallery fieldErrors={fieldErrors} />
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-5 rounded-[24px] border border-[#d3b99a] bg-[#fffaf3]/65 p-5 shadow-[0_12px_30px_-20px_#78543866,inset_0_1px_0_#fff] sm:p-7">
+        <section className="space-y-5">
           <div>
             <h2 className="font-serif text-xl font-normal text-primary sm:text-2xl">
-              {isZh ? "1. 询盘商品清单" : "1. Inquiry Product List"}
-            </h2>
-            <p className="mt-1 text-xs text-secondary">
-              {isZh
-                ? "调整每款商品的采购数量、目标价格与定制规格参数。"
-                : "Adjust quantities, target pricing, and custom specifications for each item."}
-            </p>
-          </div>
-
-          <InquiryItemList fieldErrors={fieldErrors} />
-          <AddCustomItemCard />
-        </section>
-
-        <section className="space-y-4 rounded-3xl border border-border bg-background p-5 sm:p-6">
-          <div>
-            <h2 className="font-serif text-xl font-normal text-primary sm:text-2xl">
-              {isZh ? "2. 采购需求与附件" : "2. Requirements & Attachments"}
+              {isZh ? "采购需求与附件" : "Requirements & attachments"}
             </h2>
             <p className="mt-1 text-xs text-secondary">
               {isZh
@@ -233,10 +193,10 @@ export default function InquiryWorkspace() {
           />
         </section>
 
-        <section className="space-y-4 rounded-3xl border border-border bg-background p-5 sm:p-6">
+        <section className="mt-8 space-y-5 border-t border-[#d3b99a]/60 pt-7">
           <div>
             <h2 className="font-serif text-xl font-normal text-primary sm:text-2xl">
-              {isZh ? "3. 联系方式" : "3. Buyer Contact Information"}
+              {isZh ? "买家联系方式" : "Buyer contact information"}
             </h2>
             <p className="mt-1 text-xs text-secondary">
               {isZh
@@ -251,6 +211,10 @@ export default function InquiryWorkspace() {
             onChange={handleContactChange}
           />
         </section>
+
+        </div>
+        <InquiryConciergePanel readyAttachmentCount={confirmedAttachmentIds.length} />
+        </div>
 
         <InquirySubmitBar
           itemCount={items.length}

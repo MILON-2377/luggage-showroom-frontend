@@ -21,7 +21,7 @@ export default function InquiryItemList({ fieldErrors }: InquiryItemListProps) {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface/50 px-6 py-10 text-center">
+      <div className="flex flex-col items-center justify-center rounded-[30px] border border-dashed border-[#c8aa82] bg-white/40 px-6 py-16 text-center">
         <PackagePlus
           className="size-8 text-secondary"
           strokeWidth={1.4}
@@ -49,7 +49,7 @@ export default function InquiryItemList({ fieldErrors }: InquiryItemListProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="grid items-start gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item, index) => (
         <InquiryItemRow
           key={item.basketItemId}

@@ -37,7 +37,7 @@ export default function InquiryContactSection({
             value={contact.customerName}
             onChange={(e) => onChange("customerName", e.target.value)}
             placeholder={isZh ? "例如：张明" : "e.g. Alex Morgan"}
-            className="h-10 rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           {fieldErrors.customer_name && (
             <p className="text-xs text-destructive">{fieldErrors.customer_name}</p>
@@ -55,7 +55,7 @@ export default function InquiryContactSection({
             value={contact.email}
             onChange={(e) => onChange("email", e.target.value)}
             placeholder="buyer@company.com"
-            className="h-10 rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           {fieldErrors.email && (
             <p className="text-xs text-destructive">{fieldErrors.email}</p>
@@ -74,7 +74,7 @@ export default function InquiryContactSection({
             value={contact.companyName}
             onChange={(e) => onChange("companyName", e.target.value)}
             placeholder={isZh ? "选填" : "Optional"}
-            className="h-10 rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           {fieldErrors.company_name && (
             <p className="text-xs text-destructive">{fieldErrors.company_name}</p>
@@ -91,7 +91,7 @@ export default function InquiryContactSection({
             value={contact.phone}
             onChange={(e) => onChange("phone", e.target.value)}
             placeholder={isZh ? "选填" : "Optional"}
-            className="h-10 rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           {fieldErrors.phone && (
             <p className="text-xs text-destructive">{fieldErrors.phone}</p>
@@ -108,7 +108,7 @@ export default function InquiryContactSection({
             value={contact.country}
             onChange={(e) => onChange("country", e.target.value)}
             placeholder={isZh ? "例如：United States" : "e.g. United States"}
-            className="h-10 rounded-xl text-xs"
+            className="h-11 rounded-xl text-xs"
           />
           {fieldErrors.country && (
             <p className="text-xs text-destructive">{fieldErrors.country}</p>

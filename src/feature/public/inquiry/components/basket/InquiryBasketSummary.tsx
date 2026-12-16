@@ -26,7 +26,7 @@ export default function InquiryBasketSummary({
   if (totalCount === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
+    <div className="rounded-xl border border-[#ead4b5]/30 bg-[#671022] p-4 [&_.text-secondary]:text-[#ead7c2] [&_.text-primary]:text-[#fff1d9] [&_.text-accent]:text-[#e7c68f] [&_button]:text-[#ead7c2] [&_.border-border]:border-[#ead4b5]/30">
       <div className="flex items-center justify-between text-xs">
         <span className="text-secondary">
           {isZh ? "已选款式" : "Selected Items"}
