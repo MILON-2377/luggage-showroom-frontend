@@ -1,4 +1,3 @@
-// src/lib/api/server/create-proxy-handler.ts
 import "server-only";
 
 import { ApiError, isApiError } from "../errors/api-error";

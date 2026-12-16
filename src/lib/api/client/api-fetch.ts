@@ -1,4 +1,3 @@
-// src/lib/api/client/api-fetch.ts
 import { ApiError } from "../errors/api-error";
 
 const NETWORK_ERROR_STATUS = 503;
