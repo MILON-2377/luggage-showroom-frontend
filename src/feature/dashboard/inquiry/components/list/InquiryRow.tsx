@@ -20,11 +20,11 @@ import {
     INQUIRY_STATUSES,
     INQUIRY_STATUS_BADGE_CLASSES,
     INQUIRY_STATUS_LABELS,
-} from "../constants/inquiry.constants";
+} from "../../constants/inquiry.constants";
 import type {
     InquiryListItemResponse,
     InquiryStatus,
-} from "../types/inquiry.types";
+} from "../../types/inquiry.types";
 
 type InquiryRowProps = {
     item: InquiryListItemResponse;

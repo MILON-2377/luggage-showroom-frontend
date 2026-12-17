@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { CatalogSkeleton } from "@/src/feature/dashboard/catalog/components/shared";
-import { InquiryDetailView } from "@/src/feature/dashboard/inquiry/components";
+import { InquiryDetailView } from "@/src/feature/dashboard/inquiry/components/detail/InquiryDetailView";
 
 type InquiryDetailPageProps = {
     params: Promise<{

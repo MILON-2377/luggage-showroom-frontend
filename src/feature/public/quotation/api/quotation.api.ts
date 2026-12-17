@@ -1,149 +1,76 @@
+import {
+  buildApiPath,
+  publicFetch,
+  type BlobResponse,
+} from "@/src/lib/api/client";
+
 import type {
   AcceptPublicQuotationPayload,
   AcceptPublicQuotationResponse,
   CreateQuotationChangeRequestPayload,
   PublicQuotation,
-  QuotationApiError,
   QuotationChangeRequestResponse,
   RejectPublicQuotationPayload,
   RejectPublicQuotationResponse,
 } from "../types/quotation.types";
 
-const QUOTATIONS_PROXY_BASE = "/api/server/public/quotations";
-
-interface FastApiValidationDetail {
-  loc?: Array<string | number>;
-  msg?: string;
+function buildQuotationPath(token: string, suffix = ""): string {
+  return `quotations/${encodeURIComponent(token)}${suffix}`;
 }
 
-function buildQuotationUrl(token: string, suffix = ""): string {
-  const encodedToken = encodeURIComponent(token);
-  return `${QUOTATIONS_PROXY_BASE}/${encodedToken}${suffix}`;
-}
-
-async function parseErrorResponse(response: Response): Promise<QuotationApiError> {
-  let message = "Request failed. Please try again.";
-  const fieldErrors: Record<string, string> = {};
-
-  try {
-    const data = await response.json();
-
-    if (typeof data?.detail === "string") {
-      message = data.detail;
-    } else if (Array.isArray(data?.detail)) {
-      message = "Please check the highlighted fields.";
-      for (const err of data.detail as FastApiValidationDetail[]) {
-        const field = err.loc?.[err.loc.length - 1];
-        if (typeof field === "string" && err.msg) {
-          fieldErrors[field] = err.msg;
-        }
-      }
-    } else if (typeof data?.message === "string") {
-      message = data.message;
-    }
-  } catch {
-    if (response.status === 404) {
-      message = "Quotation not found or link has expired.";
-    } else if (response.status === 429) {
-      message = "Too many requests. Please wait a moment and try again.";
-    }
-  }
-
+function jsonBody(payload: unknown): RequestInit {
   return {
-    status: response.status,
-    message,
-    fieldErrors: Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   };
 }
 
-export async function fetchPublicQuotation(
+export function fetchPublicQuotation(
   token: string,
   signal?: AbortSignal,
 ): Promise<PublicQuotation> {
-  const res = await fetch(buildQuotationUrl(token), {
-    method: "GET",
-    cache: "no-store",
-    signal,
-  });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-
-  return res.json();
+  return publicFetch<PublicQuotation>(buildQuotationPath(token), { signal });
 }
 
 export function getPublicQuotationPdfUrl(token: string): string {
-  return buildQuotationUrl(token, "/pdf");
+  return buildApiPath("PUBLIC", buildQuotationPath(token, "/pdf"));
 }
 
-export async function fetchPublicQuotationPdfBlob(
+export function fetchPublicQuotationPdfBlob(
   token: string,
-): Promise<{ blob: Blob; filename: string }> {
-  const res = await fetch(getPublicQuotationPdfUrl(token), {
-    method: "GET",
-    cache: "no-store",
+): Promise<BlobResponse> {
+  return publicFetch<BlobResponse>(buildQuotationPath(token, "/pdf"), {
+    responseType: "blob",
   });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-
-  const disposition = res.headers.get("Content-Disposition") ?? "";
-  const match = /filename="?([^";]+)"?/i.exec(disposition);
-  const filename = match?.[1]?.trim() || "quotation.pdf";
-  const blob = await res.blob();
-
-  return { blob, filename };
 }
 
-export async function acceptPublicQuotation(
+export function acceptPublicQuotation(
   token: string,
   payload: AcceptPublicQuotationPayload,
 ): Promise<AcceptPublicQuotationResponse> {
-  const res = await fetch(buildQuotationUrl(token, "/accept"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-
-  return res.json();
+  return publicFetch<AcceptPublicQuotationResponse>(
+    buildQuotationPath(token, "/accept"),
+    jsonBody(payload),
+  );
 }
 
-export async function rejectPublicQuotation(
+export function rejectPublicQuotation(
   token: string,
   payload: RejectPublicQuotationPayload,
 ): Promise<RejectPublicQuotationResponse> {
-  const res = await fetch(buildQuotationUrl(token, "/reject"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-
-  return res.json();
+  return publicFetch<RejectPublicQuotationResponse>(
+    buildQuotationPath(token, "/reject"),
+    jsonBody(payload),
+  );
 }
 
-export async function createPublicQuotationChangeRequest(
+export function createPublicQuotationChangeRequest(
   token: string,
   payload: CreateQuotationChangeRequestPayload,
 ): Promise<QuotationChangeRequestResponse> {
-  const res = await fetch(buildQuotationUrl(token, "/change-requests"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-
-  return res.json();
+  return publicFetch<QuotationChangeRequestResponse>(
+    buildQuotationPath(token, "/change-requests"),
+    jsonBody(payload),
+  );
 }

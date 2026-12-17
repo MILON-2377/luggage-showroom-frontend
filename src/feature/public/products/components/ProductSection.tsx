@@ -84,13 +84,8 @@ export default function ProductSection() {
     router.push(`/product/${encodeURIComponent(product.product_id)}`);
   }
 
-  function handleInquireProduct(product: PublicProductListItem) {
-    const params = new URLSearchParams({
-      productId: product.product_id,
-      productName: product.name,
-      source: "product_page",
-    });
-    router.push(`/contact-us?${params.toString()}#general-enquiry`);
+  function handleInquireProduct() {
+    router.push("/inquiry");
   }
 
   function handlePageChange(targetPage: number) {
@@ -170,7 +165,6 @@ export default function ProductSection() {
               <ProductGrid
                 products={items}
                 isFetching={isFetching}
-                onOpen={handleOpenProduct}
                 onInquire={handleInquireProduct}
               />
             )}

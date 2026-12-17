@@ -50,20 +50,28 @@ async function parseErrorResponse(
             detail?: string | { message?: string; code?: string };
             message?: string;
             code?: string;
+            error?: {
+                code?: string;
+                message?: string;
+                details?: unknown;
+            };
         };
 
-        if (typeof body.detail === "string" && body.detail.trim()) {
-            message = body.detail;
+        if (body.error?.message?.trim()) {
+            message = body.error.message.trim();
+        } else if (typeof body.detail === "string" && body.detail.trim()) {
+            message = body.detail.trim();
         } else if (body.detail && typeof body.detail === "object") {
-            message = body.detail.message ?? message;
+            message = body.detail.message?.trim() || message;
             code = body.detail.code;
         } else if (body.message?.trim()) {
-            message = body.message;
+            message = body.message.trim();
         }
 
-        if (!code && typeof body.code === "string") {
-            code = body.code;
-        }
+        code =
+            body.error?.code ??
+            code ??
+            (typeof body.code === "string" ? body.code : undefined);
     } catch {
         // Keep fallback message when response body is not JSON
     }

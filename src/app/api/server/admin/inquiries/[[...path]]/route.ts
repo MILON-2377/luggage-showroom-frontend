@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { createProxyHandler } from "@/src/lib/api/server/create-proxy-handler";
@@ -7,7 +6,7 @@ const proxyHandler = createProxyHandler("ADMIN");
 
 type RouteContext = {
     params: Promise<{
-        path: string[];
+        path?: string[];
     }>;
 };
 
@@ -16,7 +15,7 @@ async function handleRequest(
     { params }: RouteContext,
 ): Promise<Response> {
     return proxyHandler(request, {
-        params: params.then(({ path }) => ({
+        params: params.then(({ path = [] }) => ({
             path: ["inquiries", ...path],
         })),
     });

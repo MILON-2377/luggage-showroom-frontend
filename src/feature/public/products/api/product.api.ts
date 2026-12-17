@@ -1,10 +1,11 @@
+import { publicFetch } from "@/src/lib/api/client";
+
 import type {
     ListPublicProductsParams,
     PublicProductDetail,
     PublicProductListResponse,
 } from "../types/product.types";
 
-const PUBLIC_PRODUCT_PROXY_BASE = "/api/server/public/products";
 
 function buildQueryString(params: ListPublicProductsParams): string {
     const searchParams = new URLSearchParams();
@@ -55,61 +56,19 @@ function buildQueryString(params: ListPublicProductsParams): string {
     return qs ? `?${qs}` : "";
 }
 
-async function parseJsonOrThrow<T>(
-    response: Response,
-    fallbackMessage: string,
-): Promise<T> {
-    if (!response.ok) {
-        let message = fallbackMessage;
-        try {
-            const body = (await response.json()) as {
-                detail?: string;
-                message?: string;
-            };
-            if (typeof body.detail === "string" && body.detail.trim()) {
-                message = body.detail;
-            } else if (typeof body.message === "string" && body.message.trim()) {
-                message = body.message;
-            }
-        } catch {
-            // Keep fallbackMessage when response body is not JSON
-        }
-        throw new Error(message);
-    }
 
-    return (await response.json()) as T;
-}
-
-export async function listPublicProducts(
+export function listPublicProducts(
     params: ListPublicProductsParams = {},
 ): Promise<PublicProductListResponse> {
-    const response = await fetch(
-        `${PUBLIC_PRODUCT_PROXY_BASE}${buildQueryString(params)}`,
-        {
-            method: "GET",
-            cache: "no-store",
-        },
-    );
-
-    return parseJsonOrThrow<PublicProductListResponse>(
-        response,
-        "Unable to load catalog products.",
+    return publicFetch<PublicProductListResponse>(
+        `products${buildQueryString(params)}`,
     );
 }
 
-export async function getPublicProduct(
+export function getPublicProduct(
     productId: string,
 ): Promise<PublicProductDetail> {
-    const response = await fetch(
-        `${PUBLIC_PRODUCT_PROXY_BASE}/${encodeURIComponent(productId)}`,
-        {
-            method: "GET",
-            cache: "no-store",
-        },
-    );
-
-    return parseJsonOrThrow<PublicProductDetail>(
-        response,
-        "Unable to load product details.",
+    return publicFetch<PublicProductDetail>(
+        `products/${encodeURIComponent(productId)}`,
     );
 }

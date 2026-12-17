@@ -55,6 +55,12 @@ async function requestJson<T>(
     input: string,
     init?: RequestInit,
 ): Promise<T> {
+
+    const headers = new Headers(init?.headers);
+    if (init?.body && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
     const response = await fetch(input, {
         ...init,
         headers: {
@@ -173,5 +179,9 @@ export const inquiryApi = {
                 method: "POST",
             },
         );
+    },
+
+    getAttachmentDownloadUrl(inquiryId: string, attachmentId: string): string {
+        return `${INQUIRIES_BASE_URL}/${encodeURIComponent(inquiryId)}/attachments/${encodeURIComponent(attachmentId)}/download`;
     },
 };

@@ -187,7 +187,13 @@ export function resetClientAuthRefreshState(): void {
   sessionInvalidated = false;
 }
 
+export type BlobResponse = {
+  blob: Blob;
+  filename: string;
+};
+
 type InternalFetchInit = RequestInit & {
+  responseType?: "json" | "blob";
   __retriedAfterRefresh?: boolean;
 };
 
@@ -242,6 +248,17 @@ export async function apiFetch<T>(
         __retriedAfterRefresh: true,
       });
     }
+  }
+
+  if (response.ok && init.responseType === "blob") {
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") ?? "";
+    const match = /filename="?([^";]+)"?/i.exec(disposition);
+
+    return {
+      blob,
+      filename: match?.[1]?.trim() || "download",
+    } as T;
   }
 
   const payload = await parseResponseBody(response, method);

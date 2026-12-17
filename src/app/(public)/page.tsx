@@ -1,7 +1,6 @@
 import { Button } from "@/src/components/ui/button";
 import WhyPartnerWithUs from "@/src/feature/public/home/components/WhyPartnerWithUs";
 import CustomizationSection from "@/src/feature/public/home/components/CustomizationSection";
-import FeaturedProducts from "@/src/feature/public/home/components/FeaturedProducts";
 import FinalCtaSection from "@/src/feature/public/home/components/FinalCtaSection";
 import HeroBanner from "@/src/feature/public/home/components/HeroBanner";
 import ManufacturingCapabilities from "@/src/feature/public/home/components/ManufacturingCapabilities";
@@ -11,6 +10,7 @@ import ClientReviews from "@/src/feature/public/home/components/Reviews";
 import TrustStrip from "@/src/feature/public/home/components/TrustStrip";
 import ContactUsPage from "./contact-us/page";
 import { LanguageSwitcher } from "@/src/feature/layout";
+import { FeaturedProductsSection } from "@/src/feature/public/home/components";
 
 export default function HomePage() {
   return (
@@ -23,7 +23,7 @@ export default function HomePage() {
         Test Shadcn Button
       </Button>
 
-      <FeaturedProducts />
+      <FeaturedProductsSection />
       <TrustStrip />
       <CustomizationSection />
       <ProductEngineering />

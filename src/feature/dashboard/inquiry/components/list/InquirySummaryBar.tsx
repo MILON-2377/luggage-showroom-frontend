@@ -3,11 +3,11 @@
 import {
     INQUIRY_STATUSES,
     INQUIRY_STATUS_LABELS,
-} from "../constants/inquiry.constants";
+} from "../../constants/inquiry.constants";
 import type {
     InquiryStatus,
     InquirySummaryResponse,
-} from "../types/inquiry.types";
+} from "../../types/inquiry.types";
 
 type InquirySummaryBarProps = {
     summary: InquirySummaryResponse | undefined;

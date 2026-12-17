@@ -136,3 +136,20 @@ export function useRestoreInquiryMutation() {
         },
     });
 }
+
+
+export function useInquiryAttachmentDownload() {
+    function getDownloadUrl(inquiryId: string, attachmentId: string): string {
+        return inquiryApi.getAttachmentDownloadUrl(inquiryId, attachmentId);
+    }
+
+    function triggerDownload(inquiryId: string, attachmentId: string): void {
+        const url = inquiryApi.getAttachmentDownloadUrl(inquiryId, attachmentId);
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    return {
+        getDownloadUrl,
+        triggerDownload,
+    };
+}

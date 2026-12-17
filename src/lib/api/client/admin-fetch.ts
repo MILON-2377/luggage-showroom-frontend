@@ -1,7 +1,9 @@
 import { apiFetch } from "./api-fetch";
 import { buildApiPath } from "./build-api-path";
 
-type AdminFetchOptions = Omit<RequestInit, "credentials">;
+type AdminFetchOptions = Omit<RequestInit, "credentials"> & {
+  responseType?: "json" | "blob";
+};
 
 export function adminFetch<T>(
   path: string,

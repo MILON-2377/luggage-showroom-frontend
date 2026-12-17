@@ -1,7 +1,9 @@
 import { apiFetch } from "./api-fetch";
 import { buildApiPath } from "./build-api-path";
 
-type PublicFetchOptions = Omit<RequestInit, "credentials">;
+type PublicFetchOptions = Omit<RequestInit, "credentials"> & {
+  responseType?: "json" | "blob";
+};
 
 export function publicFetch<T>(
   path: string,

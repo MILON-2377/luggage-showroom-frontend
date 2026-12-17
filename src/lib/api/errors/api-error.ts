@@ -156,3 +156,36 @@ export function getFriendlyApiErrorMessage(
 
   return fallback;
 }
+
+
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!isApiError(error) || error.isServerError) {
+    return {};
+  }
+
+  const body = error.details as { detail?: unknown } | undefined;
+
+  if (!body || !Array.isArray(body.detail)) {
+    return {};
+  }
+
+  const fieldErrors: Record<string, string> = {};
+
+  for (const item of body.detail) {
+    if (!item || typeof item !== "object") continue;
+
+    const record = item as { loc?: unknown; msg?: unknown };
+
+    if (!Array.isArray(record.loc) || typeof record.msg !== "string") continue;
+
+    const field = record.loc[record.loc.length - 1];
+    const cleanMsg = record.msg.replace(/^Value error,\s*/i, "").trim();
+
+    if (typeof field !== "string" || fieldErrors[field]) continue;
+    if (!isSafeUserMessage(cleanMsg)) continue;
+
+    fieldErrors[field] = cleanMsg;
+  }
+
+  return fieldErrors;
+}

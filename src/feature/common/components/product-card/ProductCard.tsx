@@ -15,11 +15,12 @@ import { Button } from "@/src/components/ui/button";
 import { useInquiryBasket } from "@/src/feature/public/inquiry";
 import { useLanguage } from "@/src/providers";
 
-import type { PublicProductListItem } from "../types/product.types";
+import type { CatalogProductCardItem } from "./product-card.types";
 
 interface ProductCardProps {
-  product: PublicProductListItem;
+  product: CatalogProductCardItem;
   onInquire?: () => void;
+  redirectToInquiryOnAdd?: boolean;
 }
 
 function formatStartingPrice(
@@ -43,6 +44,7 @@ function formatStartingPrice(
 export default function ProductCard({
   product,
   onInquire,
+  redirectToInquiryOnAdd = false,
 }: ProductCardProps) {
   const router = useRouter();
   const { locale, t } = useLanguage();
@@ -92,8 +94,14 @@ export default function ProductCard({
     if (!result.ok) return;
 
     setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1600);
     onInquire?.();
+
+    if (redirectToInquiryOnAdd) {
+      router.push("/inquiry");
+      return;
+    }
+
+    setTimeout(() => setJustAdded(false), 1600);
   }
 
   return (

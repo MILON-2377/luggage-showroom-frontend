@@ -2,8 +2,8 @@
 export const API_CONFIG = {
   API_PREFIX: "/api/v1",
 
-  PROXY: {
-    PUBLIC: "/api/public",
+    PROXY: {
+    PUBLIC: "/api/server/public",
     ADMIN: "/api/server/admin",
   },
 

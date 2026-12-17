@@ -1,19 +1,17 @@
 "use client";
 
+import ProductCard from "@/src/feature/common/components/product-card/ProductCard";
 import type { PublicProductListItem } from "../types/product.types";
-import ProductCard from "./ProductCard";
 
 interface ProductGridProps {
   products: PublicProductListItem[];
   isFetching?: boolean;
-  onOpen: (product: PublicProductListItem) => void;
   onInquire: (product: PublicProductListItem) => void;
 }
 
 export default function ProductGrid({
   products,
   isFetching = false,
-  onOpen,
   onInquire,
 }: ProductGridProps) {
   return (
@@ -27,7 +25,6 @@ export default function ProductGrid({
         <ProductCard
           key={product.product_id}
           product={product}
-          onOpen={() => onOpen(product)}
           onInquire={() => onInquire(product)}
         />
       ))}
