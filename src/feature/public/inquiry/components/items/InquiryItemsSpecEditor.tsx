@@ -9,6 +9,7 @@ import { useLanguage } from "@/src/providers";
 
 import { MAX_SPECIFICATION_KEYS } from "../../schemas/inquiry.schema";
 
+
 interface InquiryItemSpecEditorProps {
   specifications: Record<string, string>;
   onChange: (next: Record<string, string>) => void;

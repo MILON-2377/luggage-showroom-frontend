@@ -9,8 +9,8 @@ import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 import { useLanguage } from "@/src/providers";
 
-import type { InquiryBasketItem } from "../../types/inquiry.types";
 import InquiryItemSpecEditor from "./InquiryItemsSpecEditor";
+import type { InquiryBasketItem } from "../../types/inquiry.types";
 
 interface InquiryItemRowProps {
   item: InquiryBasketItem;

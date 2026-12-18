@@ -1,21 +1,31 @@
 "use client";
+
 import { useLanguage } from "@/src/providers";
 import FilterGroup from "./FilterGroup";
 import type { FilterProps } from "../../types/product-query.types";
+
 export default function CustomizationFilter({ query, onChange }: FilterProps) {
   const { t } = useLanguage();
   const options = t.productPage.customization;
+  const selected: string[] = [];
+
   return (
     <FilterGroup
       title={t.productPage.customizationTitle}
       options={options}
-      selected={query.customization}
+      selected={selected}
       onToggle={(id) => {
-        const selected = query.customization;
+        const nextSearch = query.search.includes(id)
+          ? query.search
+              .split(/\s+/)
+              .filter((token) => token !== id)
+              .join(" ")
+              .trim()
+          : `${query.search} ${id}`.trim();
+
         onChange({
-          customization: selected.includes(id as (typeof selected)[number])
-            ? selected.filter((v) => v !== id)
-            : [...selected, id as (typeof selected)[number]],
+          search: nextSearch,
+          page: 1,
         });
       }}
     />

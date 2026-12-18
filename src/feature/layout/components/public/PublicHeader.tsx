@@ -5,7 +5,6 @@ import { buttonVariants } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { PublicNavigation } from "./PublicNavigation";
 import { MobileNavigation } from "./MobileNavigation";
-import { PublicInquiryNavAction } from "./PublicInquiryNavAction";
 
 export function PublicHeader() {
   return (

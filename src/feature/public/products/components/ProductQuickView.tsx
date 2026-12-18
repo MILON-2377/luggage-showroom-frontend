@@ -1,117 +1,114 @@
-"use client";
-import { useEffect, useRef } from "react";
-import { X, ArrowUpRight } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { useLanguage } from "@/src/providers";
-import ProductCardGallery from "./ProductCardGallery";
-import type { Product, ProductCopy } from "../types/product.types";
-export default function ProductQuickView({
-  product,
-  copy,
-  onClose,
-  onInquire,
-}: {
-  product: Product | null;
-  copy?: ProductCopy;
-  onClose: () => void;
-  onInquire: (product: Product) => void;
-}) {
-  const { t } = useLanguage();
-  const c = t.productPage;
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (product && !dialog.open) dialog.showModal();
-    if (!product && dialog.open) dialog.close();
-    if (!product) return;
-    const old = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = old;
-    };
-  }, [product]);
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      aria-label={copy?.name || c.quickView}
-      className="fixed inset-0 m-auto max-h-[92dvh] w-[94vw] max-w-4xl overflow-y-auto rounded-[30px] border border-accent/30 bg-background p-5 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-md sm:p-8"
-    >
-      <div className="mb-5 flex justify-end">
-        <Button
-          autoFocus
-          variant="outline"
-          size="icon"
-          onClick={onClose}
-          aria-label={c.close}
-          className="rounded-full"
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
-      {product && copy && (
-        <div className="grid items-center gap-8 md:grid-cols-2">
-          <ProductCardGallery
-            key={product.id}
-            images={product.images}
-            name={copy.name}
-          />
-          <div>
-            <p className="text-[10px] uppercase tracking-[.2em] text-accent">
-              {c.concept} / {product.id.toUpperCase()}
-            </p>
-            <h2 className="mt-4 font-serif text-4xl leading-tight">
-              {copy.name}
-            </h2>
-            <p className="mt-5 text-sm leading-8 text-secondary">
-              {copy.description}
-            </p>
-            <dl className="mt-6 space-y-5 border-y border-border py-5">
-              <div>
-                <dt className="text-[10px] uppercase tracking-widest text-accent">
-                  {c.materialsTitle}
-                </dt>
-                <dd className="mt-2 text-sm">
-                  {product.materials
-                    .map((id) => c.materials.find((m) => m.id === id)?.label)
-                    .join(" / ")}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase tracking-widest text-accent">
-                  {c.customizationTitle}
-                </dt>
-                <dd className="mt-2 text-sm leading-7">
-                  {product.customization
-                    .map(
-                      (id) => c.customization.find((m) => m.id === id)?.label,
-                    )
-                    .join(" · ")}
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-5 text-xs leading-6 text-secondary">
-              {c.draftNotice}
-            </p>
-            <Button
-              size="lg"
-              onClick={() => onInquire(product)}
-              className="mt-6 w-full gap-5 rounded-xl"
-            >
-              {c.inquire}
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      )}
-    </dialog>
-  );
-}
+export type PublicProductMediaRole =
+    | "primary"
+    | "gallery"
+    | "detail"
+    | "lifestyle"
+    | "thumbnail";
+
+export type PublicProductSort =
+    | "featured"
+    | "newest"
+    | "price_asc"
+    | "price_desc";
+
+export type PublicProductListCategory = {
+    category_id: string;
+    name: string;
+    slug: string;
+};
+
+export type PublicProductListImage = {
+    url: string;
+};
+
+export type PublicProductListItem = {
+    product_id: string;
+    product_code: string;
+    name: string;
+    slug: string;
+    short_description: string | null;
+    category: PublicProductListCategory;
+    is_featured: boolean;
+    starting_price: string | number | null;
+    currency: string | null;
+    primary_image: PublicProductListImage | null;
+};
+
+export type PublicProductListResponse = {
+    items: PublicProductListItem[];
+    limit: number;
+    has_next: boolean;
+    next_cursor: string | null;
+};
+
+export type ListPublicProductsParams = {
+    limit?: number;
+    cursor?: string | null;
+    q?: string | null;
+    category_id?: string | null;
+    include_subcategories?: boolean;
+    is_featured?: boolean | null;
+    min_price?: string | number | null;
+    max_price?: string | number | null;
+    currency?: string | null;
+    sort?: PublicProductSort;
+};
+
+export type PublicProductDetailOption = {
+    option_id: string;
+    label: string;
+    value: string;
+};
+
+export type PublicProductDetailAttributeValue = {
+    id: string;
+    attribute_id: string | null;
+    attribute_name: string | null;
+    attribute_slug: string | null;
+    attribute_data_type: string | null;
+    attribute_unit: string | null;
+    is_custom: boolean;
+    custom_attribute_name: string | null;
+    custom_attribute_unit: string | null;
+    value: string;
+    display_order: number;
+    option: PublicProductDetailOption | null;
+    selected_options: PublicProductDetailOption[];
+};
+
+export type PublicProductDetailVariant = {
+    id: string;
+    sku: string;
+    name: string;
+    variant_type: string;
+    variant_value: string;
+    additional_price: string | number;
+    currency: string | null;
+    display_order: number;
+};
+
+export type PublicProductDetailMedia = {
+    id: string;
+    media_asset_id: string;
+    media_role: PublicProductMediaRole;
+    display_order: number;
+    url: string;
+};
+
+export type PublicProductDetail = {
+    product_id: string;
+    category: PublicProductListCategory;
+    product_code: string;
+    name: string;
+    slug: string;
+    short_description: string | null;
+    description: string | null;
+    starting_price: string | number | null;
+    currency: string | null;
+    minimum_order_quantity: number;
+    is_featured: boolean;
+    published_at: string | null;
+    attribute_values: PublicProductDetailAttributeValue[];
+    variants: PublicProductDetailVariant[];
+    media: PublicProductDetailMedia[];
+};

@@ -2,28 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/src/providers";
-import ProductCard from "../ProductCard";
-import type { PublicProductListItem } from "../../types/product.types"; 
-
-type RelatedProductItem = Pick<
-  PublicProductListItem,
-  | "product_id"
-  | "product_code"
-  | "name"
-  | "slug"
-  | "short_description"
-  | "category"
-  | "is_featured"
-  | "starting_price"
-  | "currency"
-  | "primary_image"
->;
+import ProductCard from "@/src/feature/common/components/product-card/ProductCard";
+import type { CatalogProductCardItem } from "@/src/feature/common/components/product-card/product-card.types";
 
 export default function RelatedProducts({
   products,
   currentProductId,
 }: {
-  products: RelatedProductItem[];
+  products: CatalogProductCardItem[];
   currentProductId?: string;
 }) {
   const { t } = useLanguage();
@@ -45,24 +31,18 @@ export default function RelatedProducts({
         {t.productDetails.relatedTitle}
       </h2>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((product) => {
-          const productPath = `/product/${encodeURIComponent(
-            product.slug || product.product_id,
-          )}`;
-
-          return (
-            <ProductCard
-              key={product.product_id}
-              product={product}
-              onOpen={() => router.push(productPath)}
-              onInquire={() =>
-                router.push(
-                  `/quote?product=${encodeURIComponent(product.product_id)}`,
-                )
-              }
-            />
-          );
-        })}
+        {visible.map((product) => (
+          <ProductCard
+            key={product.product_id}
+            product={product}
+            redirectToInquiryOnAdd
+            onInquire={() =>
+              router.push(
+                `/inquiry?product=${encodeURIComponent(product.product_id)}`,
+              )
+            }
+          />
+        ))}
       </div>
     </section>
   );

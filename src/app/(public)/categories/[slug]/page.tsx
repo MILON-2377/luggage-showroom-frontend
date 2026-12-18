@@ -1,8 +1,7 @@
-import SearchSection from "@/src/feature/public/search/components/SearchSection";
+import React from 'react'
 
-export default function SearchPage() {
-  <p>Hello
-    
-  </p>
-  return ;
+export default function CategoryByIdPage() {
+  return (
+    <div>CategoryByIdPage</div>
+  )
 }

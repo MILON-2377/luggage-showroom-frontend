@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ContactIcon from "./ContactIcon";
+import { ContactIcon } from "./ContactIcon";
 
 type Props = {
   data: any;

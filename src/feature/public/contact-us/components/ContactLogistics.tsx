@@ -1,4 +1,4 @@
-import ContactIcon from "./ContactIcon";
+import { ContactIcon } from "./ContactIcon";
 import { contact } from "./ContactData";
 
 type Props = {

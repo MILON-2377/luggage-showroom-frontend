@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,8 +11,7 @@ import {
 import { cn } from "@/src/lib/utils";
 import { useLanguage } from "@/src/providers";
 
-export function PublicNavigation() {
-  const pathname = usePathname();
+function PublicNavigationList({ pathname }: { pathname: string | null }) {
   const { t } = useLanguage();
   const links = t.mobileNavigation.links as Record<string, string | undefined>;
 
@@ -23,8 +23,9 @@ export function PublicNavigation() {
       {publicNavigation.map((item) => {
         const label = resolvePublicNavigationLabel(item, links);
         const isActive =
-          pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+          pathname !== null &&
+          (pathname === item.href ||
+            (item.href !== "/" && pathname.startsWith(`${item.href}/`)));
 
         return (
           <Link
@@ -43,5 +44,18 @@ export function PublicNavigation() {
         );
       })}
     </nav>
+  );
+}
+
+function PublicNavigationWithPathname() {
+  const pathname = usePathname();
+  return <PublicNavigationList pathname={pathname} />;
+}
+
+export function PublicNavigation() {
+  return (
+    <Suspense fallback={<PublicNavigationList pathname={null} />}>
+      <PublicNavigationWithPathname />
+    </Suspense>
   );
 }
