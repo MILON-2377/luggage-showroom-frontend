@@ -1,12 +1,11 @@
 "use client";
 
-import { Button } from "@/src/components/ui/button";
-
 import type {
     InquiryListItemResponse,
     InquiryStatus,
     PaginationMetadata,
 } from "../../types/inquiry.types";
+import { InquiriesPagination } from "./InquiriesPagination";
 import { InquiryRow } from "./InquiryRow";
 
 type InquiriesTableProps = {
@@ -36,25 +35,17 @@ export function InquiriesTable({
 }: InquiriesTableProps) {
     return (
         <div className="space-y-4">
-            <div className="overflow-x-auto md:overflow-visible rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] md:overflow-visible">
                 <table className="w-full border-collapse text-left text-xs">
                     <thead>
                         <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                            <th className="px-4 py-3 font-medium">
-                                Inquiry #
-                            </th>
-                            <th className="px-4 py-3 font-medium">
-                                Customer
-                            </th>
+                            <th className="px-4 py-3 font-medium">Inquiry #</th>
+                            <th className="px-4 py-3 font-medium">Customer</th>
                             <th className="px-4 py-3 font-medium">
                                 Subject &amp; Meta
                             </th>
-                            <th className="px-4 py-3 font-medium">
-                                Status
-                            </th>
-                            <th className="px-4 py-3 font-medium">
-                                Assignee
-                            </th>
+                            <th className="px-4 py-3 font-medium">Status</th>
+                            <th className="px-4 py-3 font-medium">Assignee</th>
                             <th className="px-4 py-3 text-right font-medium">
                                 Actions
                             </th>
@@ -78,36 +69,11 @@ export function InquiriesTable({
             </div>
 
             {pagination && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs">
-                    <span className="text-[var(--muted-foreground)]">
-                        Page {pagination.page} of{" "}
-                        {Math.max(1, pagination.total_pages)} (
-                        {pagination.total_items} total)
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={!pagination.has_previous || isFetching}
-                            onClick={() =>
-                                onPageChange(Math.max(1, pagination.page - 1))
-                            }
-                        >
-                            Previous
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={!pagination.has_next || isFetching}
-                            onClick={() => onPageChange(pagination.page + 1)}
-                        >
-                            Next
-                        </Button>
-                    </div>
-                </div>
+                <InquiriesPagination
+                    pagination={pagination}
+                    isFetching={isFetching}
+                    onPageChange={onPageChange}
+                />
             )}
         </div>
     );

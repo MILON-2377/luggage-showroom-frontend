@@ -2,7 +2,18 @@ import "server-only";
 
 import { createProxyHandler } from "@/src/lib/api/server/create-proxy-handler";
 
-const proxyHandler = createProxyHandler("ADMIN");
+function isInquiryAttachmentDownloadPath(path: string[]): boolean {
+    return (
+        path.length === 5 &&
+        path[0] === "inquiries" &&
+        path[2] === "attachments" &&
+        path[4] === "download"
+    );
+}
+
+const proxyHandler = createProxyHandler("ADMIN", {
+    allowRedirect: isInquiryAttachmentDownloadPath,
+});
 
 type RouteContext = {
     params: Promise<{

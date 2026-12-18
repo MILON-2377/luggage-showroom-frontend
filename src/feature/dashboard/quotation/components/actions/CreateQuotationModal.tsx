@@ -14,6 +14,7 @@ import type { CreateQuotationResponse } from "../../types/quotation.types";
 type CreateQuotationModalProps = {
     open: boolean;
     defaultInquiryId?: string;
+    lockInquiryId?: boolean;
     onClose: () => void;
     onCreated?: (created: CreateQuotationResponse) => void;
 };
@@ -21,19 +22,32 @@ type CreateQuotationModalProps = {
 const UUID_REGEX =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function normalizeInquiryId(value: string | undefined): string {
+    const trimmed = value?.trim() ?? "";
+    if (!trimmed || trimmed === "undefined" || trimmed === "null") {
+        return "";
+    }
+    return trimmed;
+}
+
 export function CreateQuotationModal({
     open,
-    defaultInquiryId = "",
+    defaultInquiryId,
+    lockInquiryId = false,
     onClose,
     onCreated,
 }: CreateQuotationModalProps) {
-    const [inquiryId, setInquiryId] = useState<string>(defaultInquiryId);
+    const initialInquiryId = normalizeInquiryId(defaultInquiryId);
+
+    const [inquiryId, setInquiryId] = useState<string>(initialInquiryId);
     const [validUntilDate, setValidUntilDate] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const createMutation = useCreateQuotationMutation();
 
     if (!open) return null;
+
+    const isInquiryReadOnly = lockInquiryId && Boolean(initialInquiryId);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -110,22 +124,39 @@ export function CreateQuotationModal({
                         description="Link a customer inquiry and optionally set an expiration date."
                     >
                         <div className="space-y-4">
-                            <FormField label="Inquiry UUID">
+                            <FormField
+                                label="Inquiry UUID"
+                                hint={
+                                    isInquiryReadOnly
+                                        ? "Locked to the inquiry you came from."
+                                        : undefined
+                                }
+                            >
                                 {(fieldProps) => (
                                     <Input
                                         {...fieldProps}
                                         required
+                                        readOnly={isInquiryReadOnly}
+                                        aria-readonly={isInquiryReadOnly}
                                         value={inquiryId}
-                                        onChange={(e) =>
-                                            setInquiryId(e.target.value)
-                                        }
+                                        onChange={(e) => {
+                                            if (isInquiryReadOnly) return;
+                                            setInquiryId(e.target.value);
+                                        }}
                                         placeholder="00000000-0000-0000-0000-000000000000"
-                                        className="font-mono text-xs"
+                                        className={
+                                            isInquiryReadOnly
+                                                ? "cursor-not-allowed bg-[var(--muted)]/40 opacity-80"
+                                                : undefined
+                                        }
                                     />
                                 )}
                             </FormField>
 
-                            <FormField label="Valid Until (Optional)">
+                            <FormField
+                                label="Valid Until"
+                                hint="Optional expiration date"
+                            >
                                 {(fieldProps) => (
                                     <Input
                                         {...fieldProps}
@@ -143,19 +174,17 @@ export function CreateQuotationModal({
                     <div className="flex items-center justify-end gap-2 pt-2">
                         <Button
                             type="button"
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
-                            disabled={createMutation.isPending}
                             onClick={onClose}
+                            disabled={createMutation.isPending}
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
-                            variant="outline"
                             size="sm"
                             disabled={createMutation.isPending}
-                            className="border-[#e2c387]/50 bg-[#e2c387]/15 text-[#e2c387] hover:bg-[#e2c387]/25"
                         >
                             {createMutation.isPending
                                 ? "Creating..."

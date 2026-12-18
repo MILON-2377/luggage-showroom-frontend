@@ -12,6 +12,10 @@ type ProxyContext = {
   }>;
 };
 
+type CreateProxyHandlerOptions = {
+  allowRedirect?: boolean | ((path: string[]) => boolean);
+};
+
 const ERROR_HEADERS = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
@@ -56,29 +60,46 @@ function toErrorResponse(error: unknown): Response {
   );
 }
 
-export function createProxyHandler(group: ApiGroup) {
+function resolveAllowRedirect(
+  option: CreateProxyHandlerOptions["allowRedirect"],
+  path: string[],
+): boolean {
+  if (typeof option === "function") {
+    return option(path);
+  }
+  return Boolean(option);
+}
+
+export function createProxyHandler(
+  group: ApiGroup,
+  options?: CreateProxyHandlerOptions,
+) {
   return async (
     request: Request,
     context: ProxyContext,
   ): Promise<Response> => {
     try {
       const { path = [] } = await context.params;
+      const allowRedirect = resolveAllowRedirect(options?.allowRedirect, path);
 
       const upstream =
         group === "ADMIN"
           ? await fetchAuthenticatedUpstream({
               path,
               request,
+              allowRedirect,
             })
           : await fetchUpstream({
               group,
               path,
               request,
+              allowRedirect,
             });
 
       return forwardUpstreamResponse({
         upstream,
         requestMethod: request.method,
+        allowRedirect,
       });
     } catch (error) {
       return toErrorResponse(error);

@@ -48,10 +48,11 @@ export function InquirySummaryBar({
             <button
                 type="button"
                 onClick={() => onSelectStatus("")}
-                className={`rounded-xl border p-3 text-left transition-colors ${activeStatus === ""
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                    activeStatus === ""
                         ? "border-[#e2c387]/50 bg-[#e2c387]/10"
                         : "border-[var(--border)] bg-[var(--surface)] hover:bg-black/15"
-                    }`}
+                }`}
             >
                 <div className="text-[11px] text-[var(--muted-foreground)]">
                     Total
@@ -69,13 +70,12 @@ export function InquirySummaryBar({
                     <button
                         key={status}
                         type="button"
-                        onClick={() =>
-                            onSelectStatus(isActive ? "" : status)
-                        }
-                        className={`rounded-xl border p-3 text-left transition-colors ${isActive
+                        onClick={() => onSelectStatus(isActive ? "" : status)}
+                        className={`rounded-xl border p-3 text-left transition-colors ${
+                            isActive
                                 ? "border-[#e2c387]/50 bg-[#e2c387]/10"
                                 : "border-[var(--border)] bg-[var(--surface)] hover:bg-black/15"
-                            }`}
+                        }`}
                     >
                         <div className="truncate text-[11px] text-[var(--muted-foreground)]">
                             {INQUIRY_STATUS_LABELS[status]}

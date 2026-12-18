@@ -1,7 +1,5 @@
-// src/feature/dashboard/quotation/components/list/QuotationsListView.tsx
 "use client";
 
-import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
@@ -11,15 +9,7 @@ import {
     CatalogSkeleton,
 } from "@/src/feature/dashboard/catalog/components/shared";
 
-import { useQuotationFilters } from "../../hooks/useQuotationFilters";
-import {
-    useDeleteQuotationMutation,
-    useQuotationsPageQuery,
-    useQuotationStatsQuery,
-    useRestoreQuotationMutation,
-    useSendQuotationMutation,
-} from "../../hooks/useQuotations";
-import type { QuotationListItemResponse } from "../../types/quotation.types";
+import { useQuotationsListController } from "../../hooks/useQuotationsListController";
 import {
     CancelQuotationDialog,
     CreateQuotationModal,
@@ -30,80 +20,24 @@ import {
 } from "../index";
 
 export function QuotationsListView() {
-    const [page, setPage] = useState<number>(1);
-    const [pageSize] = useState<number>(20);
-
-    const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
-    const [extendTarget, setExtendTarget] =
-        useState<QuotationListItemResponse | null>(null);
-    const [cancelTarget, setCancelTarget] =
-        useState<QuotationListItemResponse | null>(null);
-
-    const [actionError, setActionError] = useState<string | null>(null);
-    const [activeActionKey, setActiveActionKey] = useState<string | null>(null);
-
-    const filters = useQuotationFilters(() => setPage(1));
-
-    const { data, isLoading, isFetching, isError, error, refetch } =
-        useQuotationsPageQuery({
-            page,
-            page_size: pageSize,
-            ...filters.queryFilters,
-        });
-
-    const statsQuery = useQuotationStatsQuery();
-
-    const sendMutation = useSendQuotationMutation(
-        activeActionKey?.split(":")[0] ?? "",
-    );
-    const deleteMutation = useDeleteQuotationMutation();
-    const restoreMutation = useRestoreQuotationMutation();
-
-    const isMutating =
-        sendMutation.isPending ||
-        deleteMutation.isPending ||
-        restoreMutation.isPending;
-
-    const visibleItems = useMemo(() => data?.items ?? [], [data?.items]);
-
-    async function runRowAction(
-        key: string,
-        fn: () => Promise<unknown>,
-        fallbackMessage: string,
-    ) {
-        setActionError(null);
-        setActiveActionKey(key);
-        try {
-            await fn();
-        } catch (err) {
-            const message =
-                err instanceof Error && err.message.trim()
-                    ? err.message
-                    : fallbackMessage;
-            setActionError(message);
-        } finally {
-            setActiveActionKey(null);
-        }
-    }
-
-    function handleSearchSubmit(e: React.FormEvent) {
-        e.preventDefault();
-        if (
-            filters.createdFrom &&
-            filters.createdTo &&
-            filters.createdFrom > filters.createdTo
-        ) {
-            setActionError("Start date cannot be after end date.");
-            return;
-        }
-        setActionError(null);
-        filters.applySearch();
-    }
-
-    function handleResetFilters() {
-        setActionError(null);
-        filters.resetFilters();
-    }
+    const {
+        filters,
+        stats,
+        isStatsLoading,
+        visibleItems,
+        pagination,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+        isMutating,
+        activeActionKey,
+        actionError,
+        modal,
+        handlers,
+        rowActions,
+    } = useQuotationsListController();
 
     return (
         <div className="space-y-6">
@@ -121,8 +55,8 @@ export function QuotationsListView() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setIsCreateOpen(true)}
-                    className="border-[#e2c387]/50 bg-[#e2c387]/15 text-[#e2c387] hover:bg-[#e2c387]/25"
+                    onClick={modal.openCreateModal}
+                    className="border-accent/50 bg-accent/15 text-accent hover:bg-accent/25"
                 >
                     <Plus className="mr-1.5 size-3.5" aria-hidden="true" />
                     New Quotation
@@ -130,13 +64,10 @@ export function QuotationsListView() {
             </div>
 
             <QuotationSummaryBar
-                stats={statsQuery.data}
-                isLoading={statsQuery.isLoading}
+                stats={stats}
+                isLoading={isStatsLoading}
                 activeStatus={filters.statusFilter}
-                onSelectStatus={(nextStatus) => {
-                    setPage(1);
-                    filters.handleStatusChange(nextStatus);
-                }}
+                onSelectStatus={handlers.handleSelectStatus}
             />
 
             {actionError && (
@@ -166,8 +97,8 @@ export function QuotationsListView() {
                 onSortByChange={filters.handleSortByChange}
                 onSortOrderChange={filters.handleSortOrderChange}
                 onIncludeDeletedChange={filters.handleIncludeDeletedChange}
-                onSubmit={handleSearchSubmit}
-                onReset={handleResetFilters}
+                onSubmit={handlers.handleSearchSubmit}
+                onReset={handlers.handleResetFilters}
             />
 
             {isFetching && !isLoading && (
@@ -199,50 +130,32 @@ export function QuotationsListView() {
             ) : (
                 <QuotationsTable
                     items={visibleItems}
-                    pagination={data?.pagination}
+                    pagination={pagination}
                     isFetching={isFetching}
                     isMutating={isMutating}
                     activeActionKey={activeActionKey}
-                    onPageChange={setPage}
-                    onSend={(quotationId) =>
-                        void runRowAction(
-                            `${quotationId}:send`,
-                            () => sendMutation.mutateAsync(),
-                            "Failed to send quotation.",
-                        )
-                    }
-                    onExtendValidity={setExtendTarget}
-                    onCancel={setCancelTarget}
-                    onDelete={(quotationId) =>
-                        void runRowAction(
-                            `${quotationId}:delete`,
-                            () => deleteMutation.mutateAsync(quotationId),
-                            "Failed to delete quotation.",
-                        )
-                    }
-                    onRestore={(quotationId) =>
-                        void runRowAction(
-                            `${quotationId}:restore`,
-                            () => restoreMutation.mutateAsync(quotationId),
-                            "Failed to restore quotation.",
-                        )
-                    }
+                    {...rowActions}
                 />
             )}
 
-            <CreateQuotationModal
-                open={isCreateOpen}
-                onClose={() => setIsCreateOpen(false)}
-            />
+            {modal.isCreateOpen && (
+                <CreateQuotationModal
+                    key={modal.createModalKey}
+                    open={true}
+                    defaultInquiryId={modal.defaultInquiryId}
+                    lockInquiryId={modal.lockInquiryId}
+                    onClose={modal.closeCreateModal}
+                />
+            )}
 
             <ExtendValidityDialog
-                quotation={extendTarget}
-                onClose={() => setExtendTarget(null)}
+                quotation={modal.extendTarget}
+                onClose={() => modal.setExtendTarget(null)}
             />
 
             <CancelQuotationDialog
-                quotation={cancelTarget}
-                onClose={() => setCancelTarget(null)}
+                quotation={modal.cancelTarget}
+                onClose={() => modal.setCancelTarget(null)}
             />
         </div>
     );

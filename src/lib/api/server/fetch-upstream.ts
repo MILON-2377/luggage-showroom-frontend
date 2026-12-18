@@ -14,6 +14,7 @@ type FetchUpstreamOptions = {
     authorization?: string;
     requestId?: string;
     timeoutMs?: number;
+    allowRedirect?: boolean;
 };
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
@@ -24,6 +25,32 @@ function resolveRequestId(request: Request, requestId?: string): string {
     return candidate && REQUEST_ID_PATTERN.test(candidate)
         ? candidate
         : randomUUID();
+}
+
+function isSafeRedirectLocation(location: string): boolean {
+    if (!location || /[\r\n]/.test(location)) {
+        return false;
+    }
+
+    if (location.startsWith("/")) {
+        return !location.startsWith("//");
+    }
+
+    try {
+        const parsed = new URL(location);
+        if (parsed.protocol === "https:") {
+            return true;
+        }
+        if (
+            parsed.protocol === "http:" &&
+            process.env.NODE_ENV !== "production"
+        ) {
+            return true;
+        }
+        return false;
+    } catch {
+        return false;
+    }
 }
 
 function toUpstreamError(error: unknown, request: Request): ApiError {
@@ -64,6 +91,7 @@ export async function fetchUpstream({
     authorization,
     requestId,
     timeoutMs,
+    allowRedirect = false,
 }: FetchUpstreamOptions): Promise<Response> {
     let url: URL;
 
@@ -98,13 +126,27 @@ export async function fetchUpstream({
     }
 
     if (response.status >= 300 && response.status < 400 && response.status !== 304) {
-        await response.body?.cancel().catch(() => undefined);
+        if (!allowRedirect) {
+            await response.body?.cancel().catch(() => undefined);
 
-        throw new ApiError({
-            message: "Upstream returned an unexpected redirect.",
-            status: 502,
-            code: "UPSTREAM_REDIRECT",
-        });
+            throw new ApiError({
+                message: "Upstream returned an unexpected redirect.",
+                status: 502,
+                code: "UPSTREAM_REDIRECT",
+            });
+        }
+
+        const location = response.headers.get("location")?.trim() ?? "";
+
+        if (!isSafeRedirectLocation(location)) {
+            await response.body?.cancel().catch(() => undefined);
+
+            throw new ApiError({
+                message: "Upstream returned an invalid redirect location.",
+                status: 502,
+                code: "UPSTREAM_INVALID_REDIRECT",
+            });
+        }
     }
 
     return response;

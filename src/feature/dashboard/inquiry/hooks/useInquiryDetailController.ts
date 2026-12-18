@@ -93,10 +93,11 @@ export function useInquiryDetailController(inquiryId: string) {
         );
     }
 
+
     async function handleQuickAssign() {
         if (!data || !trimmedAssignee) return;
         await persistChanges(
-            selectedStatus,
+            data.status,
             trimmedAssignee,
             "Inquiry assignee updated.",
         );
@@ -106,7 +107,7 @@ export function useInquiryDetailController(inquiryId: string) {
         if (!data) return;
         setAssigneeDraft("");
         await persistChanges(
-            selectedStatus,
+            data.status,
             null,
             "Inquiry unassigned.",
         );

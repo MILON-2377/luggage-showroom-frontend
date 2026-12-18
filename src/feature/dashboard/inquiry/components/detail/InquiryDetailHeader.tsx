@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, FilePlus2, RotateCcw, Trash2 } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 
@@ -12,6 +12,7 @@ import {
 import type { InquiryStatus } from "../../types/inquiry.types";
 
 type InquiryDetailHeaderProps = {
+    inquiryId: string;
     inquiryNumber: string;
     subject: string | null;
     status: InquiryStatus;
@@ -21,6 +22,7 @@ type InquiryDetailHeaderProps = {
 };
 
 export function InquiryDetailHeader({
+    inquiryId,
     inquiryNumber,
     subject,
     status,
@@ -28,6 +30,11 @@ export function InquiryDetailHeader({
     onRestore,
     onDelete,
 }: InquiryDetailHeaderProps) {
+    const safeInquiryId = inquiryId?.trim() ?? "";
+    const createQuotationHref = safeInquiryId
+        ? `/dashboard/quotations?create=1&inquiryId=${encodeURIComponent(safeInquiryId)}`
+        : "/dashboard/quotations?create=1";
+
     return (
         <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
@@ -41,7 +48,7 @@ export function InquiryDetailHeader({
                             Inquiries
                         </Button>
                     </Link>
-                    <span className="font-mono text-sm font-semibold text-[#e2c387]">
+                    <span className="font-mono text-sm font-semibold text-accent">
                         {inquiryNumber}
                     </span>
                     <span
@@ -58,6 +65,21 @@ export function InquiryDetailHeader({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+                <Link href={createQuotationHref}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isMutating || !safeInquiryId}
+                        className="border-accent/50 bg-accent/15 text-accent hover:bg-accent/25"
+                    >
+                        <FilePlus2
+                            className="mr-1.5 size-3.5"
+                            aria-hidden="true"
+                        />
+                        Create Quotation
+                    </Button>
+                </Link>
                 <Button
                     type="button"
                     variant="outline"

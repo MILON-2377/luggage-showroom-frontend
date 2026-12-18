@@ -30,7 +30,6 @@ export function PublicHeader() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 lg:flex">
-          <PublicInquiryNavAction />
 
           <Link
             href="/inquiry"
@@ -46,7 +45,6 @@ export function PublicHeader() {
 
         {/* Mobile Actions & Menu Trigger */}
         <div className="flex items-center gap-2 lg:hidden">
-          <PublicInquiryNavAction className="px-3" />
           <MobileNavigation />
         </div>
       </div>

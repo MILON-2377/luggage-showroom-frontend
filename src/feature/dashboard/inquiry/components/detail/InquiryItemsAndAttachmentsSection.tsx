@@ -10,12 +10,11 @@ import type {
     InquiryDetailItemResponse,
     InquirySource,
 } from "../../types/inquiry.types";
-import {
-    formatInquiryDateTime,
-    formatInquiryTargetPrice,
-} from "../../utils/inquiry-detail.formatters.utils";
+import { formatInquiryTargetPrice } from "../../utils/inquiry-detail.formatters.utils";
+import { InquiryAttachmentsSection } from "./InquiryAttachmentsSection";
 
 type InquiryItemsAndAttachmentsSectionProps = {
+    inquiryId: string;
     source: InquirySource;
     message: string;
     items: InquiryDetailItemResponse[];
@@ -23,6 +22,7 @@ type InquiryItemsAndAttachmentsSectionProps = {
 };
 
 export function InquiryItemsAndAttachmentsSection({
+    inquiryId,
     source,
     message,
     items,
@@ -77,7 +77,7 @@ export function InquiryItemsAndAttachmentsSection({
                                             {item.product_id ? (
                                                 <Link
                                                     href={`/dashboard/catalog/products/${item.product_id}/edit`}
-                                                    className="text-[#e2c387] hover:underline"
+                                                    className="text-accent hover:underline"
                                                 >
                                                     {item.product_name}
                                                 </Link>
@@ -114,40 +114,10 @@ export function InquiryItemsAndAttachmentsSection({
                 )}
             </FormSection>
 
-            <FormSection
-                title="Attachments"
-                badge={`${attachments.length} file${attachments.length === 1 ? "" : "s"}`}
-                description="Supporting documents and reference files uploaded by the customer."
-            >
-                {attachments.length === 0 ? (
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                        No files attached to this inquiry.
-                    </p>
-                ) : (
-                    <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
-                        {attachments.map((attachment) => (
-                            <li
-                                key={attachment.id}
-                                className="flex items-center justify-between px-3 py-2.5 text-xs"
-                            >
-                                <div>
-                                    <div className="font-medium text-[var(--foreground)]">
-                                        {attachment.file_name}
-                                    </div>
-                                    <div className="font-mono text-[11px] text-[var(--muted-foreground)]">
-                                        Asset: {attachment.media_asset_id}
-                                    </div>
-                                </div>
-                                <span className="text-[11px] text-[var(--muted-foreground)]">
-                                    {formatInquiryDateTime(
-                                        attachment.created_at,
-                                    )}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </FormSection>
+            <InquiryAttachmentsSection
+                inquiryId={inquiryId}
+                attachments={attachments}
+            />
         </div>
     );
 }

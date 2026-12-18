@@ -105,12 +105,12 @@ export function InquiryOwnershipAndMetaSidebar({
                         </div>
 
                         {assignee ? (
-                            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-[#e2c387]/35 bg-[#e2c387]/10 px-3 py-2 text-xs">
+                            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-accent/35 bg-accent/10 px-3 py-2 text-xs">
                                 <div className="min-w-0">
                                     <div className="truncate font-medium text-[var(--foreground)]">
                                         {assignee.email}
                                     </div>
-                                    <div className="truncate font-mono text-[10px] text-[#e2c387]">
+                                    <div className="truncate font-mono text-[10px] text-accent">
                                         {assignee.admin_id}
                                     </div>
                                 </div>
@@ -138,7 +138,7 @@ export function InquiryOwnershipAndMetaSidebar({
 
                         <FormField
                             label="Assignee Admin UUID"
-                            hint="Clear to unassign"
+                            hint="Click Assign to update owner immediately, or Save Changes to commit status and owner together"
                         >
                             {(fieldProps) => (
                                 <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ export function InquiryOwnershipAndMetaSidebar({
                             />
                             <a
                                 href={`mailto:${email}`}
-                                className="text-[#e2c387] hover:underline"
+                                className="text-accent hover:underline"
                             >
                                 {email}
                             </a>

@@ -58,6 +58,8 @@ export function InquiryDetailView({ inquiryId }: InquiryDetailViewProps) {
         );
     }
 
+    const resolvedInquiryId = data.inquiry_id || inquiryId;
+
     return (
         <form
             onSubmit={(e) => {
@@ -66,6 +68,7 @@ export function InquiryDetailView({ inquiryId }: InquiryDetailViewProps) {
             className="space-y-6"
         >
             <InquiryDetailHeader
+                inquiryId={resolvedInquiryId}
                 inquiryNumber={data.inquiry_number}
                 subject={data.subject}
                 status={data.status}
@@ -90,6 +93,7 @@ export function InquiryDetailView({ inquiryId }: InquiryDetailViewProps) {
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <InquiryItemsAndAttachmentsSection
+                    inquiryId={resolvedInquiryId}
                     source={data.source}
                     message={data.message}
                     items={data.items}

@@ -10,6 +10,7 @@ type FetchAuthenticatedUpstreamOptions = {
   request: Request;
   requestId?: string;
   timeoutMs?: number;
+  allowRedirect?: boolean;
 };
 
 const REPLAYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -108,6 +109,7 @@ export async function fetchAuthenticatedUpstream({
   request,
   requestId,
   timeoutMs,
+  allowRedirect = false,
 }: FetchAuthenticatedUpstreamOptions): Promise<Response> {
   const accessToken = await getAccessToken();
   let refreshedBeforeRequest = false;
@@ -135,6 +137,7 @@ export async function fetchAuthenticatedUpstream({
     request: requestToForward,
     requestId,
     timeoutMs,
+    allowRedirect,
   });
 
   const method = request.method.toUpperCase();
@@ -169,6 +172,7 @@ export async function fetchAuthenticatedUpstream({
     request: retryRequest,
     requestId,
     timeoutMs,
+    allowRedirect,
   });
 
   return attachSetCookies(

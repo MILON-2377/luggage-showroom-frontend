@@ -17,15 +17,21 @@ const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 type ForwardUpstreamResponseOptions = {
   upstream: Response;
   requestMethod: string;
+  allowRedirect?: boolean;
 };
 
 type HeadersWithGetSetCookie = Headers & {
   getSetCookie?: () => string[];
 };
 
+function isRedirectStatus(status: number): boolean {
+  return status >= 300 && status < 400 && status !== 304;
+}
+
 export function forwardUpstreamResponse({
   upstream,
   requestMethod,
+  allowRedirect = false,
 }: ForwardUpstreamResponseOptions): Response {
   if (upstream.status === 101) {
     void upstream.body?.cancel().catch(() => undefined);
@@ -33,6 +39,33 @@ export function forwardUpstreamResponse({
   }
 
   const headers = new Headers();
+
+  if (allowRedirect && isRedirectStatus(upstream.status)) {
+    void upstream.body?.cancel().catch(() => undefined);
+
+    const location = upstream.headers.get("location");
+    if (location) {
+      headers.set("location", location);
+    }
+
+    const getSetCookie = (upstream.headers as HeadersWithGetSetCookie)
+      .getSetCookie;
+
+    if (typeof getSetCookie === "function") {
+      for (const cookie of getSetCookie.call(upstream.headers)) {
+        headers.append("set-cookie", cookie);
+      }
+    }
+
+    headers.set("cache-control", "private, no-store");
+    headers.set("x-content-type-options", "nosniff");
+
+    return new Response(null, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers,
+    });
+  }
 
   for (const name of RESPONSE_HEADERS) {
     const value = upstream.headers.get(name);
