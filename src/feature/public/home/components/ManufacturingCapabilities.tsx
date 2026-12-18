@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { PencilRuler, Layers3, Factory, ClipboardCheck, ArrowRight, Plus, Pause, Play, X, Check } from "lucide-react";
+import { Factory, ArrowRight, Plus, Pause, Play, X, Check } from "lucide-react";
 import { Button, buttonVariants } from "@/src/components/ui/button";
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from "@/src/components/ui/dialog";
 import { cn } from "@/src/lib/utils";
@@ -15,7 +15,6 @@ export interface ManufacturingPhoto { src: string; alt?: string }
 export type ManufacturingMedia = Partial<Record<ManufacturingStage, ManufacturingPhoto[]>>;
 export interface ManufacturingCapabilitiesProps { media?: ManufacturingMedia; manifestSrc?: string }
 const keys: ManufacturingStage[] = ["development", "materials", "production", "quality"];
-const icons = [PencilRuler, Layers3, Factory, ClipboardCheck];
 const defaults: ManufacturingMedia = {
   development: [{ src: "/manufacturing-atelier/products/shark.webp" }],
   materials: [{ src: "/manufacturing-atelier/products/sequin.webp" }],
@@ -208,10 +207,6 @@ export default function ManufacturingCapabilities({ media, manifestSrc = "/manuf
               <div className="group absolute -bottom-2 right-0 hidden h-[29%] w-[29%] -rotate-[6deg] overflow-hidden border-[7px] border-[#fff9ed] bg-[#c3aa83] shadow-[0_8px_18px_#34201840] transition-transform duration-500 motion-safe:hover:rotate-0 motion-safe:hover:-translate-y-2 sm:block"><Photo src="/manufacturing-atelier/production/sewing.webp" alt={c.finishingAlt} className="scale-[1.6] object-[70%_70%]"/></div>
             </div>
           </div>
-          <div role="group" aria-label={c.navigation} className="mt-10 grid grid-cols-2 gap-2 border-b border-[#b59561]/60 lg:mt-12 lg:grid-cols-4 lg:gap-0">
-            {c.stages.map((item,index)=>{const Icon=icons[index];return <Button key={keys[index]} variant="ghost" className={cn("group h-auto min-h-20 justify-start gap-3 whitespace-normal rounded-t-[20px] rounded-b-none border border-transparent px-4 py-4 text-left font-serif text-base font-normal transition-[background-color,color,box-shadow] motion-reduce:transition-none sm:gap-4 sm:text-xl lg:px-5",selected===index?"border-[#c29a68] bg-gradient-to-b from-[#7f2a38] to-[#43131f] text-[#f9e8c8] shadow-[inset_0_1px_0_#f5d49d66] hover:bg-[#702737] hover:text-white":"text-[#4f3626] hover:bg-[#fff8e7]/60 hover:text-[#78313c]")} aria-haspopup="dialog" aria-expanded={open && selected===index} aria-controls="manufacturing-capability-popup" onPointerEnter={event=>enter(event,index)} onPointerLeave={leave} onClick={event=>show(index,event.currentTarget,true)}><Icon className="size-7 shrink-0 sm:size-8" strokeWidth={1} aria-hidden="true"/><span>{item.label}<span aria-hidden="true" className={cn("mt-2 block h-[2px] w-12 bg-[#cfa86c] transition-[width,opacity] group-hover:w-full motion-reduce:transition-none",selected===index?"opacity-100":"opacity-0 group-hover:opacity-100")}/></span></Button>;})}
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 border-b border-[#c3a97e]/30 pb-6 lg:grid-cols-4">{proof.map(item=><p key={item.value} className="text-center font-serif text-sm text-[#4e3325] sm:text-base"><span className="mr-2 text-2xl italic text-[#762f38] sm:text-3xl">{item.value}</span>{item.label}</p>)}</div>
           <p className="mt-3 text-center text-[10px] leading-5 text-[#90795f]">{c.illustrationNote}</p>
         </div>
       </section>
