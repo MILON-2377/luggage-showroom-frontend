@@ -792,8 +792,6 @@ export default function CustomizationSection({
             </p>
             <div
               ref={stage}
-              onPointerEnter={event => { if (event.pointerType === "mouse") preview.current?.show(bag.src, bagName(bag), event.currentTarget); }}
-              onPointerLeave={() => preview.current?.leave()}
               className="relative isolate mt-4 aspect-[1.15/1] min-h-[330px] sm:min-h-[440px] lg:min-h-[520px]"
             >
               <Image
@@ -924,8 +922,6 @@ export default function CustomizationSection({
                     variant="ghost"
                     aria-label={bagName(item)}
                     aria-pressed={currentIndex === index}
-                    onPointerEnter={event => { if (event.pointerType === "mouse") preview.current?.show(item.src, bagName(item), event.currentTarget); }}
-                    onPointerLeave={() => preview.current?.leave()}
                     onClick={event => { chooseBag(index); preview.current?.show(item.src, bagName(item), event.currentTarget, true); }}
                     className={
                       "relative h-[82px] min-w-[90px] flex-1 rounded-2xl border p-2 transition-[background-color,transform] hover:-translate-y-1 motion-reduce:transform-none " +
