@@ -44,9 +44,10 @@ export const CustomizationPhotoPreview = forwardRef<PhotoPreviewHandle, { onOpen
   useImperativeHandle(ref,()=>({
     show(src,name,element,sticky=false) {
       clearTimers();
-      if(!sticky && !matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+      // Only an explicit click or keyboard activation may open the zoom dialog.
+      if(!sticky)return;
       const display=()=>{trigger.current=element;setPhoto({src,name});setZoom(1);setPan({x:0,y:0});setFailed(false);pin.current=sticky;setPinned(sticky);onOpenChange(true);};
-      if(sticky)display();else showTimer.current=setTimeout(display,220);
+      display();
     },leave,
   }));
   useEffect(()=>()=>clearTimers(),[]);
