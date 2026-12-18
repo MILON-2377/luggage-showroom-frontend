@@ -4,6 +4,7 @@ import type {
   FetchHomeFeaturedProductsParams,
   HomeFeaturedProductsResponse,
 } from "../types/feature-products.types";
+import { FetchHomeClientReviewsParams, HomeReviewListResponse, HomeReviewSummaryResponse } from "../types/client-reviews.types";
 
 function buildFeaturedQueryString(
   params: FetchHomeFeaturedProductsParams,
@@ -34,4 +35,37 @@ export function getHomeFeaturedProducts(
   return publicFetch<HomeFeaturedProductsResponse>(
     `home/featured-products${buildFeaturedQueryString(params)}`,
   );
+}
+
+
+function buildReviewsQueryString(params: FetchHomeClientReviewsParams): string {
+  const searchParams = new URLSearchParams();
+
+  if (params.page !== undefined) searchParams.set("page", String(params.page));
+  if (params.pageSize !== undefined) {
+    searchParams.set("page_size", String(params.pageSize));
+  }
+  if (params.featuredOnly) searchParams.set("featured_only", "true");
+  if (params.minRating !== undefined) {
+    searchParams.set("min_rating", String(params.minRating));
+  }
+
+  const qs = searchParams.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function getHomeClientReviews(
+  params: FetchHomeClientReviewsParams = {},
+  signal?: AbortSignal,
+): Promise<HomeReviewListResponse> {
+  return publicFetch<HomeReviewListResponse>(
+    `reviews${buildReviewsQueryString(params)}`,
+    { signal },
+  );
+}
+
+export function getHomeReviewSummary(
+  signal?: AbortSignal,
+): Promise<HomeReviewSummaryResponse> {
+  return publicFetch<HomeReviewSummaryResponse>("reviews/summary", { signal });
 }

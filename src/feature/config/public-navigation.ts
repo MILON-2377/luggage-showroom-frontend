@@ -5,6 +5,7 @@ export type PublicNavigationKey =
   | "oemOdm"
   | "faq"
   | "aboutUs"
+  | "reviews"
   | "inquiry";
 
 export interface NavigationItem {
@@ -44,7 +45,11 @@ export const publicNavigation: NavigationItem[] = [
     label: "About Us",
     href: "/about-us",
   },
-
+  {
+    key: "reviews",
+    label: "Reviews",
+    href: "/reviews",
+  },
   {
     key: "inquiry",
     label: "Inquiry",

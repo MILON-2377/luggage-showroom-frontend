@@ -17,7 +17,6 @@ async function handleRequest(
   const { path = [] } = await params;
   const [resource, ...rest] = path;
 
-  // Map home feature resource requests to their upstream PUBLIC paths
   const upstreamPath =
     resource === "featured-products"
       ? ["products", ...rest]
