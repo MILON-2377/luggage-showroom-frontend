@@ -4,14 +4,20 @@ import { useId } from "react";
 import { Plus, SearchX } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { useLanguage } from "@/src/providers";
-import type { FaqItem } from "../types/faq.types";
+
+export interface FaqAccordionItem {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+}
 
 export default function FaqAccordion({
   items,
   openId,
   onToggle,
 }: {
-  items: FaqItem[];
+  items: FaqAccordionItem[];
   openId: string | null;
   onToggle: (id: string) => void;
 }) {

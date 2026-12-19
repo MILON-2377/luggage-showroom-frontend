@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/src/providers";
-import type { CopyProps, ManufacturingData } from "../types/manufacturing.types";
+import type { CopyProps, ManufacturingData } from "../../types/manufacturing.types";
 import "./ManufacturingHero.css";
 
 const words = {

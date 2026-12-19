@@ -20,7 +20,7 @@ export default function FaqRobot() {
         antialias: true,
       });
     } catch {
-      setUnavailable(true);
+      queueMicrotask(() => setUnavailable(true));
       return;
     }
 
@@ -282,8 +282,7 @@ export default function FaqRobot() {
 
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      renderer.render(scene, camera);
+      renderer.setSize(width, height, false);
     }
 
     function followPointer(event: globalThis.PointerEvent) {
@@ -310,6 +309,13 @@ export default function FaqRobot() {
     function motionChanged() {
       reducedMotion = preference.matches;
       resetPointer();
+    }
+
+    function handleContextLost(event: Event) {
+      event.preventDefault();
+      disposed = true;
+      cancelAnimationFrame(frame);
+      setUnavailable(true);
     }
 
     const started = performance.now();
@@ -374,6 +380,8 @@ export default function FaqRobot() {
     );
     visibilityObserver.observe(host);
 
+    const canvas = renderer.domElement;
+    canvas.addEventListener("webglcontextlost", handleContextLost);
     host.addEventListener("pointermove", followPointer);
     host.addEventListener("pointerleave", resetPointer);
     host.addEventListener("pointercancel", resetPointer);
@@ -389,6 +397,7 @@ export default function FaqRobot() {
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
 
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
       host.removeEventListener("pointermove", followPointer);
       host.removeEventListener("pointerleave", resetPointer);
       host.removeEventListener("pointercancel", resetPointer);
@@ -415,7 +424,7 @@ export default function FaqRobot() {
       materials.forEach((material) => material.dispose());
 
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.remove();
     };
   }, []);
 

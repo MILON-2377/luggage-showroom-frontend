@@ -2,14 +2,18 @@
 
 import { Button } from "@/src/components/ui/button";
 import { useLanguage } from "@/src/providers";
-import type { FaqCategory } from "../types/faq.types";
+
+export interface FaqCategoryTab {
+  id: string;
+  label: string;
+}
 
 export default function FaqCategoryTabs({
   categories,
   selected,
   onSelect,
 }: {
-  categories: FaqCategory[];
+  categories: FaqCategoryTab[];
   selected: string;
   onSelect: (id: string) => void;
 }) {

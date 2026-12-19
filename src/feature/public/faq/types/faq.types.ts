@@ -1,17 +1,17 @@
-export interface FaqCategory {
-  id: string;
-  label: string;
-}
+export type Language = "en" | "zh";
 
-export interface FaqItem {
-  id: string;
-  category: string;
+export interface PublicFaqItem {
+  faq_id: string;
   question: string;
   answer: string;
 }
 
-export interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
+export interface PublicFaqCategory {
+  category: string;
+  items: PublicFaqItem[];
+}
+
+export interface PublicFaqListResponse {
+  language: Language | null;
+  categories: PublicFaqCategory[];
 }

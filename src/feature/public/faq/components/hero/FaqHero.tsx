@@ -1,6 +1,6 @@
 "use client";
 
-import {  type PointerEvent } from "react";
+import { type PointerEvent } from "react";
 import {
   motion,
   useMotionValue,
@@ -11,7 +11,7 @@ import { ArrowUpRight, Bot, Sparkles } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { useLanguage } from "@/src/providers";
-import FaqRobot from "./FaqRobot";
+import FaqRobot from "../chat/FaqRobot";
 
 interface FaqHeroProps {
   onAsk: () => void;
