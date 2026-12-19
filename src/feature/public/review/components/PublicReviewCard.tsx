@@ -1,3 +1,4 @@
+import { useLanguage } from "@/src/providers";
 import type { PublicReviewItem } from "../types/review.types";
 
 type PublicReviewCardProps = {
@@ -14,6 +15,8 @@ function getInitials(name: string): string {
 }
 
 export function PublicReviewCard({ review }: PublicReviewCardProps) {
+  const { t } = useLanguage();
+  const copy = t.reviewsPage;
   const clampedRating = Math.max(1, Math.min(5, Math.round(review.rating)));
 
   return (
@@ -30,7 +33,7 @@ export function PublicReviewCard({ review }: PublicReviewCardProps) {
           </div>
           {review.is_featured && (
             <span className="bg-linear-to-b from-[#ffdf98] to-[#d19943] px-3 py-1 text-[10px] font-bold uppercase tracking-widest [clip-path:polygon(0_0,100%_0,94%_50%,100%_100%,0_100%,6%_50%)]">
-              Featured
+              {copy.featured}
             </span>
           )}
         </div>
@@ -54,7 +57,7 @@ export function PublicReviewCard({ review }: PublicReviewCardProps) {
               {review.reviewer_name}
             </p>
             <p className="text-sm text-[#674631]">
-              {review.company_name ?? "Verified Partner"}
+              {review.company_name ?? copy.verified}
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/src/providers";
 import { Button } from "@/src/components/ui/button";
 
 type ReviewFiltersProps = {
@@ -5,17 +6,19 @@ type ReviewFiltersProps = {
   onChange: (next: number | undefined) => void;
 };
 
-const OPTIONS: Array<{ label: string; value: number | undefined }> = [
-  { label: "All Ratings", value: undefined },
-  { label: "5 Stars", value: 5 },
-  { label: "4+ Stars", value: 4 },
-  { label: "3+ Stars", value: 3 },
-];
-
 export function ReviewFilters({ minRating, onChange }: ReviewFiltersProps) {
+  const { t } = useLanguage();
+  const copy = t.reviewsPage;
+  const options = [
+    { label: copy.all, value: undefined },
+    { label: copy.five, value: 5 },
+    { label: copy.four, value: 4 },
+    { label: copy.three, value: 3 },
+  ];
+
   return (
     <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-4 sm:after:h-px sm:after:flex-1 sm:after:bg-linear-to-r sm:after:from-[#b37a39] sm:after:to-transparent">
-      {OPTIONS.map((opt) => {
+      {options.map((opt) => {
         const active = minRating === opt.value;
         return (
           <Button

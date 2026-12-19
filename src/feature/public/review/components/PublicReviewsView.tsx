@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/src/components/ui/button";
+import { useLanguage } from "@/src/providers";
 import { useState } from "react";
 
 import { usePublicReviewsPage } from "../hooks/usePublicReviewsPage";
@@ -10,6 +11,8 @@ import { ReviewSubmissionModal } from "./ReviewSubmissionModal";
 import { ReviewSummaryHeader } from "./ReviewSummaryHeader";
 
 export function PublicReviewsView() {
+  const { t } = useLanguage();
+  const copy = t.reviewsPage;
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
@@ -40,7 +43,7 @@ export function PublicReviewsView() {
             />
             {pagination && (
               <p className="text-sm text-[#644332]">
-                Page {pagination.page} of {Math.max(1, pagination.total_pages)}
+                {copy.page.replace("{page}", String(pagination.page)).replace("{total}", String(Math.max(1, pagination.total_pages)))}
               </p>
             )}
           </div>
@@ -63,10 +66,10 @@ export function PublicReviewsView() {
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-[#c69355]/70 bg-[#fffcf6]/65 px-5 py-14 shadow-sm text-center">
               <p className="font-serif text-2xl text-[#731124]">
-                No reviews match this filter yet
+                {copy.emptyTitle}
               </p>
               <p className="mt-2 text-sm text-[#624b3d]">
-                Try clearing the rating filter or be the first to write a review.
+                {copy.emptyDescription}
               </p>
             </div>
           ) : (
@@ -85,7 +88,7 @@ export function PublicReviewsView() {
                 onClick={() => setPage(Math.max(1, page - 1))}
                 className="rounded-full border border-[#ba874d] bg-white/40 text-[#731124] hover:bg-[#fff6e7] disabled:opacity-40"
               >
-                Previous
+                {copy.previous}
               </Button>
               <Button
                 type="button"
@@ -93,7 +96,7 @@ export function PublicReviewsView() {
                 onClick={() => setPage(page + 1)}
                 className="rounded-full border border-[#ba874d] bg-white/40 text-[#731124] hover:bg-[#fff6e7] disabled:opacity-40"
               >
-                Next
+                {copy.next}
               </Button>
             </div>
           )}

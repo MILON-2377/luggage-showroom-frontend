@@ -1,5 +1,6 @@
 import { Button } from "@/src/components/ui/button";
 import { Pencil } from "lucide-react";
+import { useLanguage } from "@/src/providers";
 import type { ReviewSummaryResponse } from "../types/review.types";
 
 type ReviewSummaryHeaderProps = {
@@ -11,6 +12,8 @@ export function ReviewSummaryHeader({
   summary,
   onWriteReview,
 }: ReviewSummaryHeaderProps) {
+  const { t } = useLanguage();
+  const copy = t.reviewsPage;
   const total = summary?.total_reviews ?? 0;
   const average = summary?.average_rating ?? null;
 
@@ -18,14 +21,13 @@ export function ReviewSummaryHeader({
     <div className="grid items-center gap-8 lg:grid-cols-[.85fr_1.15fr] xl:gap-14">
       <div className="space-y-4">
         <span className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[.28em] text-[#801327] before:h-px before:w-12 before:bg-[#bb8748]">
-          Partner Reviews
+          {copy.eyebrow}
         </span>
         <h1 className="font-serif text-[clamp(2rem,5vw,4.5rem)] leading-[1.04] tracking-[-.045em] text-[#30190e]">
-          Client Feedback <em className="block text-[#801327]">&amp; Testimonials</em>
+          {copy.title} <em className="block text-[#801327]">{copy.titleAccent}</em>
         </h1>
         <p className="max-w-lg leading-7 text-[#503b30]">
-          Read verified feedback from wholesale distributors, sourcing teams,
-          and retail partners working with us.
+          {copy.description}
         </p>
 
         <div className="flex flex-wrap items-center gap-5 pt-2">
@@ -34,7 +36,7 @@ export function ReviewSummaryHeader({
             onClick={onWriteReview}
             className="rounded-full border border-[#d6ac62] bg-linear-to-b from-[#90162d] to-[#570717] px-7 text-base text-[#fff6e9] shadow-[0_6px_14px_#63311130] hover:brightness-110 motion-safe:transition motion-safe:hover:-translate-y-0.5"
           >
-            <Pencil aria-hidden /> Write a Review
+            <Pencil aria-hidden /> {copy.write}
           </Button>
         </div>
       </div>
@@ -61,7 +63,7 @@ export function ReviewSummaryHeader({
                   ))}
                 </div>
                 <p className="mt-2 text-sm text-[#fff1dd]">
-                  Based on {total} approved {total === 1 ? "review" : "reviews"}
+                  {copy.based.replace("{total}", String(total)).replace("{reviewLabel}", total === 1 ? copy.review : copy.reviews)}
                 </p>
               </div>
             </div>

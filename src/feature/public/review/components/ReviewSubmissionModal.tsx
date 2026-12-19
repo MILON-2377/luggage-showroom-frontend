@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLanguage } from "@/src/providers";
 
 import { ReviewSubmissionForm } from "./ReviewSubmissionForm";
 
@@ -15,6 +16,8 @@ export function ReviewSubmissionModal({
   onClose,
   onSubmitted,
 }: ReviewSubmissionModalProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!open) return;
 
@@ -40,7 +43,7 @@ export function ReviewSubmissionModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Submit a review"
+      aria-label={t.reviewsPage.dialog}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
@@ -51,7 +54,7 @@ export function ReviewSubmissionModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close review modal"
+          aria-label={t.reviewsPage.close}
           className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border text-sm text-secondary transition-colors hover:border-primary hover:text-primary"
         >
           ×

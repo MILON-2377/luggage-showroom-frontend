@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/src/providers";
 
 import { submitPublicReview } from "../api/review.api";
 import { submitReviewSchema } from "../schemas/review.schema";
@@ -10,6 +11,8 @@ type ReviewSubmissionFormProps = {
 };
 
 export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps) {
+  const { t } = useLanguage();
+  const copy = t.reviewsPage;
   const [reviewerName, setReviewerName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [country, setCountry] = useState("");
@@ -50,7 +53,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
         }
       }
       setFieldErrors(nextFieldErrors);
-      setError(parsed.error.issues[0]?.message ?? "Please check the form fields.");
+      setError(parsed.error.issues[0]?.message ?? copy.formError);
       return;
     }
 
@@ -81,7 +84,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
       setError(
         err instanceof Error && err.message.trim()
           ? err.message
-          : "Unable to submit your review. Please try again later.",
+          : copy.submitError,
       );
     } finally {
       setIsSubmitting(false);
@@ -92,16 +95,16 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
     <section className="rounded-2xl border border-border bg-surface p-6 md:p-8">
       <div className="mb-6">
         <h2 className="text-lg font-semibold text-primary">
-          Share Your Experience
+          {copy.share}
         </h2>
         <p className="mt-1 text-xs text-secondary">
-          Submitted reviews appear publicly after moderation approval.
+          {copy.shareDescription}
         </p>
       </div>
 
       {submitted && (
         <div className="mb-6 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700">
-          Thank you! Your review has been submitted and is pending approval.
+          {copy.thankYou}
         </div>
       )}
 
@@ -118,7 +121,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
       >
         {/* Honeypot field — hidden from real users */}
         <div className="hidden" aria-hidden="true">
-          <label htmlFor="review-website">Website</label>
+          <label htmlFor="review-website">{copy.website}</label>
           <input
             id="review-website"
             type="text"
@@ -130,7 +133,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-primary">Rating</span>
+          <span className="block text-xs font-medium text-primary">{copy.rating}</span>
           <div className="flex gap-1.5">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -160,14 +163,14 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs">
-            <span className="font-medium text-primary">Full Name *</span>
+            <span className="font-medium text-primary">{copy.name}</span>
             <input
               type="text"
               required
               maxLength={120}
               value={reviewerName}
               onChange={(e) => setReviewerName(e.target.value)}
-              placeholder="Your name"
+              placeholder={copy.namePlaceholder}
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
             />
             {fieldErrors.reviewer_name && (
@@ -178,13 +181,13 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
           </label>
 
           <label className="space-y-1.5 text-xs">
-            <span className="font-medium text-primary">Company</span>
+            <span className="font-medium text-primary">{copy.company}</span>
             <input
               type="text"
               maxLength={150}
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              placeholder="Company name"
+              placeholder={copy.companyPlaceholder}
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
             />
             {fieldErrors.company_name && (
@@ -195,13 +198,13 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
           </label>
 
           <label className="space-y-1.5 text-xs">
-            <span className="font-medium text-primary">Country</span>
+            <span className="font-medium text-primary">{copy.country}</span>
             <input
               type="text"
               maxLength={100}
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              placeholder="United States"
+              placeholder={copy.countryPlaceholder}
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
             />
             {fieldErrors.country && (
@@ -211,14 +214,14 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
 
           <label className="space-y-1.5 text-xs">
             <span className="font-medium text-primary">
-              Email <span className="text-secondary">(kept private)</span>
+              {copy.email} <span className="text-secondary">{copy.private}</span>
             </span>
             <input
               type="email"
               maxLength={255}
               value={reviewerEmail}
               onChange={(e) => setReviewerEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder={copy.emailPlaceholder}
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
             />
             {fieldErrors.reviewer_email && (
@@ -230,13 +233,13 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
         </div>
 
         <label className="block space-y-1.5 text-xs">
-          <span className="font-medium text-primary">Headline / Role</span>
+          <span className="font-medium text-primary">{copy.headline}</span>
           <input
             type="text"
             maxLength={150}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Purchasing Manager or Great OEM quality"
+            placeholder={copy.headlinePlaceholder}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
           />
           {fieldErrors.title && (
@@ -245,7 +248,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
         </label>
 
         <label className="block space-y-1.5 text-xs">
-          <span className="font-medium text-primary">Review *</span>
+          <span className="font-medium text-primary">{copy.reviewField}</span>
           <textarea
             required
             minLength={10}
@@ -253,7 +256,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Tell others about product quality, communication, and delivery..."
+            placeholder={copy.reviewPlaceholder}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-primary outline-none focus:border-primary"
           />
           {fieldErrors.message && (
@@ -267,7 +270,7 @@ export function ReviewSubmissionForm({ onSubmitted }: ReviewSubmissionFormProps)
             disabled={isSubmitting}
             className="rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent disabled:opacity-60"
           >
-            {isSubmitting ? "Submitting..." : "Submit Review"}
+            {isSubmitting ? copy.submitting : copy.submit}
           </button>
         </div>
       </form>
