@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -14,13 +15,18 @@ export function PublicHeader() {
         {/* Brand */}
         <Link
           href="/"
-          aria-label="BAGGUAGE Home"
-          className="group flex shrink-0 items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          aria-label="CHU CHENG Home"
+          className="group flex w-32 shrink-0 items-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 min-[375px]:w-36 sm:w-44 lg:max-xl:w-36 xl:w-44"
         >
-          <span className="text-lg min-[375px]:text-2xl lg:max-xl:text-xl font-extrabold tracking-widest text-foreground uppercase transition-colors group-hover:text-primary">
-            BAGGUAGE
-          </span>
-          <span className="size-1.5 rounded-full bg-primary transition-transform duration-300 group-hover:scale-150" />
+          <Image
+            src="/footer/chu-cheng.webp"
+            alt="初橙 CHU CHENG"
+            width={2172}
+            height={724}
+            unoptimized
+            priority
+            className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
+          />
         </Link>
 
         {/* Desktop Navigation */}
