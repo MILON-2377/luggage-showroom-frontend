@@ -106,6 +106,7 @@ export default function AiChatPanel({ onClose, language }: AiChatPanelProps) {
             key={message.id}
             message={message}
             onFeedback={sendFeedback}
+            onSelectPrompt={(question) => void handleSend(question)}
           />
         ))}
 

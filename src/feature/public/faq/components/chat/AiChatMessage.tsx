@@ -4,15 +4,18 @@ import { Bot, ThumbsDown, ThumbsUp, UserRound } from "lucide-react";
 
 import { useLanguage } from "@/src/providers";
 import type { ChatFeedback, ChatUiMessage } from "../../types/chat.types";
+import ChatRichContent from "./ChatRichContent";
 
 type AiChatMessageProps = {
   message: ChatUiMessage;
   onFeedback?: (messageId: string, feedback: ChatFeedback) => void;
+  onSelectPrompt?: (prompt: string) => void;
 };
 
 export default function AiChatMessage({
   message,
   onFeedback,
+  onSelectPrompt,
 }: AiChatMessageProps) {
   const { t } = useLanguage();
   const isUser = message.role === "user";
@@ -34,31 +37,33 @@ export default function AiChatMessage({
         <Icon className="size-4" />
       </span>
 
-      <div className="min-w-0 max-w-[85%] space-y-1.5">
+      <div className="min-w-0 max-w-[90%] space-y-1.5">
         <div
           className={`rounded-2xl px-4 py-3 ${
             isUser
               ? "rounded-tr-sm bg-primary text-primary-foreground"
-              : "rounded-tl-sm border border-border bg-background text-primary"
+              : "rounded-tl-sm border border-border bg-background text-primary shadow-[0_10px_30px_-24px_rgba(0,0,0,0.45)]"
           }`}
         >
           <p
-            className={`mb-1 text-[10px] font-medium ${
+            className={`mb-2 text-[10px] font-medium uppercase tracking-[0.14em] ${
               isUser ? "text-primary-foreground/65" : "text-accent"
             }`}
           >
             {isUser ? t.faq.ai.you : t.faq.ai.assistant}
           </p>
 
-          <p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">
-            {message.content}
-            {message.isStreaming && (
-              <span
-                aria-hidden="true"
-                className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle"
-              />
-            )}
-          </p>
+          {isUser ? (
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">
+              {message.content}
+            </p>
+          ) : (
+            <ChatRichContent
+              content={message.content}
+              isStreaming={message.isStreaming}
+              onSelectPrompt={onSelectPrompt}
+            />
+          )}
 
           {message.error && (
             <p
@@ -79,7 +84,7 @@ export default function AiChatMessage({
               aria-pressed={message.feedback === "helpful"}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition-colors ${
                 message.feedback === "helpful"
-                  ? "bg-accent/15 text-accent font-medium"
+                  ? "bg-accent/15 font-medium text-accent"
                   : "text-secondary hover:bg-background hover:text-primary"
               }`}
             >
@@ -94,7 +99,7 @@ export default function AiChatMessage({
               aria-pressed={message.feedback === "not_helpful"}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition-colors ${
                 message.feedback === "not_helpful"
-                  ? "bg-destructive/15 text-destructive font-medium"
+                  ? "bg-destructive/15 font-medium text-destructive"
                   : "text-secondary hover:bg-background hover:text-primary"
               }`}
             >

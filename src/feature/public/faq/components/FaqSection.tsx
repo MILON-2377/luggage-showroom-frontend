@@ -8,7 +8,6 @@ import FaqAnswersColumn from "./faq-list/FaqAnswersColumn";
 import FaqContactCta from "./faq-list/FaqContactCta";
 import PopularQuestions from "./faq-list/PopularQuestions";
 import FaqHero from "./hero/FaqHero";
-import FaqSearch from "./hero/FaqSearch";
 
 export default function FaqSection() {
   const { t, locale } = useLanguage();
@@ -20,8 +19,6 @@ export default function FaqSection() {
       <FaqHero onAsk={ctrl.openChat} />
 
       <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <FaqSearch value={ctrl.searchQuery} onChange={ctrl.setSearchQuery} />
-
         {ctrl.popularItems.length > 0 && (
           <PopularQuestions
             items={ctrl.popularItems}
