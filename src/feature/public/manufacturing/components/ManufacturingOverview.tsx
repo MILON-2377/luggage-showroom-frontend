@@ -7,7 +7,7 @@ import {
 import type { CopyProps } from "../types/manufacturing.types";
 export default function ManufacturingOverview({ copy }: CopyProps) {
   return (
-    <ManufacturingBlock>
+    <ManufacturingBlock id="manufacturing-overview">
       <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
         <ManufacturingHeading {...copy.overview} />
         <aside className="self-start rounded-[26px] border border-white bg-gradient-to-br from-white to-[#e6dbc4] p-7 shadow-[2px_3px_0_#fff2d7,8px_10px_0_#bdab89,0_25px_40px_-25px_#68512f]">
