@@ -8,10 +8,6 @@ import QualityAssuranceTesting from "@/src/feature/public/home/components/Qualit
 import TrustStrip from "@/src/feature/public/home/components/TrustStrip";
 import { Suspense } from "react";
 import ContactUsSection from "@/src/feature/public/contact-us/components/ContactUsSection";
-<<<<<<< HEAD
-=======
-import { LanguageSwitcher } from "@/src/feature/layout";
->>>>>>> origin/Public/home
 import { FeaturedProductsSection } from "@/src/feature/public/home/components";
 import ClientReviews from "@/src/feature/public/home/components/client-reviews/ClientRevies";
 
