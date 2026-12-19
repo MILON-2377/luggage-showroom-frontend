@@ -14,7 +14,7 @@ export default function QualityAssuranceTesting() {
   const currentTab = data.tabs[activeTab] || data.tabs[0];
 
   return (
-    <section className="bg-background py-20 md:py-28">
+    <section id="quality-control" className="scroll-mt-24 bg-background py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         
         {/* Section Header */}
