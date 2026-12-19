@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import HomeTencentMap from "./HomeTencentMap";
 import Link from "next/link";
 import { ContactMethods } from "./ContactMethods";
 import { motion, useSpring, useReducedMotion } from "motion/react";
@@ -114,7 +115,7 @@ function ContactOrbit() {
 }
 
 
-export default function ContactUsSection() {
+export default function ContactUsSection({ home = false }: { home?: boolean }) {
   const { t, locale } = useLanguage();
 
   const data = t.contactUs;
@@ -400,7 +401,7 @@ export default function ContactUsSection() {
           </ol>
         </section>
 
-        {/* 10. Map loaded after interaction */}
+        {home ? <HomeTencentMap /> : (
         <section
           className="my-[70px] max-[720px]:my-[45px]"
           aria-labelledby="map-heading"
@@ -472,6 +473,7 @@ export default function ContactUsSection() {
             )}
           </div>
         </section>
+        )}
 
         {/* 11. General contact form */}
         <section
