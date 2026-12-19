@@ -6,7 +6,8 @@ import ManufacturingCapabilities from "@/src/feature/public/home/components/Manu
 import ProductEngineering from "@/src/feature/public/home/components/ProductEngineering.tsx";
 import QualityAssuranceTesting from "@/src/feature/public/home/components/QualityAssuranceTesting";
 import TrustStrip from "@/src/feature/public/home/components/TrustStrip";
-import ContactUsPage from "./contact-us/page";
+import { Suspense } from "react";
+import ContactUsSection from "@/src/feature/public/contact-us/components/ContactUsSection";
 import { FeaturedProductsSection } from "@/src/feature/public/home/components";
 import ClientReviews from "@/src/feature/public/home/components/client-reviews/ClientRevies";
 
@@ -21,7 +22,9 @@ export default function HomePage() {
       <ManufacturingCapabilities />
       <QualityAssuranceTesting />
       <ClientReviews />
-      <ContactUsPage />
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <ContactUsSection home />
+      </Suspense>
       <WhyPartnerWithUs />
       <FinalCtaSection />
     </main>
