@@ -1,30 +1,33 @@
 "use client";
+
 import { useState } from "react";
+
 import { useLanguage } from "@/src/providers";
 import type {
   ManufacturingCopy,
   ManufacturingData,
 } from "../types/manufacturing.types";
-import ManufacturingHero from "./ManufacturingHero";
-import ManufacturingOverview from "./ManufacturingOverview";
-import ManufacturingStatistics from "./ManufacturingStatistics";
-import ProductionCategories from "./ProductionCategories";
-import ManufacturingProcess from "./ManufacturingProcess";
-import MaterialPreparation from "./MaterialPreparation";
-import CuttingAndForming from "./CuttingAndForming";
-import SewingAndAssembly from "./SewingAndAssembly";
-import BrandingAndFinishing from "./BrandingAndFinishing";
-import QualityControl from "./QualityControl";
-import PackagingAndDispatch from "./PackagingAndDispatch";
-import ProductionCapacity from "./ProductionCapacity";
-import EquipmentAndWorkstations from "./EquipmentAndWorkstations";
-import FactoryGallery from "./FactoryGallery";
-import CustomManufacturing from "./CustomManufacturing";
-import ResponsibleManufacturing from "./ResponsibleManufacturing";
-import ProductionPlanning from "./ProductionPlanning";
-import FactoryVisitSection from "./FactoryVisitSection";
-import ManufacturingFaq from "./ManufacturingFaq";
-import ManufacturingInquiryCta from "./ManufacturingInquiryCta";
+import CustomManufacturing from "./capabilities/CustomManufacturing";
+import EquipmentAndWorkstations from "./capabilities/EquipmentAndWorkstations";
+import FactoryVisitSection from "./capabilities/FactoryVisitSection";
+import ProductionCapacity from "./capabilities/ProductionCapacity";
+import ProductionPlanning from "./capabilities/ProductionPlanning";
+import ResponsibleManufacturing from "./capabilities/ResponsibleManufacturing";
+import ManufacturingFaq from "./conversion/ManufacturingFaq";
+import ManufacturingInquiryCta from "./conversion/ManufacturingInquiryCta";
+import ManufacturingHero from "./hero/ManufacturingHero";
+import FactoryGallery from "./overview/FactoryGallery";
+import ManufacturingOverview from "./overview/ManufacturingOverview";
+import ManufacturingStatistics from "./overview/ManufacturingStatistics";
+import BrandingAndFinishing from "./process/BrandingAndFinishing";
+import CuttingAndForming from "./process/CuttingAndForming";
+import ManufacturingProcess from "./process/ManufacturingProcess";
+import MaterialPreparation from "./process/MaterialPreparation";
+import PackagingAndDispatch from "./process/PackagingAndDispatch";
+import QualityControl from "./process/QualityControl";
+import SewingAndAssembly from "./process/SewingAndAssembly";
+import ProductionCategories from "./production-categories/ProductionCategories";
+
 export default function ManufacturingSection({
   data,
   copy: providedCopy,
@@ -34,7 +37,8 @@ export default function ManufacturingSection({
 }) {
   const { t } = useLanguage();
   const copy = providedCopy ?? t.manufacturingPage;
-  const [selected, setSelected] = useState(data.categories[0]?.id ?? "");
+  const [selected, setSelected] = useState("");
+
   return (
     <main className="w-full overflow-x-clip bg-background text-foreground">
       <ManufacturingHero copy={copy} data={data} />
@@ -42,9 +46,9 @@ export default function ManufacturingSection({
       <ManufacturingStatistics copy={copy} data={data} />
       <ProductionCategories
         copy={copy}
-        data={data}
         selected={selected}
         onSelect={setSelected}
+        allowLocalPreview={Boolean(data.allowLocalPreview)}
       />
       <ManufacturingProcess copy={copy} />
       <MaterialPreparation copy={copy} />

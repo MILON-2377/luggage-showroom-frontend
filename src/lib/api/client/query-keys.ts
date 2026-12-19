@@ -36,6 +36,9 @@ export const queryKeys = {
 
         categories: () => [...publicRoot, "categories"] as const,
 
+        categoryList: (params?: QueryParams) =>
+            withParams([...publicRoot, "categories", "list"] as const, params),
+
         products: () => [...publicRoot, "products"] as const,
 
         productList: (params?: QueryParams) =>
