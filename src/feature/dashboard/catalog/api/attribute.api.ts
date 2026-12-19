@@ -1,4 +1,6 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
     CreateProductAttributeRequest,
@@ -9,12 +11,6 @@ import type {
 } from "../types/attribute.types";
 
 export type { ListAttributesParams };
-
-const ATTRIBUTES_ENDPOINT = "catalog/attributes";
-
-function getAttributeEndpoint(attributeId: string): string {
-    return `${ATTRIBUTES_ENDPOINT}/${encodeURIComponent(attributeId)}`;
-}
 
 function buildAttributesQuery(params?: ListAttributesParams): string {
     if (!params) {
@@ -38,7 +34,10 @@ function buildAttributesQuery(params?: ListAttributesParams): string {
     }
 
     if (params.page_size !== undefined) {
-        const clampedSize = Math.min(100, Math.max(1, Math.trunc(params.page_size)));
+        const clampedSize = Math.min(
+            100,
+            Math.max(1, Math.trunc(params.page_size)),
+        );
         searchParams.set("page_size", String(clampedSize));
     }
 
@@ -51,7 +50,7 @@ export function listAttributes(
     signal?: AbortSignal,
 ): Promise<ProductAttributeListResponse> {
     return adminFetch<ProductAttributeListResponse>(
-        `${ATTRIBUTES_ENDPOINT}${buildAttributesQuery(params)}`,
+        `${ADMIN_ENDPOINTS.attributes.list}${buildAttributesQuery(params)}`,
         {
             method: "GET",
             signal,
@@ -64,7 +63,7 @@ export function getAttributeById(
     signal?: AbortSignal,
 ): Promise<ProductAttributeResponse> {
     return adminFetch<ProductAttributeResponse>(
-        getAttributeEndpoint(attributeId),
+        ADMIN_ENDPOINTS.attributes.detail(attributeId),
         {
             method: "GET",
             signal,
@@ -76,14 +75,14 @@ export function createAttribute(
     payload: CreateProductAttributeRequest,
     signal?: AbortSignal,
 ): Promise<ProductAttributeResponse> {
-    return adminFetch<ProductAttributeResponse>(ATTRIBUTES_ENDPOINT, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
+    return adminFetch<ProductAttributeResponse>(
+        ADMIN_ENDPOINTS.attributes.list,
+        {
+            method: "POST",
+            body: JSON.stringify(payload),
+            signal,
         },
-        body: JSON.stringify(payload),
-        signal,
-    });
+    );
 }
 
 export function updateAttribute(
@@ -92,12 +91,9 @@ export function updateAttribute(
     signal?: AbortSignal,
 ): Promise<ProductAttributeResponse> {
     return adminFetch<ProductAttributeResponse>(
-        getAttributeEndpoint(attributeId),
+        ADMIN_ENDPOINTS.attributes.detail(attributeId),
         {
             method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-            },
             body: JSON.stringify(payload),
             signal,
         },
@@ -108,8 +104,11 @@ export function deleteAttribute(
     attributeId: string,
     signal?: AbortSignal,
 ): Promise<void> {
-    return adminFetch<void>(getAttributeEndpoint(attributeId), {
-        method: "DELETE",
-        signal,
-    });
+    return adminFetch<void>(
+        ADMIN_ENDPOINTS.attributes.detail(attributeId),
+        {
+            method: "DELETE",
+            signal,
+        },
+    );
 }

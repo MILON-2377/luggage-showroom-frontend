@@ -1,4 +1,6 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
     CategoryItem,
@@ -10,12 +12,6 @@ import type {
 } from "../types/category.types";
 
 export type { ListCategoriesParams };
-
-const CATEGORIES_ENDPOINT = "catalog/categories";
-
-function getCategoryEndpoint(categoryId: string): string {
-    return `${CATEGORIES_ENDPOINT}/${encodeURIComponent(categoryId)}`;
-}
 
 function buildCategoriesQuery(params?: ListCategoriesParams): string {
     if (!params) {
@@ -47,7 +43,10 @@ function buildCategoriesQuery(params?: ListCategoriesParams): string {
     }
 
     if (params.page_size !== undefined) {
-        const clampedSize = Math.min(100, Math.max(1, Math.trunc(params.page_size)));
+        const clampedSize = Math.min(
+            100,
+            Math.max(1, Math.trunc(params.page_size)),
+        );
         searchParams.set("page_size", String(clampedSize));
     }
 
@@ -60,7 +59,7 @@ export function listCategories(
     signal?: AbortSignal,
 ): Promise<CategoryListResponse> {
     return adminFetch<CategoryListResponse>(
-        `${CATEGORIES_ENDPOINT}${buildCategoriesQuery(params)}`,
+        `${ADMIN_ENDPOINTS.categories.list}${buildCategoriesQuery(params)}`,
         {
             method: "GET",
             signal,
@@ -72,24 +71,27 @@ export function getCategoryById(
     categoryId: string,
     signal?: AbortSignal,
 ): Promise<CategoryItem> {
-    return adminFetch<CategoryItem>(getCategoryEndpoint(categoryId), {
-        method: "GET",
-        signal,
-    });
+    return adminFetch<CategoryItem>(
+        ADMIN_ENDPOINTS.categories.detail(categoryId),
+        {
+            method: "GET",
+            signal,
+        },
+    );
 }
 
 export function createCategory(
     payload: CreateCategoryRequest,
     signal?: AbortSignal,
 ): Promise<CreateCategoryResponse> {
-    return adminFetch<CreateCategoryResponse>(CATEGORIES_ENDPOINT, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
+    return adminFetch<CreateCategoryResponse>(
+        ADMIN_ENDPOINTS.categories.list,
+        {
+            method: "POST",
+            body: JSON.stringify(payload),
+            signal,
         },
-        body: JSON.stringify(payload),
-        signal,
-    });
+    );
 }
 
 export function updateCategory(
@@ -97,12 +99,12 @@ export function updateCategory(
     payload: UpdateCategoryRequest,
     signal?: AbortSignal,
 ): Promise<CategoryItem> {
-    return adminFetch<CategoryItem>(getCategoryEndpoint(categoryId), {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
+    return adminFetch<CategoryItem>(
+        ADMIN_ENDPOINTS.categories.detail(categoryId),
+        {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+            signal,
         },
-        body: JSON.stringify(payload),
-        signal,
-    });
+    );
 }

@@ -1,13 +1,11 @@
-
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
     ProductLifecycleAction,
     ProductLifecycleRequest,
     ProductLifecycleResponse,
 } from "../types/product-lifecycle.types";
-
-const CATALOG_PRODUCTS_BASE = "catalog/products";
 
 function normalizeProductIds(productIds: string[]): string[] {
     const cleaned = productIds.map((id) => id.trim()).filter(Boolean);
@@ -24,12 +22,9 @@ function runLifecycleAction(
     };
 
     return adminFetch<ProductLifecycleResponse>(
-        `${CATALOG_PRODUCTS_BASE}/${action}`,
+        ADMIN_ENDPOINTS.products.lifecycle(action),
         {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
             body: JSON.stringify(requestBody),
             signal,
         },

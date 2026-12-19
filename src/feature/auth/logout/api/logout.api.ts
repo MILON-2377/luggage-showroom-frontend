@@ -1,10 +1,9 @@
 
 import { adminFetch } from "@/src/lib/api/client";
-
-const LOGOUT_ENDPOINT = "/auth/logout";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 export function logout(signal?: AbortSignal): Promise<void> {
-  return adminFetch<void>(LOGOUT_ENDPOINT, {
+  return adminFetch<void>(ADMIN_ENDPOINTS.auth.logout, {
     method: "POST",
     signal,
   });

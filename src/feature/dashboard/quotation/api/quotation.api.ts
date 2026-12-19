@@ -1,3 +1,5 @@
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
+
 import type {
     CancelQuotationRequest,
     CancelQuotationResponse,
@@ -24,8 +26,6 @@ import type {
     UpdateQuotationVersionRequest,
     UpdateQuotationVersionResponse,
 } from "../types/quotation.types";
-
-const QUOTATIONS_BASE_URL = "/api/server/admin/quotations";
 
 export class QuotationApiError extends Error {
     public readonly status: number;
@@ -107,7 +107,10 @@ function buildQuotationsQueryString(params: ListQuotationsParams): string {
         params.expiring_within_days !== undefined &&
         params.expiring_within_days !== null
     ) {
-        searchParams.set("expiring_within_days", String(params.expiring_within_days));
+        searchParams.set(
+            "expiring_within_days",
+            String(params.expiring_within_days),
+        );
     }
     if (params.include_deleted !== undefined) {
         searchParams.set("include_deleted", String(params.include_deleted));
@@ -149,26 +152,30 @@ async function requestJson<T>(
 
 export const quotationApi = {
     list(params: ListQuotationsParams = {}): Promise<QuotationListResponse> {
-        const queryString = buildQuotationsQueryString(params);
         return requestJson<QuotationListResponse>(
-            `${QUOTATIONS_BASE_URL}${queryString}`,
+            `${ADMIN_ENDPOINTS.quotations.list}${buildQuotationsQueryString(params)}`,
         );
     },
 
     getStats(): Promise<QuotationStatsResponse> {
-        return requestJson<QuotationStatsResponse>(`${QUOTATIONS_BASE_URL}/stats`);
+        return requestJson<QuotationStatsResponse>(
+            ADMIN_ENDPOINTS.quotations.stats,
+        );
     },
 
     create(payload: CreateQuotationRequest): Promise<CreateQuotationResponse> {
-        return requestJson<CreateQuotationResponse>(`${QUOTATIONS_BASE_URL}`, {
-            method: "POST",
-            body: JSON.stringify(payload),
-        });
+        return requestJson<CreateQuotationResponse>(
+            ADMIN_ENDPOINTS.quotations.create,
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            },
+        );
     },
 
     getById(quotationId: string): Promise<QuotationDetailResponse> {
         return requestJson<QuotationDetailResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}`,
+            ADMIN_ENDPOINTS.quotations.detail(quotationId),
         );
     },
 
@@ -177,7 +184,7 @@ export const quotationApi = {
         payload: UpdateQuotationRequest,
     ): Promise<UpdateQuotationResponse> {
         return requestJson<UpdateQuotationResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}`,
+            ADMIN_ENDPOINTS.quotations.detail(quotationId),
             {
                 method: "PATCH",
                 body: JSON.stringify(payload),
@@ -187,7 +194,7 @@ export const quotationApi = {
 
     delete(quotationId: string): Promise<void> {
         return requestJson<void>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}`,
+            ADMIN_ENDPOINTS.quotations.detail(quotationId),
             {
                 method: "DELETE",
             },
@@ -196,7 +203,7 @@ export const quotationApi = {
 
     restore(quotationId: string): Promise<RestoreQuotationResponse> {
         return requestJson<RestoreQuotationResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/restore`,
+            ADMIN_ENDPOINTS.quotations.restore(quotationId),
             {
                 method: "POST",
             },
@@ -205,7 +212,7 @@ export const quotationApi = {
 
     send(quotationId: string): Promise<SendQuotationResponse> {
         return requestJson<SendQuotationResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/send`,
+            ADMIN_ENDPOINTS.quotations.send(quotationId),
             {
                 method: "POST",
             },
@@ -217,7 +224,7 @@ export const quotationApi = {
         payload: ExtendQuotationValidityRequest,
     ): Promise<ExtendQuotationValidityResponse> {
         return requestJson<ExtendQuotationValidityResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/extend-validity`,
+            ADMIN_ENDPOINTS.quotations.extendValidity(quotationId),
             {
                 method: "POST",
                 body: JSON.stringify(payload),
@@ -230,7 +237,7 @@ export const quotationApi = {
         payload?: CancelQuotationRequest,
     ): Promise<CancelQuotationResponse> {
         return requestJson<CancelQuotationResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/cancel`,
+            ADMIN_ENDPOINTS.quotations.cancel(quotationId),
             {
                 method: "POST",
                 body: JSON.stringify(payload ?? {}),
@@ -240,7 +247,7 @@ export const quotationApi = {
 
     getByInquiryId(inquiryId: string): Promise<GetInquiryQuotationsResponse> {
         return requestJson<GetInquiryQuotationsResponse>(
-            `${QUOTATIONS_BASE_URL}/inquiries/${encodeURIComponent(inquiryId)}/quotations`,
+            ADMIN_ENDPOINTS.quotations.byInquiryId(inquiryId),
         );
     },
 
@@ -249,7 +256,7 @@ export const quotationApi = {
         payload: CreateQuotationVersionRequest,
     ): Promise<CreateQuotationVersionResponse> {
         return requestJson<CreateQuotationVersionResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/versions`,
+            ADMIN_ENDPOINTS.quotations.versions(quotationId),
             {
                 method: "POST",
                 body: JSON.stringify(payload),
@@ -262,7 +269,7 @@ export const quotationApi = {
         payload: UpdateQuotationVersionRequest,
     ): Promise<UpdateQuotationVersionResponse> {
         return requestJson<UpdateQuotationVersionResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/versions/current`,
+            ADMIN_ENDPOINTS.quotations.currentVersion(quotationId),
             {
                 method: "PUT",
                 body: JSON.stringify(payload),
@@ -272,7 +279,7 @@ export const quotationApi = {
 
     getVersions(quotationId: string): Promise<GetQuotationVersionsResponse> {
         return requestJson<GetQuotationVersionsResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/versions`,
+            ADMIN_ENDPOINTS.quotations.versions(quotationId),
         );
     },
 
@@ -281,7 +288,7 @@ export const quotationApi = {
         versionId: string,
     ): Promise<GetQuotationVersionResponse> {
         return requestJson<GetQuotationVersionResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/versions/${encodeURIComponent(versionId)}`,
+            ADMIN_ENDPOINTS.quotations.version(quotationId, versionId),
         );
     },
 
@@ -290,7 +297,7 @@ export const quotationApi = {
         versionId: string,
     ): Promise<Blob> {
         const response = await fetch(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/versions/${encodeURIComponent(versionId)}/pdf`,
+            `/api/server/admin/${ADMIN_ENDPOINTS.quotations.versionPdf(quotationId, versionId)}`,
             { cache: "no-store" },
         );
 
@@ -305,7 +312,7 @@ export const quotationApi = {
         quotationId: string,
     ): Promise<GetQuotationAccessTokensResponse> {
         return requestJson<GetQuotationAccessTokensResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/access-tokens`,
+            ADMIN_ENDPOINTS.quotations.accessTokens(quotationId),
         );
     },
 
@@ -313,7 +320,7 @@ export const quotationApi = {
         quotationId: string,
     ): Promise<CreateQuotationAccessTokenResponse> {
         return requestJson<CreateQuotationAccessTokenResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/access-tokens`,
+            ADMIN_ENDPOINTS.quotations.accessTokens(quotationId),
             {
                 method: "POST",
             },
@@ -322,7 +329,7 @@ export const quotationApi = {
 
     revokeAccessToken(quotationId: string, tokenId: string): Promise<void> {
         return requestJson<void>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/access-tokens/${encodeURIComponent(tokenId)}`,
+            ADMIN_ENDPOINTS.quotations.accessToken(quotationId, tokenId),
             {
                 method: "DELETE",
             },
@@ -331,7 +338,7 @@ export const quotationApi = {
 
     revokeAllAccessTokens(quotationId: string): Promise<void> {
         return requestJson<void>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/access-tokens`,
+            ADMIN_ENDPOINTS.quotations.accessTokens(quotationId),
             {
                 method: "DELETE",
             },
@@ -342,7 +349,7 @@ export const quotationApi = {
         quotationId: string,
     ): Promise<GetQuotationActivitiesResponse> {
         return requestJson<GetQuotationActivitiesResponse>(
-            `${QUOTATIONS_BASE_URL}/${encodeURIComponent(quotationId)}/activity`,
+            ADMIN_ENDPOINTS.quotations.activities(quotationId),
         );
     },
 };

@@ -1,21 +1,18 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   AdminLoginRequest,
   AdminLoginResponse,
 } from "../types/admin-login.types";
 
-const ADMIN_LOGIN_ENDPOINT = "auth/login";
-
 export function adminLogin(
   payload: AdminLoginRequest,
   signal?: AbortSignal,
 ): Promise<AdminLoginResponse> {
-  return adminFetch<AdminLoginResponse>(ADMIN_LOGIN_ENDPOINT, {
+  return adminFetch<AdminLoginResponse>(ADMIN_ENDPOINTS.auth.login, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
     signal,
   });

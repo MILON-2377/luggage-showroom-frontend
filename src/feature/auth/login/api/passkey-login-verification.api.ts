@@ -1,23 +1,20 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   MfaVerificationResponse,
   PasskeyLoginVerificationRequest,
 } from "../types/admin-login.types";
 
-const PASSKEY_LOGIN_VERIFICATION_ENDPOINT = "auth/login/passkey/verify";
-
 export function verifyPasskeyLogin(
   payload: PasskeyLoginVerificationRequest,
   signal?: AbortSignal,
 ): Promise<MfaVerificationResponse> {
   return adminFetch<MfaVerificationResponse>(
-    PASSKEY_LOGIN_VERIFICATION_ENDPOINT,
+    ADMIN_ENDPOINTS.auth.passkeyLoginVerify,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(payload),
       signal,
     },

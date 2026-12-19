@@ -59,7 +59,7 @@ export function buildApiPath(
   const normalized = trimmed.replace(/^\/+/, "");
   const queryIndex = normalized.indexOf("?");
 
-  const pathname =
+  const rawPathname =
     queryIndex === -1
       ? normalized
       : normalized.slice(0, queryIndex);
@@ -68,6 +68,11 @@ export function buildApiPath(
     queryIndex === -1
       ? ""
       : normalized.slice(queryIndex);
+
+  // Preserve a single trailing slash (e.g. "products/") so routes declared
+  // with a trailing slash on the backend match exactly and avoid a redirect.
+  const hasTrailingSlash = rawPathname.endsWith("/");
+  const pathname = rawPathname.replace(/\/+$/, "");
 
   if (!pathname) {
     return invalidPath();
@@ -83,5 +88,5 @@ export function buildApiPath(
     .map((segment) => encodeURIComponent(decodeSegment(segment)))
     .join("/");
 
-  return `${API_CONFIG.PROXY[group]}/${encodedPath}${search}`;
+  return `${API_CONFIG.PROXY[group]}/${encodedPath}${hasTrailingSlash ? "/" : ""}${search}`;
 }

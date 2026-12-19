@@ -18,13 +18,12 @@ export type RefreshAuthResult = {
 };
 
 type CachedRefreshEntry = {
-  refreshToken: string;
   result: RefreshAuthResult;
   expiresAt: number;
 };
 
-let inflightRefresh: Promise<RefreshAuthResult | null> | null = null;
-let recentRefreshCache: CachedRefreshEntry | null = null;
+const inflightRefreshes = new Map<string, Promise<RefreshAuthResult | null>>();
+const recentRefreshes = new Map<string, CachedRefreshEntry>();
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
@@ -69,22 +68,36 @@ function getRotatedCookies(
       }
 
       const name = cookie.slice(0, separatorIndex).trim();
+
+      if (!allowedNames.has(name)) {
+        return false;
+      }
+
       const value = cookie
         .slice(separatorIndex + 1)
         .split(";")[0]
         .trim();
 
-      return (
-        allowedNames.has(name) &&
-        value.length > 0 &&
-        value.length <= MAX_TOKEN_LENGTH &&
-        TOKEN_PATTERN.test(value) &&
-        /;\s*httponly(?:;|$)/i.test(cookie) &&
-        /;\s*secure(?:;|$)/i.test(cookie) &&
-        /;\s*path=\/(?:;|$)/i.test(cookie) &&
-        /;\s*samesite=lax(?:;|$)/i.test(cookie) &&
-        !/;\s*domain=/i.test(cookie)
-      );
+      let reason: string | null = null;
+
+      if (value.length === 0) reason = "empty_value";
+      else if (value.length > MAX_TOKEN_LENGTH) reason = "value_too_long";
+      else if (!TOKEN_PATTERN.test(value)) reason = "invalid_value_format";
+      else if (!/;\s*httponly(?:;|$)/i.test(cookie)) reason = "missing_httponly";
+      else if (!/;\s*secure(?:;|$)/i.test(cookie)) reason = "missing_secure";
+      else if (!/;\s*path=\/(?:;|$)/i.test(cookie)) reason = "path_not_root";
+      else if (!/;\s*samesite=lax(?:;|$)/i.test(cookie)) reason = "samesite_not_lax";
+      else if (/;\s*domain=/i.test(cookie)) reason = "domain_attribute_present";
+
+      if (reason) {
+        console.warn("[refresh-auth-session] rejected rotated cookie", {
+          name,
+          reason,
+        });
+        return false;
+      }
+
+      return true;
     });
 
   const accessCookie = setCookies.find((cookie) =>
@@ -132,7 +145,7 @@ async function performRefresh(
 
   if (response.status === 401 || response.status === 403) {
     await response.body?.cancel().catch(() => undefined);
-    recentRefreshCache = null;
+    recentRefreshes.delete(refreshToken);
     await clearAuthCookies();
     return null;
   }
@@ -147,25 +160,20 @@ async function performRefresh(
   const result = getRotatedCookies(response);
 
   if (!result) {
-    recentRefreshCache = null;
+    recentRefreshes.delete(refreshToken);
     await clearAuthCookies();
     return null;
   }
 
-  recentRefreshCache = {
-    refreshToken,
+  recentRefreshes.set(refreshToken, {
     result,
     expiresAt: Date.now() + RECENT_REFRESH_TTL_MS,
-  };
+  });
 
   return result;
 }
 
 export async function refreshAuthSession(): Promise<RefreshAuthResult | null> {
-  if (inflightRefresh) {
-    return inflightRefresh;
-  }
-
   const refreshToken = await getRefreshToken();
 
   if (!refreshToken) {
@@ -173,21 +181,32 @@ export async function refreshAuthSession(): Promise<RefreshAuthResult | null> {
   }
 
   const now = Date.now();
-  if (
-    recentRefreshCache &&
-    recentRefreshCache.refreshToken === refreshToken &&
-    recentRefreshCache.expiresAt > now
-  ) {
-    return recentRefreshCache.result;
+
+  for (const [key, entry] of recentRefreshes) {
+    if (entry.expiresAt <= now) {
+      recentRefreshes.delete(key);
+    }
+  }
+
+  const cached = recentRefreshes.get(refreshToken);
+
+  if (cached) {
+    return cached.result;
+  }
+
+  const existing = inflightRefreshes.get(refreshToken);
+
+  if (existing) {
+    return existing;
   }
 
   const refreshPromise = performRefresh(refreshToken).finally(() => {
-    if (inflightRefresh === refreshPromise) {
-      inflightRefresh = null;
+    if (inflightRefreshes.get(refreshToken) === refreshPromise) {
+      inflightRefreshes.delete(refreshToken);
     }
   });
 
-  inflightRefresh = refreshPromise;
+  inflightRefreshes.set(refreshToken, refreshPromise);
 
   return refreshPromise;
 }

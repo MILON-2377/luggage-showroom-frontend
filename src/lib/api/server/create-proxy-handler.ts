@@ -14,6 +14,11 @@ type ProxyContext = {
 
 type CreateProxyHandlerOptions = {
   allowRedirect?: boolean | ((path: string[]) => boolean);
+  /**
+   * Upstream timeout in milliseconds, or a function that resolves it from the
+   * upstream path. When it resolves to undefined, the fetchUpstream default applies.
+   */
+  timeoutMs?: number | ((path: string[]) => number | undefined);
 };
 
 const ERROR_HEADERS = {
@@ -70,6 +75,16 @@ function resolveAllowRedirect(
   return Boolean(option);
 }
 
+function resolveTimeoutMs(
+  option: CreateProxyHandlerOptions["timeoutMs"],
+  path: string[],
+): number | undefined {
+  if (typeof option === "function") {
+    return option(path);
+  }
+  return option;
+}
+
 export function createProxyHandler(
   group: ApiGroup,
   options?: CreateProxyHandlerOptions,
@@ -81,18 +96,21 @@ export function createProxyHandler(
     try {
       const { path = [] } = await context.params;
       const allowRedirect = resolveAllowRedirect(options?.allowRedirect, path);
+      const timeoutMs = resolveTimeoutMs(options?.timeoutMs, path);
 
       const upstream =
         group === "ADMIN"
           ? await fetchAuthenticatedUpstream({
               path,
               request,
+              timeoutMs,
               allowRedirect,
             })
           : await fetchUpstream({
               group,
               path,
               request,
+              timeoutMs,
               allowRedirect,
             });
 

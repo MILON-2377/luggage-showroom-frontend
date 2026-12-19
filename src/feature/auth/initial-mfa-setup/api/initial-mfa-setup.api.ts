@@ -1,23 +1,19 @@
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   InitialMfaSetupRequest,
   InitialMfaSetupResponse,
 } from "../types/initial-mfa-setup.types";
 
-const INITIAL_MFA_SETUP_ENDPOINT = "auth/initial-mfa-setup";
-
 export function initialMfaSetup(
   payload: InitialMfaSetupRequest,
   signal?: AbortSignal,
 ): Promise<InitialMfaSetupResponse> {
   return adminFetch<InitialMfaSetupResponse>(
-    INITIAL_MFA_SETUP_ENDPOINT,
+    ADMIN_ENDPOINTS.auth.initialMfaSetup,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(payload),
       signal,
     },

@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { ApiError } from "../errors/api-error";
+import { getApiBaseUrl } from "./api-env";
 import { buildBackendUrl, type ApiGroup } from "./build-backend-url";
 import { buildUpstreamHeaders } from "./build-upstream-headers";
 import { buildUpstreamRequestInit } from "./build-upstream-request-init";
@@ -19,6 +20,44 @@ type FetchUpstreamOptions = {
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
 
+let cachedAllowedRedirectOrigins: Set<string> | undefined;
+
+function getAllowedRedirectOrigins(): Set<string> {
+    if (cachedAllowedRedirectOrigins) {
+        return cachedAllowedRedirectOrigins;
+    }
+
+    const origins = new Set<string>([getApiBaseUrl()]);
+
+    const extra = process.env.REDIRECT_ALLOWED_ORIGINS ?? "";
+
+    for (const value of extra.split(",")) {
+        const trimmed = value.trim();
+
+        if (!trimmed) {
+            continue;
+        }
+
+        try {
+            const parsed = new URL(trimmed);
+
+            if (
+                parsed.protocol === "https:" ||
+                (parsed.protocol === "http:" &&
+                    process.env.NODE_ENV !== "production")
+            ) {
+                origins.add(parsed.origin);
+            }
+        } catch {
+            // Ignore malformed entries.
+        }
+    }
+
+    cachedAllowedRedirectOrigins = origins;
+
+    return origins;
+}
+
 function resolveRequestId(request: Request, requestId?: string): string {
     const candidate = requestId ?? request.headers.get("x-request-id")?.trim();
 
@@ -27,27 +66,37 @@ function resolveRequestId(request: Request, requestId?: string): string {
         : randomUUID();
 }
 
-function isSafeRedirectLocation(location: string): boolean {
+function isSafeRedirectLocation(location: string, request: Request): boolean {
     if (!location || /[\r\n]/.test(location)) {
         return false;
     }
 
     if (location.startsWith("/")) {
-        return !location.startsWith("//");
+        return !location.startsWith("//") && !location.startsWith("/\\");
     }
 
     try {
         const parsed = new URL(location);
-        if (parsed.protocol === "https:") {
-            return true;
+
+        if (parsed.username || parsed.password) {
+            return false;
         }
+
         if (
-            parsed.protocol === "http:" &&
-            process.env.NODE_ENV !== "production"
+            parsed.protocol !== "https:" &&
+            !(
+                parsed.protocol === "http:" &&
+                process.env.NODE_ENV !== "production"
+            )
         ) {
+            return false;
+        }
+
+        if (parsed.origin === new URL(request.url).origin) {
             return true;
         }
-        return false;
+
+        return getAllowedRedirectOrigins().has(parsed.origin);
     } catch {
         return false;
     }
@@ -109,6 +158,8 @@ export async function fetchUpstream({
     const headers = buildUpstreamHeaders(request.headers, {
         authorization,
         requestId: resolveRequestId(request, requestId),
+        // Only the ADMIN backend receives session cookies. PUBLIC never does.
+        forwardAuthCookies: group === "ADMIN",
     });
 
     const init = buildUpstreamRequestInit({
@@ -138,7 +189,7 @@ export async function fetchUpstream({
 
         const location = response.headers.get("location")?.trim() ?? "";
 
-        if (!isSafeRedirectLocation(location)) {
+        if (!isSafeRedirectLocation(location, request)) {
             await response.body?.cancel().catch(() => undefined);
 
             throw new ApiError({

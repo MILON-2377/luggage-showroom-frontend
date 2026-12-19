@@ -4,12 +4,15 @@ const RESPONSE_HEADERS = [
   "content-type",
   "content-disposition",
   "content-language",
+  "content-range",
+  "accept-ranges",
   "etag",
   "last-modified",
   "vary",
   "retry-after",
   "www-authenticate",
   "x-request-id",
+  "x-total-count",
 ] as const;
 
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);

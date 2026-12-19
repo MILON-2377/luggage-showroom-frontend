@@ -1,23 +1,20 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   MfaVerificationResponse,
   TotpLoginVerificationRequest,
 } from "../types/admin-login.types";
 
-const TOTP_LOGIN_VERIFICATION_ENDPOINT = "auth/login/totp/verify";
-
 export function verifyTotpLogin(
   payload: TotpLoginVerificationRequest,
   signal?: AbortSignal,
 ): Promise<MfaVerificationResponse> {
   return adminFetch<MfaVerificationResponse>(
-    TOTP_LOGIN_VERIFICATION_ENDPOINT,
+    ADMIN_ENDPOINTS.auth.totpLoginVerify,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(payload),
       signal,
     },

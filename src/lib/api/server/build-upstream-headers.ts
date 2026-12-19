@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { API_CONFIG } from "@/src/config/api";
@@ -6,6 +5,11 @@ import { API_CONFIG } from "@/src/config/api";
 type BuildUpstreamHeadersOptions = {
   authorization?: string;
   requestId?: string;
+  /**
+   * Forward the access and refresh cookies to the backend.
+   * Defaults to false so credentials are never sent unless a caller opts in.
+   */
+  forwardAuthCookies?: boolean;
 };
 
 const FORWARDED_HEADERS = [
@@ -43,9 +47,9 @@ function buildAuthCookieHeader(incomingHeaders: Headers): string | undefined {
   }
 
   const allowedCookies = new Set<string>([
-  API_CONFIG.AUTH.ACCESS_COOKIE,
-  API_CONFIG.AUTH.REFRESH_COOKIE,
-]);
+    API_CONFIG.AUTH.ACCESS_COOKIE,
+    API_CONFIG.AUTH.REFRESH_COOKIE,
+  ]);
 
   const cookies = new Map<string, string>();
 
@@ -71,8 +75,9 @@ function buildAuthCookieHeader(incomingHeaders: Headers): string | undefined {
     cookies.set(name, value);
   }
 
-  const forwardedCookies = [...cookies.entries()]
-    .map(([name, value]) => `${name}=${value}`);
+  const forwardedCookies = [...cookies.entries()].map(
+    ([name, value]) => `${name}=${value}`,
+  );
 
   return forwardedCookies.length > 0
     ? forwardedCookies.join("; ")
@@ -93,10 +98,12 @@ export function buildUpstreamHeaders(
     }
   }
 
-  const cookie = buildAuthCookieHeader(incomingHeaders);
+  if (options.forwardAuthCookies === true) {
+    const cookie = buildAuthCookieHeader(incomingHeaders);
 
-  if (cookie) {
-    headers.set("cookie", cookie);
+    if (cookie) {
+      headers.set("cookie", cookie);
+    }
   }
 
   const authorization = sanitizeHeaderValue(options.authorization ?? null);

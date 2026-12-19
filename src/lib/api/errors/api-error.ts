@@ -66,13 +66,23 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
+// Only block text that looks like leaked internals (stack traces, driver/ORM
+// names, file paths). Ordinary validation wording such as "Password must be at
+// least 8 characters" or "Invalid token" must remain visible to the user.
 const SENSITIVE_PATTERNS = [
   /traceback/i,
-  /sql|postgres|psycopg|sqlalchemy|database|db_/i,
-  /secret|token|password|cookie|authorization|env|api_key/i,
-  /internal server|stack|exception|file ".*"/i,
+  /\b(sqlalchemy|psycopg\d*|asyncpg|postgres(?:ql)?|sqlite|mysql)\b/i,
+  /\bsql\b/i,
+  /\bdb_[a-z_]+/i,
+  /\bapi_key\b/i,
+  /internal server error/i,
+  /\bstack\s*trace\b/i,
+  /\bunhandled exception\b/i,
+  /file ".*"/i,
   /\/app\/|\/src\/|node_modules/i,
 ];
+
+const LOCATION_ROOTS = new Set(["body", "query", "path", "header", "cookie"]);
 
 function isSafeUserMessage(text: string): boolean {
   const trimmed = text.trim();
@@ -80,18 +90,28 @@ function isSafeUserMessage(text: string): boolean {
   return !SENSITIVE_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
-function formatFieldLabel(loc: unknown): string | null {
-  if (!Array.isArray(loc) || loc.length === 0) return null;
+function toPathParts(loc: unknown): string[] {
+  if (!Array.isArray(loc)) return [];
 
   const parts = loc
     .filter(
       (part): part is string | number =>
         typeof part === "string" || typeof part === "number",
     )
-    .filter((part) => part !== "body" && part !== "query" && part !== "path");
+    .map(String);
+
+  if (parts.length > 0 && LOCATION_ROOTS.has(parts[0])) {
+    parts.shift();
+  }
+
+  return parts;
+}
+
+function formatFieldLabel(loc: unknown): string | null {
+  const parts = toPathParts(loc).filter((part) => !/^\d+$/.test(part));
 
   if (parts.length === 0) return null;
-  return String(parts[parts.length - 1]).replaceAll("_", " ");
+  return parts[parts.length - 1].replaceAll("_", " ");
 }
 
 export function getFriendlyApiErrorMessage(
@@ -157,7 +177,10 @@ export function getFriendlyApiErrorMessage(
   return fallback;
 }
 
-
+/**
+ * Returns field errors keyed by the full dotted path with the location root
+ * ("body", "query", ...) removed, e.g. "name" or "items.0.quantity".
+ */
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!isApiError(error) || error.isServerError) {
     return {};
@@ -176,15 +199,17 @@ export function getFieldErrors(error: unknown): Record<string, string> {
 
     const record = item as { loc?: unknown; msg?: unknown };
 
-    if (!Array.isArray(record.loc) || typeof record.msg !== "string") continue;
+    if (typeof record.msg !== "string") continue;
 
-    const field = record.loc[record.loc.length - 1];
+    const key = toPathParts(record.loc).join(".");
+
+    if (!key || fieldErrors[key] !== undefined) continue;
+
     const cleanMsg = record.msg.replace(/^Value error,\s*/i, "").trim();
 
-    if (typeof field !== "string" || fieldErrors[field]) continue;
     if (!isSafeUserMessage(cleanMsg)) continue;
 
-    fieldErrors[field] = cleanMsg;
+    fieldErrors[key] = cleanMsg;
   }
 
   return fieldErrors;

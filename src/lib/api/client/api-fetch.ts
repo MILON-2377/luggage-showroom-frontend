@@ -1,32 +1,18 @@
+import { API_CONFIG } from "@/src/config/api";
+
 import { ApiError } from "../errors/api-error";
 
 const NETWORK_ERROR_STATUS = 503;
 const NO_BODY_STATUSES = new Set([204, 205, 304]);
 const REPLAYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const CLIENT_REFRESH_TIMEOUT_MS = 10_000;
 
-type RefreshQueueEntry = {
-  resolve: (ok: boolean) => void;
-  reject: (error: unknown) => void;
-};
+const ADMIN_PROXY_ROOT = API_CONFIG.PROXY.ADMIN.replace(/\/+$/, "");
+const ADMIN_PROXY_PREFIX = `${ADMIN_PROXY_ROOT}/`;
+const AUTH_ME_PATH = `${ADMIN_PROXY_ROOT}/auth/me`;
 
 let inflightClientRefresh: Promise<boolean> | null = null;
-let waitingQueue: RefreshQueueEntry[] = [];
 let sessionInvalidated = false;
-
-function flushQueue(ok: boolean, error?: unknown): void {
-  const queue = waitingQueue;
-  waitingQueue = [];
-
-  for (const entry of queue) {
-    if (ok) {
-      entry.resolve(true);
-    } else if (error !== undefined) {
-      entry.reject(error);
-    } else {
-      entry.resolve(false);
-    }
-  }
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,6 +33,18 @@ function isJsonContentType(contentType: string): boolean {
   );
 }
 
+function isBodyInitLike(body: unknown): body is BodyInit {
+  return (
+    typeof body === "string" ||
+    body instanceof Blob ||
+    body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body) ||
+    body instanceof FormData ||
+    body instanceof URLSearchParams ||
+    body instanceof ReadableStream
+  );
+}
+
 function getErrorMessage(payload: unknown, fallback: string): string {
   if (typeof payload === "string" && payload.trim()) {
     return payload.trim().slice(0, 500);
@@ -59,6 +57,42 @@ function getErrorMessage(payload: unknown, fallback: string): string {
   for (const value of [payload.detail, payload.message, payload.error]) {
     if (typeof value === "string" && value.trim()) {
       return value;
+    }
+  }
+
+  return fallback;
+}
+
+function parseContentDispositionFilename(disposition: string): string {
+  const fallback = "download";
+
+  if (!disposition) {
+    return fallback;
+  }
+
+  const encodedMatch = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition);
+
+  if (encodedMatch?.[1]) {
+    try {
+      const decoded = decodeURIComponent(encodedMatch[1].trim());
+      const safe = decoded.replace(/[\\/]/g, "_").trim();
+
+      if (safe) {
+        return safe;
+      }
+    } catch {
+      // Fall through to the plain filename parameter.
+    }
+  }
+
+  const plainMatch = /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(disposition);
+  const plain = (plainMatch?.[1] ?? plainMatch?.[2])?.trim();
+
+  if (plain) {
+    const safe = plain.replace(/[\\/]/g, "_").trim();
+
+    if (safe) {
+      return safe;
     }
   }
 
@@ -100,87 +134,91 @@ async function parseResponseBody(
   return text;
 }
 
-function isAdminProxyRequest(input: RequestInfo | URL): boolean {
-  const rawUrl =
-    typeof input === "string"
-      ? input
-      : input instanceof URL
-        ? input.pathname
-        : input.url;
+function extractRequestPathname(input: RequestInfo | URL): string | null {
+  if (input instanceof URL) {
+    return input.pathname;
+  }
+
+  const rawUrl = typeof input === "string" ? input : input.url;
 
   if (!rawUrl) {
-    return false;
+    return null;
+  }
+
+  // Reject protocol-relative URLs (//host/path) so they are never treated as same-origin paths.
+  if (rawUrl.startsWith("/") && !rawUrl.startsWith("//")) {
+    const queryOrHashIndex = rawUrl.search(/[?#]/);
+    return queryOrHashIndex === -1
+      ? rawUrl
+      : rawUrl.slice(0, queryOrHashIndex);
   }
 
   try {
-    const parsed = new URL(rawUrl, "http://localhost");
-    return parsed.pathname.startsWith("/api/server/admin/");
+    const parsed = new URL(rawUrl);
+
+    if (
+      typeof window !== "undefined" &&
+      parsed.origin !== window.location.origin
+    ) {
+      return null;
+    }
+
+    return parsed.pathname;
   } catch {
-    return rawUrl.startsWith("/api/server/admin/");
+    return null;
   }
+}
+
+function isAdminProxyRequest(input: RequestInfo | URL): boolean {
+  const pathname = extractRequestPathname(input);
+  return pathname !== null && pathname.startsWith(ADMIN_PROXY_PREFIX);
 }
 
 function isAuthMeRequest(input: RequestInfo | URL): boolean {
-  const rawUrl =
-    typeof input === "string"
-      ? input
-      : input instanceof URL
-        ? input.pathname
-        : input.url;
-
-  if (!rawUrl) {
-    return false;
-  }
-
-  try {
-    const parsed = new URL(rawUrl, "http://localhost");
-    return parsed.pathname === "/api/server/admin/auth/me";
-  } catch {
-    return rawUrl.startsWith("/api/server/admin/auth/me");
-  }
+  const pathname = extractRequestPathname(input);
+  return pathname === AUTH_ME_PATH;
 }
 
-async function triggerSingleFlightRefresh(): Promise<boolean> {
+function triggerSingleFlightRefresh(): Promise<boolean> {
   if (inflightClientRefresh) {
-    return new Promise<boolean>((resolve, reject) => {
-      waitingQueue.push({ resolve, reject });
-    });
+    return inflightClientRefresh;
   }
 
   if (sessionInvalidated) {
-    return false;
+    return Promise.resolve(false);
   }
 
-  inflightClientRefresh = (async (): Promise<boolean> => {
+  const refreshPromise = (async (): Promise<boolean> => {
     try {
-      const response = await fetch("/api/server/admin/auth/me", {
+      const response = await fetch(AUTH_ME_PATH, {
         method: "GET",
         headers: {
           Accept: "application/json",
         },
         credentials: "same-origin",
         cache: "no-store",
+        signal: AbortSignal.timeout(CLIENT_REFRESH_TIMEOUT_MS),
       });
 
-      const ok = response.ok;
+      await response.body?.cancel().catch(() => undefined);
 
-      if (!ok && (response.status === 401 || response.status === 403)) {
+      if (response.status === 401 || response.status === 403) {
         sessionInvalidated = true;
-      } else if (ok) {
+      } else if (response.ok) {
         sessionInvalidated = false;
       }
 
-      flushQueue(ok);
-      return ok;
-    } catch (error) {
-      flushQueue(false, error);
+      return response.ok;
+    } catch {
       return false;
     } finally {
       inflightClientRefresh = null;
     }
   })();
 
-  return inflightClientRefresh;
+  inflightClientRefresh = refreshPromise;
+
+  return refreshPromise;
 }
 
 export function resetClientAuthRefreshState(): void {
@@ -192,7 +230,8 @@ export type BlobResponse = {
   filename: string;
 };
 
-type InternalFetchInit = RequestInit & {
+type InternalFetchInit = Omit<RequestInit, "body"> & {
+  body?: BodyInit | Record<string, unknown> | null;
   responseType?: "json" | "blob";
   __retriedAfterRefresh?: boolean;
 };
@@ -208,11 +247,29 @@ export async function apiFetch<T>(
     headers.set("Accept", "application/json");
   }
 
+  let body: BodyInit | null | undefined = undefined;
+
+  if (init.body !== undefined && init.body !== null) {
+    if (isBodyInitLike(init.body)) {
+      body = init.body;
+      if (typeof init.body === "string" && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+      }
+    } else {
+      body = JSON.stringify(init.body);
+      if (!headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+      }
+    }
+  }
+
   let response: Response;
 
   try {
     response = await fetch(input, {
       ...init,
+      method,
+      body,
       headers,
       credentials: "same-origin",
       cache: init.cache ?? "no-store",
@@ -253,11 +310,10 @@ export async function apiFetch<T>(
   if (response.ok && init.responseType === "blob") {
     const blob = await response.blob();
     const disposition = response.headers.get("content-disposition") ?? "";
-    const match = /filename="?([^";]+)"?/i.exec(disposition);
 
     return {
       blob,
-      filename: match?.[1]?.trim() || "download",
+      filename: parseContentDispositionFilename(disposition),
     } as T;
   }
 

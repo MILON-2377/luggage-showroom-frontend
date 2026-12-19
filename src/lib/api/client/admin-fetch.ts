@@ -1,7 +1,8 @@
 import { apiFetch } from "./api-fetch";
 import { buildApiPath } from "./build-api-path";
 
-type AdminFetchOptions = Omit<RequestInit, "credentials"> & {
+type AdminFetchOptions = Omit<RequestInit, "credentials" | "body"> & {
+  body?: BodyInit | Record<string, unknown> | null;
   responseType?: "json" | "blob";
 };
 

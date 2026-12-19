@@ -1,4 +1,6 @@
+
 import { adminFetch } from "@/src/lib/api/client";
+import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   ConfirmMediaUploadRequest,
@@ -7,23 +9,14 @@ import type {
   CreateMediaUploadIntentResponse,
 } from "../types/media.types";
 
-const CREATE_UPLOAD_INTENT_ENDPOINT = "media/uploads";
-
-function getConfirmUploadEndpoint(mediaAssetId: string): string {
-  return `media/${encodeURIComponent(mediaAssetId)}/confirm`;
-}
-
 export function createMediaUploadIntent(
   payload: CreateMediaUploadIntentRequest,
   signal?: AbortSignal,
 ): Promise<CreateMediaUploadIntentResponse> {
   return adminFetch<CreateMediaUploadIntentResponse>(
-    CREATE_UPLOAD_INTENT_ENDPOINT,
+    ADMIN_ENDPOINTS.media.createUploadIntent,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(payload),
       signal,
     },
@@ -36,12 +29,9 @@ export function confirmMediaUpload(
   signal?: AbortSignal,
 ): Promise<ConfirmMediaUploadResponse> {
   return adminFetch<ConfirmMediaUploadResponse>(
-    getConfirmUploadEndpoint(mediaAssetId),
+    ADMIN_ENDPOINTS.media.confirmUpload(mediaAssetId),
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(payload),
       signal,
     },

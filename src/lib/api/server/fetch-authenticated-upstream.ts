@@ -1,4 +1,3 @@
-// src/lib/api/server/fetch-authenticated-upstream.ts
 import "server-only";
 
 import { fetchUpstream } from "./fetch-upstream";
@@ -14,15 +13,29 @@ type FetchAuthenticatedUpstreamOptions = {
 };
 
 const REPLAYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const BODYLESS_METHODS = new Set(["GET", "HEAD"]);
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 async function discard(response: Response): Promise<void> {
   await response.body?.cancel().catch(() => undefined);
 }
 
+async function readRequestBodyBuffer(
+  request: Request,
+): Promise<ArrayBuffer | null> {
+  const method = request.method.toUpperCase();
+  if (BODYLESS_METHODS.has(method) || request.body === null) {
+    return null;
+  }
+
+  const buffer = await request.arrayBuffer();
+  return buffer.byteLength > 0 ? buffer : null;
+}
+
 function createRequestWithRotatedCookies(
   request: Request,
   setCookies: string[],
+  bodyBuffer?: ArrayBuffer | null,
 ): Request {
   const headers = new Headers(request.headers);
   const cookieMap = new Map<string, string>();
@@ -61,9 +74,23 @@ function createRequestWithRotatedCookies(
       .join("; "),
   );
 
-  return new Request(request, {
+  const method = request.method.toUpperCase();
+  const hasBody = !BODYLESS_METHODS.has(method);
+  const body = hasBody
+    ? bodyBuffer !== undefined
+      ? bodyBuffer
+        ? bodyBuffer.slice(0)
+        : null
+      : request.body
+    : null;
+
+  return new Request(request.url, {
+    method,
     headers,
-    ...(request.body ? { duplex: "half" } : {}),
+    body,
+    redirect: request.redirect,
+    signal: request.signal,
+    ...(body instanceof ReadableStream ? { duplex: "half" } : {}),
   } as RequestInit);
 }
 
@@ -114,6 +141,7 @@ export async function fetchAuthenticatedUpstream({
   const accessToken = await getAccessToken();
   let refreshedBeforeRequest = false;
   let refreshedCookies: string[] = [];
+  let cachedBody: ArrayBuffer | null | undefined;
 
   let requestToForward = request;
 
@@ -122,11 +150,15 @@ export async function fetchAuthenticatedUpstream({
     refreshedBeforeRequest = true;
 
     if (refreshResult) {
+      // Only consume the body when the request will be rebuilt, so a failed
+      // refresh still forwards the original, unconsumed request.
+      cachedBody = await readRequestBodyBuffer(request);
       refreshedCookies = refreshResult.setCookies;
 
       requestToForward = createRequestWithRotatedCookies(
         request,
         refreshedCookies,
+        cachedBody,
       );
     }
   }
@@ -161,9 +193,14 @@ export async function fetchAuthenticatedUpstream({
 
   await discard(upstream);
 
+  if (cachedBody === undefined) {
+    cachedBody = await readRequestBodyBuffer(request);
+  }
+
   const retryRequest = createRequestWithRotatedCookies(
     request,
     refreshResult.setCookies,
+    cachedBody,
   );
 
   const retriedResponse = await fetchUpstream({
