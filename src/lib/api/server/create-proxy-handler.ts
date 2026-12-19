@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ApiError, isApiError } from "../errors/api-error";
+import { assertSameOrigin } from "./assert-same-origin";
 import type { ApiGroup } from "./build-backend-url";
 import { fetchAuthenticatedUpstream } from "./fetch-authenticated-upstream";
 import { fetchUpstream } from "./fetch-upstream";
@@ -94,6 +95,9 @@ export function createProxyHandler(
     context: ProxyContext,
   ): Promise<Response> => {
     try {
+      // Blocks cross-site POST, PUT, PATCH and DELETE before anything is forwarded.
+      assertSameOrigin(request);
+
       const { path = [] } = await context.params;
       const allowRedirect = resolveAllowRedirect(options?.allowRedirect, path);
       const timeoutMs = resolveTimeoutMs(options?.timeoutMs, path);
