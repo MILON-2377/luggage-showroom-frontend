@@ -1,76 +1,77 @@
 import {
-  buildApiPath,
-  publicFetch,
-  type BlobResponse,
+    buildApiPath,
+    publicFetch,
+    type BlobResponse,
 } from "@/src/lib/api/client";
+import { PUBLIC_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
-  AcceptPublicQuotationPayload,
-  AcceptPublicQuotationResponse,
-  CreateQuotationChangeRequestPayload,
-  PublicQuotation,
-  QuotationChangeRequestResponse,
-  RejectPublicQuotationPayload,
-  RejectPublicQuotationResponse,
+    AcceptPublicQuotationPayload,
+    AcceptPublicQuotationResponse,
+    CreateQuotationChangeRequestPayload,
+    PublicQuotation,
+    QuotationChangeRequestResponse,
+    RejectPublicQuotationPayload,
+    RejectPublicQuotationResponse,
 } from "../types/quotation.types";
 
 function buildQuotationPath(token: string, suffix = ""): string {
-  return `quotations/${encodeURIComponent(token)}${suffix}`;
+    return `${PUBLIC_ENDPOINTS.quotations.detail(token)}${suffix}`;
 }
 
 function jsonBody(payload: unknown): RequestInit {
-  return {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  };
+    return {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    };
 }
 
 export function fetchPublicQuotation(
-  token: string,
-  signal?: AbortSignal,
+    token: string,
+    signal?: AbortSignal,
 ): Promise<PublicQuotation> {
-  return publicFetch<PublicQuotation>(buildQuotationPath(token), { signal });
+    return publicFetch<PublicQuotation>(buildQuotationPath(token), { signal });
 }
 
 export function getPublicQuotationPdfUrl(token: string): string {
-  return buildApiPath("PUBLIC", buildQuotationPath(token, "/pdf"));
+    return buildApiPath("PUBLIC", buildQuotationPath(token, "/pdf"));
 }
 
 export function fetchPublicQuotationPdfBlob(
-  token: string,
+    token: string,
 ): Promise<BlobResponse> {
-  return publicFetch<BlobResponse>(buildQuotationPath(token, "/pdf"), {
-    responseType: "blob",
-  });
+    return publicFetch<BlobResponse>(buildQuotationPath(token, "/pdf"), {
+        responseType: "blob",
+    });
 }
 
 export function acceptPublicQuotation(
-  token: string,
-  payload: AcceptPublicQuotationPayload,
+    token: string,
+    payload: AcceptPublicQuotationPayload,
 ): Promise<AcceptPublicQuotationResponse> {
-  return publicFetch<AcceptPublicQuotationResponse>(
-    buildQuotationPath(token, "/accept"),
-    jsonBody(payload),
-  );
+    return publicFetch<AcceptPublicQuotationResponse>(
+        PUBLIC_ENDPOINTS.quotations.accept(token),
+        jsonBody(payload),
+    );
 }
 
 export function rejectPublicQuotation(
-  token: string,
-  payload: RejectPublicQuotationPayload,
+    token: string,
+    payload: RejectPublicQuotationPayload,
 ): Promise<RejectPublicQuotationResponse> {
-  return publicFetch<RejectPublicQuotationResponse>(
-    buildQuotationPath(token, "/reject"),
-    jsonBody(payload),
-  );
+    return publicFetch<RejectPublicQuotationResponse>(
+        PUBLIC_ENDPOINTS.quotations.reject(token),
+        jsonBody(payload),
+    );
 }
 
 export function createPublicQuotationChangeRequest(
-  token: string,
-  payload: CreateQuotationChangeRequestPayload,
+    token: string,
+    payload: CreateQuotationChangeRequestPayload,
 ): Promise<QuotationChangeRequestResponse> {
-  return publicFetch<QuotationChangeRequestResponse>(
-    buildQuotationPath(token, "/change-requests"),
-    jsonBody(payload),
-  );
+    return publicFetch<QuotationChangeRequestResponse>(
+        PUBLIC_ENDPOINTS.quotations.changeRequests(token),
+        jsonBody(payload),
+    );
 }

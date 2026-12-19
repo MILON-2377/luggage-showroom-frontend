@@ -6,13 +6,19 @@ import type {
     CreatePublicInquiryResponse,
 } from "../types/inquiry.types";
 
-const PUBLIC_INQUIRY_PROXY_BASE = "/api/server/public/inquiry";
+import { PUBLIC_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
-async function parseJsonOrThrow<T>(response: Response, fallbackMessage: string): Promise<T> {
+async function parseJsonOrThrow<T>(
+    response: Response,
+    fallbackMessage: string,
+): Promise<T> {
     if (!response.ok) {
         let message = fallbackMessage;
         try {
-            const body = (await response.json()) as { detail?: string; message?: string };
+            const body = (await response.json()) as {
+                detail?: string;
+                message?: string;
+            };
             if (typeof body.detail === "string" && body.detail.trim()) {
                 message = body.detail;
             } else if (typeof body.message === "string" && body.message.trim()) {
@@ -30,7 +36,7 @@ async function parseJsonOrThrow<T>(response: Response, fallbackMessage: string):
 export async function submitPublicInquiry(
     payload: CreatePublicInquiryRequest,
 ): Promise<CreatePublicInquiryResponse> {
-    const response = await fetch(PUBLIC_INQUIRY_PROXY_BASE, {
+    const response = await fetch(PUBLIC_ENDPOINTS.inquiries.create, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -48,7 +54,7 @@ export async function submitPublicInquiry(
 export async function requestPublicInquiryAttachmentUpload(
     payload: CreatePublicInquiryAttachmentUploadRequest,
 ): Promise<CreatePublicInquiryAttachmentUploadResponse> {
-    const response = await fetch(`${PUBLIC_INQUIRY_PROXY_BASE}/attachments`, {
+    const response = await fetch(PUBLIC_ENDPOINTS.inquiries.createAttachmentUpload, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -67,7 +73,7 @@ export async function confirmPublicInquiryAttachmentUpload(
     mediaAssetId: string,
 ): Promise<ConfirmPublicInquiryAttachmentResponse> {
     const response = await fetch(
-        `${PUBLIC_INQUIRY_PROXY_BASE}/attachments/${encodeURIComponent(mediaAssetId)}/confirm`,
+        PUBLIC_ENDPOINTS.inquiries.confirmAttachmentUpload(mediaAssetId),
         {
             method: "POST",
             cache: "no-store",

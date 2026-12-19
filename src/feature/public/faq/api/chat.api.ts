@@ -1,4 +1,5 @@
 import { publicFetch } from "@/src/lib/api/client";
+import { PUBLIC_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
   ChatFeedbackRequest,
@@ -11,7 +12,7 @@ export function sendChatMessage(
   payload: ChatRequest,
   signal?: AbortSignal,
 ): Promise<ChatResponse> {
-  return publicFetch<ChatResponse>("chat", {
+  return publicFetch<ChatResponse>(PUBLIC_ENDPOINTS.chat.create, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -25,7 +26,7 @@ export function submitChatFeedback(
   payload: ChatFeedbackRequest,
 ): Promise<void> {
   return publicFetch<void>(
-    `chat/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/feedback`,
+    PUBLIC_ENDPOINTS.chat.feedback(conversationId, messageId),
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

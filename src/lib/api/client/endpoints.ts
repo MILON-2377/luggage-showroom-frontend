@@ -128,4 +128,42 @@ export const PUBLIC_ENDPOINTS = {
         list: "products",
         detail: (productId: string) => `products/${segment(productId)}`,
     },
+    inquiries: {
+        create: "/api/server/public/inquiry",
+        createAttachmentUpload: "/api/server/public/inquiry/attachments",
+        confirmAttachmentUpload: (mediaAssetId: string) =>
+            `/api/server/public/inquiry/attachments/${segment(mediaAssetId)}/confirm`,
+    },
+
+    chat: {
+        create: "chat",
+        feedback: (conversationId: string, messageId: string) =>
+            `chat/conversations/${segment(conversationId)}/messages/${segment(messageId)}/feedback`,
+    },
+
+    faqs: {
+        list: "faqs",
+    },
+
+    home: {
+        featuredProducts: "home/featured-products",
+    },
+
+    reviews: {
+        list: "reviews",
+        summary: "reviews/summary",
+    },
+
+    quotations: {
+        detail: (token: string) =>
+            `quotations/${segment(token)}`,
+        pdf: (token: string) =>
+            `quotations/${segment(token)}/pdf`,
+        accept: (token: string) =>
+            `quotations/${segment(token)}/accept`,
+        reject: (token: string) =>
+            `quotations/${segment(token)}/reject`,
+        changeRequests: (token: string) =>
+            `quotations/${segment(token)}/change-requests`,
+    },
 } as const;
