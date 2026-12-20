@@ -10,7 +10,7 @@ import type { Language } from "../../types/faq.types";
 import AiChatPanel from "./AiChatPanel";
 
 interface FaqChatSidebarProps {
-  sidebarRef: RefObject<HTMLDivElement | null>;
+  sidebarRef: RefObject<HTMLElement | null>;
   ariaLabel: string;
   localeKey: string;
   language?: Language;

@@ -23,6 +23,16 @@ export function FaqConfirmDialog({
 
   const isDelete = action.type === "delete";
 
+  const title = isDelete ? "Delete FAQ?" : "Restore FAQ?";
+
+  const description = isDelete
+    ? "This soft-deletes the FAQ so it disappears from public listings. You can restore it later from Include deleted."
+    : "This restores the soft-deleted FAQ back into the active admin and public catalog.";
+
+  const actionLabel = isDelete ? "Delete" : "Restore";
+
+  const submittingLabel = isDelete ? "Deleting…" : "Restoring…";
+
   return (
     <div
       role="dialog"
@@ -35,13 +45,11 @@ export function FaqConfirmDialog({
           id="faq-confirm-dialog-title"
           className="text-base font-semibold text-slate-900"
         >
-          {isDelete ? "Delete FAQ?" : "Restore FAQ?"}
+          {title}
         </h2>
-        <p className="mt-2 text-sm text-slate-600">
-          {isDelete
-            ? "This soft-deletes the FAQ so it disappears from public listings. You can restore it later from Include deleted."
-            : "This restores the soft-deleted FAQ back into the active admin and public catalog."}
-        </p>
+
+        <p className="mt-2 text-sm text-slate-600">{description}</p>
+
         <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800">
           {action.faq.question}
         </p>
@@ -64,6 +72,7 @@ export function FaqConfirmDialog({
           >
             Cancel
           </button>
+
           <button
             type="button"
             disabled={isSubmitting}
@@ -74,13 +83,7 @@ export function FaqConfirmDialog({
                 : "bg-emerald-600 hover:bg-emerald-700"
             }`}
           >
-            {isSubmitting
-              ? isDelete
-                ? "Deleting…"
-                : "Restoring…"
-              : isDelete
-                ? "Delete"
-                : "Restore"}
+            {isSubmitting ? submittingLabel : actionLabel}
           </button>
         </div>
       </div>

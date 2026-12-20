@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import type { EditorState } from "../../hooks/useAdminFaqManager";
 import {
@@ -51,7 +51,8 @@ function buildInitialDraft(editor: EditorState): FormDraft {
   }
 
   return {
-    language: editor.mode === "create" ? (editor.defaultLanguage ?? "en") : "en",
+    language:
+      editor.mode === "create" ? (editor.defaultLanguage ?? "en") : "en",
     category: "",
     question: "",
     answer: "",
@@ -60,7 +61,22 @@ function buildInitialDraft(editor: EditorState): FormDraft {
   };
 }
 
-export function FaqFormDialog({
+export function FaqFormDialog(props: FaqFormDialogProps) {
+  const { editor } = props;
+
+  if (editor.mode === "closed") {
+    return null;
+  }
+
+  const editorKey =
+    editor.mode === "edit"
+      ? `edit-${editor.faq.faq_id}`
+      : `create-${editor.defaultLanguage ?? "en"}`;
+
+  return <FaqFormDialogContent key={editorKey} {...props} />;
+}
+
+function FaqFormDialogContent({
   editor,
   categories,
   isSubmitting,
@@ -69,22 +85,17 @@ export function FaqFormDialog({
   onSubmit,
 }: FaqFormDialogProps) {
   const categoryListId = useId();
-  const [draft, setDraft] = useState<FormDraft>(() => buildInitialDraft(editor));
+
+  const [draft, setDraft] = useState<FormDraft>(() =>
+    buildInitialDraft(editor),
+  );
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-
-  useEffect(() => {
-    if (editor.mode === "closed") return;
-    setDraft(buildInitialDraft(editor));
-    setFieldErrors({});
-  }, [editor]);
-
-  if (editor.mode === "closed") {
-    return null;
-  }
 
   const isEdit = editor.mode === "edit";
 
-  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
     setFieldErrors({});
 
@@ -99,12 +110,15 @@ export function FaqFormDialog({
 
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
+
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as keyof FaqUpsertPayload | undefined;
+
         if (key && !nextErrors[key]) {
           nextErrors[key] = issue.message;
         }
       }
+
       setFieldErrors(nextErrors);
       return;
     }
@@ -131,6 +145,7 @@ export function FaqFormDialog({
           >
             {isEdit ? "Edit FAQ" : "Create FAQ"}
           </h2>
+
           <button
             type="button"
             disabled={isSubmitting}
@@ -156,6 +171,7 @@ export function FaqFormDialog({
               <label className="mb-1 block text-xs font-medium text-slate-700">
                 Language
               </label>
+
               <select
                 value={draft.language}
                 disabled={isSubmitting}
@@ -173,6 +189,7 @@ export function FaqFormDialog({
                   </option>
                 ))}
               </select>
+
               {fieldErrors.language && (
                 <p className="mt-1 text-xs text-rose-600">
                   {fieldErrors.language}
@@ -184,6 +201,7 @@ export function FaqFormDialog({
               <label className="mb-1 block text-xs font-medium text-slate-700">
                 Status
               </label>
+
               <select
                 value={draft.status}
                 disabled={isSubmitting}
@@ -201,6 +219,7 @@ export function FaqFormDialog({
                   </option>
                 ))}
               </select>
+
               {fieldErrors.status && (
                 <p className="mt-1 text-xs text-rose-600">
                   {fieldErrors.status}
@@ -212,6 +231,7 @@ export function FaqFormDialog({
               <label className="mb-1 block text-xs font-medium text-slate-700">
                 Display order
               </label>
+
               <input
                 type="number"
                 min={0}
@@ -220,10 +240,14 @@ export function FaqFormDialog({
                 value={draft.displayOrder}
                 disabled={isSubmitting}
                 onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, displayOrder: e.target.value }))
+                  setDraft((prev) => ({
+                    ...prev,
+                    displayOrder: e.target.value,
+                  }))
                 }
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums"
               />
+
               {fieldErrors.display_order && (
                 <p className="mt-1 text-xs text-rose-600">
                   {fieldErrors.display_order}
@@ -236,6 +260,7 @@ export function FaqFormDialog({
             <label className="mb-1 block text-xs font-medium text-slate-700">
               Category
             </label>
+
             <input
               type="text"
               list={categoryListId}
@@ -244,15 +269,20 @@ export function FaqFormDialog({
               disabled={isSubmitting}
               placeholder="e.g. Shipping, Sizing, Payments"
               onChange={(e) =>
-                setDraft((prev) => ({ ...prev, category: e.target.value }))
+                setDraft((prev) => ({
+                  ...prev,
+                  category: e.target.value,
+                }))
               }
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
+
             <datalist id={categoryListId}>
               {categories.map((cat) => (
                 <option key={cat} value={cat} />
               ))}
             </datalist>
+
             {fieldErrors.category && (
               <p className="mt-1 text-xs text-rose-600">
                 {fieldErrors.category}
@@ -265,10 +295,12 @@ export function FaqFormDialog({
               <label className="text-xs font-medium text-slate-700">
                 Question
               </label>
+
               <span className="text-xs text-slate-400 tabular-nums">
                 {draft.question.length} / {MAX_FAQ_QUESTION_LENGTH}
               </span>
             </div>
+
             <input
               type="text"
               value={draft.question}
@@ -276,10 +308,14 @@ export function FaqFormDialog({
               disabled={isSubmitting}
               placeholder="Enter the customer question"
               onChange={(e) =>
-                setDraft((prev) => ({ ...prev, question: e.target.value }))
+                setDraft((prev) => ({
+                  ...prev,
+                  question: e.target.value,
+                }))
               }
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
+
             {fieldErrors.question && (
               <p className="mt-1 text-xs text-rose-600">
                 {fieldErrors.question}
@@ -292,10 +328,12 @@ export function FaqFormDialog({
               <label className="text-xs font-medium text-slate-700">
                 Answer
               </label>
+
               <span className="text-xs text-slate-400 tabular-nums">
                 {draft.answer.length} / {MAX_FAQ_ANSWER_LENGTH}
               </span>
             </div>
+
             <textarea
               rows={8}
               value={draft.answer}
@@ -303,10 +341,14 @@ export function FaqFormDialog({
               disabled={isSubmitting}
               placeholder="Write the detailed FAQ answer..."
               onChange={(e) =>
-                setDraft((prev) => ({ ...prev, answer: e.target.value }))
+                setDraft((prev) => ({
+                  ...prev,
+                  answer: e.target.value,
+                }))
               }
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
+
             {fieldErrors.answer && (
               <p className="mt-1 text-xs text-rose-600">
                 {fieldErrors.answer}
@@ -323,6 +365,7 @@ export function FaqFormDialog({
             >
               Cancel
             </button>
+
             <button
               type="submit"
               disabled={isSubmitting}

@@ -1,6 +1,11 @@
 "use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type RefObject,
+} from "react";
 
 import type { Language } from "../types/faq.types";
 import { ALL_FAQ_CATEGORY, usePublicFaqs } from "./usePublicFaqs";
@@ -33,7 +38,9 @@ export function useFaqSectionController(locale: string) {
     const [openId, setOpenId] = useState<string | null>(null);
     const [chatOpen, setChatOpen] = useState(false);
 
-    const answersRef = useRef<HTMLDivElement>(null);
+    const answersRef: RefObject<HTMLDivElement | null> =
+        useRef<HTMLDivElement>(null);
+
     const chatRef = useRef<HTMLElement>(null);
     const openerRef = useRef<HTMLElement | null>(null);
 
