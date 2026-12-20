@@ -13,6 +13,8 @@ type ProxyContext = {
   }>;
 };
 
+type TimeoutMode = "total" | "headers";
+
 type CreateProxyHandlerOptions = {
   allowRedirect?: boolean | ((path: string[]) => boolean);
   /**
@@ -20,6 +22,12 @@ type CreateProxyHandlerOptions = {
    * upstream path. When it resolves to undefined, the fetchUpstream default applies.
    */
   timeoutMs?: number | ((path: string[]) => number | undefined);
+  /**
+   * "total" (default): the timeout covers the whole request, body included.
+   * "headers": the timeout covers only the wait for response headers, so
+   * streams (SSE) and large downloads can continue after they arrive.
+   */
+  timeoutMode?: TimeoutMode | ((path: string[]) => TimeoutMode | undefined);
 };
 
 const ERROR_HEADERS = {
@@ -86,6 +94,16 @@ function resolveTimeoutMs(
   return option;
 }
 
+function resolveTimeoutMode(
+  option: CreateProxyHandlerOptions["timeoutMode"],
+  path: string[],
+): TimeoutMode | undefined {
+  if (typeof option === "function") {
+    return option(path);
+  }
+  return option;
+}
+
 export function createProxyHandler(
   group: ApiGroup,
   options?: CreateProxyHandlerOptions,
@@ -101,6 +119,7 @@ export function createProxyHandler(
       const { path = [] } = await context.params;
       const allowRedirect = resolveAllowRedirect(options?.allowRedirect, path);
       const timeoutMs = resolveTimeoutMs(options?.timeoutMs, path);
+      const timeoutMode = resolveTimeoutMode(options?.timeoutMode, path);
 
       const upstream =
         group === "ADMIN"
@@ -108,6 +127,7 @@ export function createProxyHandler(
               path,
               request,
               timeoutMs,
+              timeoutMode,
               allowRedirect,
             })
           : await fetchUpstream({
@@ -115,6 +135,7 @@ export function createProxyHandler(
               path,
               request,
               timeoutMs,
+              timeoutMode,
               allowRedirect,
             });
 

@@ -4,6 +4,16 @@ function segment(value: string): string {
     return encodeURIComponent(value);
 }
 
+function normalizeServerPath(path: string, prefix: "/api/server/public" | "/api/server/admin"): string {
+    if (path.startsWith("/")) return path;
+    const cleaned = path.replace(/^\/+/, "");
+    return `${prefix}/${cleaned}`;
+}
+
+export function resolvePublicApiUrl(path: string): string {
+    return normalizeServerPath(path, "/api/server/public");
+}
+
 export const ADMIN_ENDPOINTS = {
     auth: {
         me: "auth/me",
@@ -120,6 +130,16 @@ export const ADMIN_ENDPOINTS = {
             `reviews/${segment(reviewId)}/featured`,
         restore: (reviewId: string) =>
             `reviews/${segment(reviewId)}/restore`,
+    },
+
+    faqs: {
+        list: "faqs",
+        categories: "faqs/categories",
+        detail: (faqId: string) => `faqs/${segment(faqId)}`,
+        create: "faqs",
+        update: (faqId: string) => `faqs/${segment(faqId)}`,
+        delete: (faqId: string) => `faqs/${segment(faqId)}`,
+        restore: (faqId: string) => `faqs/${segment(faqId)}/restore`,
     },
 } as const;
 

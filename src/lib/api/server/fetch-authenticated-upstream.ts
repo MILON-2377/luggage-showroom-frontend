@@ -9,6 +9,11 @@ type FetchAuthenticatedUpstreamOptions = {
   request: Request;
   requestId?: string;
   timeoutMs?: number;
+  /**
+   * "total" (default): the timeout covers the whole request, body included.
+   * "headers": the timeout covers only the wait for response headers.
+   */
+  timeoutMode?: "total" | "headers";
   allowRedirect?: boolean;
 };
 
@@ -136,6 +141,7 @@ export async function fetchAuthenticatedUpstream({
   request,
   requestId,
   timeoutMs,
+  timeoutMode,
   allowRedirect = false,
 }: FetchAuthenticatedUpstreamOptions): Promise<Response> {
   const accessToken = await getAccessToken();
@@ -169,6 +175,7 @@ export async function fetchAuthenticatedUpstream({
     request: requestToForward,
     requestId,
     timeoutMs,
+    timeoutMode,
     allowRedirect,
   });
 
@@ -209,6 +216,7 @@ export async function fetchAuthenticatedUpstream({
     request: retryRequest,
     requestId,
     timeoutMs,
+    timeoutMode,
     allowRedirect,
   });
 

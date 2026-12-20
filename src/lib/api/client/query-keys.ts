@@ -65,6 +65,16 @@ export const queryKeys = {
             withParams([...adminRoot, "inquiries", "list"] as const, params),
 
         inquiry: (id: string) => [...adminRoot, "inquiries", "detail", id] as const,
+
+        faqs: () => [...adminRoot, "faqs"] as const,
+
+        faqList: (params?: QueryParams) =>
+            withParams([...adminRoot, "faqs", "list"] as const, params),
+
+        faqCategories: (params?: QueryParams) =>
+            withParams([...adminRoot, "faqs", "categories"] as const, params),
+
+        faq: (id: string) => [...adminRoot, "faqs", "detail", id] as const,
     },
 
     auth: {

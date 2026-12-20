@@ -74,16 +74,16 @@ export function useFaqChat(language?: Language) {
           language: language ?? null,
         },
         {
-          onChunk: (chunk) => {
+          onDelta: (text) => {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
-                  ? { ...m, content: m.content + chunk }
+                  ? { ...m, content: m.content + text }
                   : m,
               ),
             );
           },
-          onComplete: ({ conversationId: nextConvId, messageId }) => {
+          onDone: ({ conversationId: nextConvId, messageId }) => {
             setConversationId(nextConvId);
             setMessages((prev) =>
               prev.map((m) =>
@@ -132,7 +132,6 @@ export function useFaqChat(language?: Language) {
 
       const previousFeedback = target.feedback ?? null;
 
-      // Optimistic update
       setMessages((prev) =>
         prev.map((m) =>
           m.id === localMessageId ? { ...m, feedback } : m,
@@ -144,7 +143,6 @@ export function useFaqChat(language?: Language) {
           feedback,
         });
       } catch {
-        // Revert on failure
         setMessages((prev) =>
           prev.map((m) =>
             m.id === localMessageId ? { ...m, feedback: previousFeedback } : m,

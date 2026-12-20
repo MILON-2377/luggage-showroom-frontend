@@ -103,6 +103,14 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
         prefix: true,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     },
+
+
+    // faqs
+    {
+        segments: ["faqs"],
+        prefix: true,
+        methods: ALL_METHODS,
+    },
 ];
 
 const ERROR_HEADERS = {
@@ -112,7 +120,7 @@ const ERROR_HEADERS = {
 
 type ProxyHandler = ReturnType<typeof createProxyHandler>;
 
-// One handler per route so each route keeps its own redirect rule.
+
 const HANDLERS = new Map<AdminRoute, ProxyHandler>(
     ADMIN_ROUTES.map((route) => [
         route,

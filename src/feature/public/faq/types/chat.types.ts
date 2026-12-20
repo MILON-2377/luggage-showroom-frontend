@@ -10,14 +10,18 @@ export interface ChatRequest {
   language?: Language | null;
 }
 
-export interface ChatResponse {
-  conversation_id: string;
-  message_id: string;
-  answer: string;
-}
-
 export interface ChatFeedbackRequest {
   feedback: ChatFeedback;
+}
+
+export interface ChatStreamDoneMeta {
+  conversationId: string;
+  messageId: string;
+}
+
+export interface ChatStreamErrorPayload {
+  code?: string;
+  message: string;
 }
 
 export interface ChatUiMessage {
@@ -31,7 +35,7 @@ export interface ChatUiMessage {
 }
 
 export interface StreamChatCallbacks {
-  onChunk: (chunk: string) => void;
-  onComplete: (meta: { conversationId: string; messageId: string }) => void;
-  onError: (error: Error) => void;
+  onDelta: (text: string) => void;
+  onDone: (meta: ChatStreamDoneMeta) => void;
+  onError: (error: ChatStreamErrorPayload) => void;
 }

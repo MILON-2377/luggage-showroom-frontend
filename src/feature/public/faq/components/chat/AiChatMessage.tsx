@@ -23,6 +23,7 @@ export default function AiChatMessage({
   const canGiveFeedback =
     !isUser &&
     !message.isStreaming &&
+    !message.error &&
     Boolean(message.backendMessageId) &&
     Boolean(onFeedback);
 

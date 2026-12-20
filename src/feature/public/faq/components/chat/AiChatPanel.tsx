@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, LoaderCircle, Send, Square, X } from "lucide-react";
+import { Bot, LoaderCircle, RotateCcw, Send, Square, X } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
@@ -9,10 +9,10 @@ import { Label } from "@/src/components/ui/label";
 import { useLanguage } from "@/src/providers";
 
 import { useFaqChat } from "../../hooks/useFaqChat";
+import { CHATBOT_MAX_MESSAGE_LENGTH } from "../../schemas/chat.schema";
 import type { Language } from "../../types/faq.types";
 import AiChatMessage from "./AiChatMessage";
 import AiSuggestedQuestions from "./AiSuggestedQuestions";
-import { CHATBOT_MAX_MESSAGE_LENGTH } from "../../schemas/chat.schema";
 
 type AiChatPanelProps = {
   onClose: () => void;
@@ -30,6 +30,7 @@ export default function AiChatPanel({ onClose, language }: AiChatPanelProps) {
     sendMessage,
     stopStreaming,
     sendFeedback,
+    resetConversation,
   } = useFaqChat(language);
 
   const [input, setInput] = useState("");
@@ -61,7 +62,8 @@ export default function AiChatPanel({ onClose, language }: AiChatPanelProps) {
 
   const lastMessage = messages[messages.length - 1];
   const showThinkingStatus =
-    isStreaming && (!lastMessage || lastMessage.role !== "assistant" || !lastMessage.content);
+    isStreaming &&
+    (!lastMessage || lastMessage.role !== "assistant" || !lastMessage.content);
 
   return (
     <section
@@ -69,12 +71,25 @@ export default function AiChatPanel({ onClose, language }: AiChatPanelProps) {
       aria-labelledby="faq-ai-title"
       className="overflow-hidden rounded-[28px] border border-accent/35 bg-surface shadow-[0_25px_60px_-35px_rgba(0,0,0,0.5)]"
     >
-      <header className="flex items-center gap-3 border-b border-border bg-primary p-5 text-primary-foreground">
-        <Bot className="size-6 text-accent" aria-hidden="true" />
-        <h2 id="faq-ai-title" className="flex-1 font-serif text-xl">
+      <header className="flex items-center gap-2 border-b border-border bg-primary p-5 text-primary-foreground">
+        <Bot className="size-6 shrink-0 text-accent" aria-hidden="true" />
+        <h2 id="faq-ai-title" className="min-w-0 flex-1 truncate font-serif text-xl">
           {c.assistant}
         </h2>
+        {messages.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={resetConversation}
+            aria-label="Reset conversation"
+            className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+          </Button>
+        )}
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           onClick={onClose}
@@ -143,9 +158,14 @@ export default function AiChatPanel({ onClose, language }: AiChatPanelProps) {
       )}
 
       <form onSubmit={submit} noValidate className="border-t border-border p-5">
-        <Label htmlFor="faq-ai-input" className="text-xs">
-          {c.inputLabel}
-        </Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="faq-ai-input" className="text-xs">
+            {c.inputLabel}
+          </Label>
+          <span className="font-mono text-[10px] text-secondary">
+            {input.length}/{CHATBOT_MAX_MESSAGE_LENGTH}
+          </span>
+        </div>
 
         <div className="mt-3 flex gap-2">
           <Input

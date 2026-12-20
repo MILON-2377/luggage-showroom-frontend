@@ -1169,6 +1169,7 @@ const en = {
       "extras": "Discussion points"
     }
   },
+  
   mobileNavigation: {
     openNavigation: "Open navigation",
     navigationLabel: "Mobile navigation",
@@ -1182,6 +1183,7 @@ const en = {
       contact: "Contact",
     },
   },
+
   productEngineering: {
     campaign: {
     "eyebrow": "Made to become yours",

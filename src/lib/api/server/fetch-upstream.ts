@@ -15,6 +15,12 @@ type FetchUpstreamOptions = {
     authorization?: string;
     requestId?: string;
     timeoutMs?: number;
+    /**
+     * "total" (default): the timeout covers the whole request, body included.
+     * "headers": the timeout covers only the wait for response headers, so a
+     * stream or large download can continue after they arrive.
+     */
+    timeoutMode?: "total" | "headers";
     allowRedirect?: boolean;
 };
 
@@ -116,6 +122,9 @@ function toUpstreamError(error: unknown, request: Request): ApiError {
         });
     }
 
+    // The "headers" timeout aborts with a TimeoutError reason, and fetch()
+    // rejects with that reason, so it is handled above. A client disconnect
+    // rejects with an AbortError and is handled here.
     if (request.signal.aborted) {
         return new ApiError({
             message: "Request was aborted by the client.",
@@ -140,6 +149,7 @@ export async function fetchUpstream({
     authorization,
     requestId,
     timeoutMs,
+    timeoutMode = "total",
     allowRedirect = false,
 }: FetchUpstreamOptions): Promise<Response> {
     let url: URL;
@@ -162,19 +172,25 @@ export async function fetchUpstream({
         forwardAuthCookies: group === "ADMIN",
     });
 
-    const init = buildUpstreamRequestInit({
-        request,
-        headers,
-        timeoutMs,
-    });
+    const { init, clearTimeout: clearHeadersTimeout } =
+        buildUpstreamRequestInit({
+            request,
+            headers,
+            timeoutMs,
+            timeoutMode,
+        });
 
     let response: Response;
 
     try {
         response = await fetch(url, init);
     } catch (error) {
+        clearHeadersTimeout();
         throw toUpstreamError(error, request);
     }
+
+    // Headers have arrived. In "headers" mode the body may now stream freely.
+    clearHeadersTimeout();
 
     if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         if (!allowRedirect) {

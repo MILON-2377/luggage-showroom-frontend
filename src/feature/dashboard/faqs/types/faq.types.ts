@@ -1,6 +1,6 @@
 export type FaqLanguage = "en" | "zh";
 
-export type RecordStatus = "draft" | "published" | "archived";
+export type FaqRecordStatus = "draft" | "published" | "archived";
 
 export interface FaqItem {
   faq_id: string;
@@ -9,7 +9,7 @@ export interface FaqItem {
   question: string;
   answer: string;
   display_order: number;
-  status: RecordStatus;
+  status: FaqRecordStatus;
   created_by: string | null;
   updated_by: string | null;
   created_at: string;
@@ -35,16 +35,17 @@ export interface FaqCategoriesResponse {
   categories: string[];
 }
 
-export interface CreateFaqPayload {
+export interface FaqUpsertPayload {
   language: FaqLanguage;
   category: string;
   question: string;
   answer: string;
   display_order: number;
-  status: RecordStatus;
+  status: FaqRecordStatus;
 }
 
-export type UpdateFaqPayload = CreateFaqPayload;
+export type CreateFaqPayload = FaqUpsertPayload;
+export type UpdateFaqPayload = FaqUpsertPayload;
 
 export interface ListFaqsParams {
   page?: number;
@@ -52,6 +53,6 @@ export interface ListFaqsParams {
   search?: string;
   language?: FaqLanguage;
   category?: string;
-  status?: RecordStatus[];
+  status?: FaqRecordStatus[];
   include_deleted?: boolean;
 }
