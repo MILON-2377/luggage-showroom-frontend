@@ -7,7 +7,7 @@ import { usePublicProductsListQuery } from "../hooks/usePublicProducts";
 import useProductQuery from "../hooks/useProductQuery";
 import type {
   PublicProductListCategory,
-  PublicProductListItem,
+
 } from "../types/product.types";
 import ActiveFilterChips from "./filters/ActiveFilterChips";
 import MobileFilterDrawer from "./filters/MobileFilterDrawer";
@@ -80,9 +80,6 @@ export default function ProductSection() {
     knownCursorsCount,
   );
 
-  function handleOpenProduct(product: PublicProductListItem) {
-    router.push(`/product/${encodeURIComponent(product.product_id)}`);
-  }
 
   function handleInquireProduct() {
     router.push("/inquiry");
@@ -96,11 +93,11 @@ export default function ProductSection() {
       page: targetPage,
       ...(isAdvancingToNext
         ? {
-            nextPageCursor: {
-              page: targetPage,
-              cursor: data?.next_cursor ?? null,
-            },
-          }
+          nextPageCursor: {
+            page: targetPage,
+            cursor: data?.next_cursor ?? null,
+          },
+        }
         : {}),
     });
 

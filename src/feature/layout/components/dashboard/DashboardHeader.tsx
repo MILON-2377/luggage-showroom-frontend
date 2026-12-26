@@ -53,7 +53,10 @@ function DashboardHeaderBreadcrumb({
   );
 
   const activeKey: DashboardNavKey = activeNav.key;
-  const pageMeta = dictionary[activeKey];
+  const pageMeta = dictionary[activeKey] ?? {
+    badge: activeNav.code,
+    title: dictionary.layout?.nav?.[activeKey] ?? fallbackNav[activeKey] ?? activeKey,
+  };
   const subNavLabel = activeSubNav
     ? (dictionary.layout?.nav?.[activeSubNav.key] ??
       fallbackNav[activeSubNav.key])
@@ -85,7 +88,6 @@ function DashboardHeaderBreadcrumb({
     </div>
   );
 }
-
 function DashboardHeaderBreadcrumbFallback({
   dictionary,
 }: {

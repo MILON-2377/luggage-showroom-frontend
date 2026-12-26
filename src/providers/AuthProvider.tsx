@@ -3,8 +3,13 @@
 import {
   createContext,
   useContext,
+  useEffect,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { handleUnauthorized } from "../lib/api/auth/handle-unauthorized";
+import { isApiError } from "../lib/api/errors/api-error";
 
 import { useAuthMe } from "../feature/auth/me/hooks/useAuthMe";
 import type { AuthUser } from "../feature/auth/me/types/auth-me.types";
@@ -24,12 +29,19 @@ type AuthProviderProps = {
 };
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const queryClient = useQueryClient();
   const {
     data: user,
     isPending,
     error,
     refetch,
   } = useAuthMe();
+
+  useEffect(() => {
+    if (error && isApiError(error) && (error.status === 401 || error.status === 403)) {
+      handleUnauthorized(queryClient);
+    }
+  }, [error, queryClient]);
 
   const value: AuthContextValue = {
     user: user ?? null,

@@ -14,6 +14,8 @@ export async function getRefreshToken(): Promise<string | null> {
     .get(API_CONFIG.AUTH.REFRESH_COOKIE)
     ?.value?.trim();
 
+  console.info("[refresh-token] cookie found:", Boolean(value));
+
   if (
     !value ||
     value.length > MAX_TOKEN_LENGTH ||

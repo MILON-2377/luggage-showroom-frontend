@@ -38,6 +38,48 @@ export const ADMIN_ENDPOINTS = {
             "auth/login/recovery-code/verify",
 
         totpLoginVerify: "auth/login/totp/verify",
+
+
+        // Inside ADMIN_ENDPOINTS.auth
+        stepUpOptions: "auth/step-up/options",
+        passwordResetStepUpOptions: "auth/password-reset/step-up/options",
+
+        forgotPassword: "auth/forgot-password",
+        passwordResetVerify: "auth/password-reset/verify",
+        passwordResetConfirm: "auth/password-reset/confirm",
+        passwordChange: "auth/password/change",
+
+        passkeyList: "auth/passkeys",
+        passkeyRename: (credentialId: string) =>
+            `auth/passkeys/${segment(credentialId)}`,
+        passkeyRevoke: (credentialId: string) =>
+            `auth/passkeys/${segment(credentialId)}/revoke`,
+        passkeyAddOptions: "auth/passkeys/registration/options",
+        passkeyAddVerify: "auth/passkeys/registration/verify",
+    },
+
+    adminAccounts: {
+        list: "auth/admin-accounts",
+        detail: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}`,
+        invite: "auth/admin-accounts",
+        resendInvitation: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/invitation/resend`,
+        revokeInvitation: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/invitation/revoke`,
+        disable: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/disable`,
+        enable: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/enable`,
+        changeRole: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/role`,
+        revokeSessions: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/sessions/revoke`,
+    },
+
+    adminInvitation: {
+        validate: "admin/auth/invitation/validate",
+        accept: "admin/auth/invitation/accept",
     },
 
     media: {
@@ -141,12 +183,55 @@ export const ADMIN_ENDPOINTS = {
         delete: (faqId: string) => `faqs/${segment(faqId)}`,
         restore: (faqId: string) => `faqs/${segment(faqId)}/restore`,
     },
+
+    overview: {
+        summary: "catalog/overview",
+    },
+
+    notifications: {
+        list: "notifications",
+        stats: "notifications/stats",
+        detail: (notificationId: string) =>
+            `notifications/${segment(notificationId)}`,
+        recipients: (notificationId: string) =>
+            `notifications/${segment(notificationId)}/recipients`,
+        recipientStats: (notificationId: string) =>
+            `notifications/${segment(notificationId)}/recipients/stats`,
+        retryFailedRecipients: (notificationId: string) =>
+            `notifications/${segment(notificationId)}/retry-failed`,
+        emailOutbox: {
+            list: "notifications/email-outbox",
+            stats: "notifications/email-outbox/stats",
+            detail: (emailOutboxId: string) =>
+                `notifications/email-outbox/${segment(emailOutboxId)}`,
+            retry: (emailOutboxId: string) =>
+                `notifications/email-outbox/${segment(emailOutboxId)}/retry`,
+        },
+    },
+
+    visitors: {
+        overview: "visitors/overview",
+        timeseries: "visitors/timeseries",
+        topPages: "visitors/top-pages",
+        referrers: "visitors/referrers",
+        countries: "visitors/countries",
+        devices: "visitors/devices",
+        topProducts: "visitors/top-products",
+        realtime: "visitors/realtime",
+        sessions: "visitors/sessions",
+        sessionDetail: (sessionId: string) =>
+            `visitors/sessions/${segment(sessionId)}`,
+    },
+
 } as const;
 
 export const PUBLIC_ENDPOINTS = {
     products: {
         list: "products",
         detail: (productId: string) => `products/${segment(productId)}`,
+    },
+    categories: {
+        list: "categories",
     },
     inquiries: {
         create: "/api/server/public/inquiry",
@@ -186,4 +271,10 @@ export const PUBLIC_ENDPOINTS = {
         changeRequests: (token: string) =>
             `quotations/${segment(token)}/change-requests`,
     },
+
+    visitors: {
+        recordPageView: "visitors/page-views",
+    },
+
+
 } as const;

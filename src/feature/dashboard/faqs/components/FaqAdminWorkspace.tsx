@@ -15,14 +15,17 @@ export function FaqAdminWorkspace() {
       ? manager.mutations.isDeleting
       : manager.confirmAction.type === "restore"
         ? manager.mutations.isRestoring
-        : false;
+        : manager.confirmAction.type === "publish" ||
+            manager.confirmAction.type === "archive"
+          ? manager.mutations.isUpdating
+          : false;
 
   const isEditorSubmitting =
     manager.mutations.isCreating || manager.mutations.isUpdating;
 
   return (
-    <section className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-2">
+    <section className="flex h-[calc(100dvh-6rem)] min-h-[420px] flex-col gap-4">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">
             FAQ Management
@@ -37,49 +40,57 @@ export function FaqAdminWorkspace() {
       {manager.isError && manager.errorMessage && (
         <div
           role="alert"
-          className="rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+          className="shrink-0 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
         >
           {manager.errorMessage}
         </div>
       )}
 
-      <FaqFilterBar
-        search={manager.filters.search}
-        language={manager.filters.language}
-        category={manager.filters.category}
-        statuses={manager.filters.statuses}
-        includeDeleted={manager.filters.includeDeleted}
-        categories={manager.categories}
-        isFetching={manager.isFetching}
-        onSearchChange={manager.setSearch}
-        onLanguageChange={manager.changeLanguage}
-        onCategoryChange={manager.changeCategory}
-        onToggleStatus={manager.toggleStatus}
-        onToggleIncludeDeleted={manager.toggleIncludeDeleted}
-        onReset={manager.resetFilters}
-        onCreateClick={manager.openCreate}
-      />
+      <div className="shrink-0">
+        <FaqFilterBar
+          search={manager.filters.search}
+          language={manager.filters.language}
+          category={manager.filters.category}
+          statuses={manager.filters.statuses}
+          includeDeleted={manager.filters.includeDeleted}
+          categories={manager.categories}
+          isFetching={manager.isFetching}
+          onSearchChange={manager.setSearch}
+          onLanguageChange={manager.changeLanguage}
+          onCategoryChange={manager.changeCategory}
+          onToggleStatus={manager.toggleStatus}
+          onToggleIncludeDeleted={manager.toggleIncludeDeleted}
+          onReset={manager.resetFilters}
+          onCreateClick={manager.openCreate}
+        />
+      </div>
 
-      <FaqTable
-        items={manager.items}
-        isLoading={manager.isLoading}
-        isMutating={manager.mutations.isMutating}
-        onEdit={manager.openEdit}
-        onDelete={manager.requestDelete}
-        onRestore={manager.requestRestore}
-      />
+      <div className="min-h-0 flex-1">
+        <FaqTable
+          items={manager.items}
+          isLoading={manager.isLoading}
+          isMutating={manager.mutations.isMutating}
+          onEdit={manager.openEdit}
+          onPublish={manager.requestPublish}
+          onArchive={manager.requestArchive}
+          onDelete={manager.requestDelete}
+          onRestore={manager.requestRestore}
+        />
+      </div>
 
-      <FaqPagination
-        pagination={manager.pagination}
-        onPageChange={manager.setPage}
-        onPageSizeChange={manager.setPageSize}
-      />
+      <div className="shrink-0">
+        <FaqPagination
+          pagination={manager.pagination}
+          onPageChange={manager.setPage}
+          onPageSizeChange={manager.setPageSize}
+        />
+      </div>
 
       <FaqFormDialog
         editor={manager.editor}
         categories={manager.categories}
         isSubmitting={isEditorSubmitting}
-        serverError={manager.errorMessage}
+        serverError={manager.editorError}
         onClose={manager.closeEditor}
         onSubmit={manager.submitEditor}
       />
@@ -87,7 +98,7 @@ export function FaqAdminWorkspace() {
       <FaqConfirmDialog
         action={manager.confirmAction}
         isSubmitting={isConfirmSubmitting}
-        serverError={manager.errorMessage}
+        serverError={manager.confirmError}
         onClose={manager.closeConfirm}
         onConfirm={manager.executeConfirm}
       />

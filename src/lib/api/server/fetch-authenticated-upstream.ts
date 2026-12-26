@@ -21,6 +21,15 @@ const REPLAYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const BODYLESS_METHODS = new Set(["GET", "HEAD"]);
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
+function isAuthLogoutRequest(method: string, path: string[]): boolean {
+  return (
+    method === "POST" &&
+    path.length === 2 &&
+    path[0] === "auth" &&
+    path[1] === "logout"
+  );
+}
+
 async function discard(response: Response): Promise<void> {
   await response.body?.cancel().catch(() => undefined);
 }
@@ -68,6 +77,11 @@ function createRequestWithRotatedCookies(
       .slice(separatorIndex + 1)
       .split(";")[0]
       .trim();
+
+    if (!value) {
+      cookieMap.delete(name);
+      continue;
+    }
 
     cookieMap.set(name, value);
   }
@@ -144,20 +158,21 @@ export async function fetchAuthenticatedUpstream({
   timeoutMode,
   allowRedirect = false,
 }: FetchAuthenticatedUpstreamOptions): Promise<Response> {
-  const accessToken = await getAccessToken();
+  const method = request.method.toUpperCase();
+  const bypassRefresh = isAuthLogoutRequest(method, path);
+
+  const accessToken = bypassRefresh ? null : await getAccessToken();
   let refreshedBeforeRequest = false;
   let refreshedCookies: string[] = [];
   let cachedBody: ArrayBuffer | null | undefined;
 
   let requestToForward = request;
 
-  if (!accessToken) {
+  if (!bypassRefresh && !accessToken) {
     const refreshResult = await refreshAuthSession();
     refreshedBeforeRequest = true;
 
     if (refreshResult) {
-      // Only consume the body when the request will be rebuilt, so a failed
-      // refresh still forwards the original, unconsumed request.
       cachedBody = await readRequestBodyBuffer(request);
       refreshedCookies = refreshResult.setCookies;
 
@@ -179,9 +194,8 @@ export async function fetchAuthenticatedUpstream({
     allowRedirect,
   });
 
-  const method = request.method.toUpperCase();
-
   if (
+    bypassRefresh ||
     upstream.status !== 401 ||
     refreshedBeforeRequest ||
     !REPLAYABLE_METHODS.has(method) ||
@@ -200,7 +214,7 @@ export async function fetchAuthenticatedUpstream({
 
   await discard(upstream);
 
-  if (cachedBody === undefined) {
+  if (cachedBody === undefined && !request.bodyUsed) {
     cachedBody = await readRequestBodyBuffer(request);
   }
 

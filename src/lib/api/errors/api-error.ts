@@ -90,28 +90,88 @@ function isSafeUserMessage(text: string): boolean {
   return !SENSITIVE_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
-function toPathParts(loc: unknown): string[] {
-  if (!Array.isArray(loc)) return [];
 
-  const parts = loc
+
+type ValidationIssue = {
+  field: string | null;
+  message: string;
+};
+
+function getFieldKey(source: unknown): string | null {
+  const parts: unknown[] =
+    typeof source === "string"
+      ? source.split(".")
+      : Array.isArray(source)
+        ? source
+        : [];
+
+  const segments = parts
     .filter(
       (part): part is string | number =>
         typeof part === "string" || typeof part === "number",
     )
     .map(String);
 
-  if (parts.length > 0 && LOCATION_ROOTS.has(parts[0])) {
-    parts.shift();
+  if (segments.length > 0 && LOCATION_ROOTS.has(segments[0])) {
+    segments.shift();
   }
 
-  return parts;
+  const key = segments
+    .filter((segment) => segment !== "" && !/^\d+$/.test(segment))
+    .at(-1);
+
+  return key ?? null;
 }
 
-function formatFieldLabel(loc: unknown): string | null {
-  const parts = toPathParts(loc).filter((part) => !/^\d+$/.test(part));
+function toValidationIssue(item: unknown): ValidationIssue | null {
+  if (!item || typeof item !== "object") {
+    return null;
+  }
 
-  if (parts.length === 0) return null;
-  return parts[parts.length - 1].replaceAll("_", " ");
+  const record = item as {
+    field?: unknown;
+    message?: unknown;
+    loc?: unknown;
+    msg?: unknown;
+  };
+
+  const rawMessage =
+    typeof record.message === "string"
+      ? record.message
+      : typeof record.msg === "string"
+        ? record.msg
+        : null;
+
+  if (!rawMessage) {
+    return null;
+  }
+
+  const message = rawMessage.replace(/^Value error,\s*/i, "").trim();
+
+  if (!isSafeUserMessage(message)) {
+    return null;
+  }
+
+  return {
+    field: getFieldKey(record.field ?? record.loc),
+    message,
+  };
+}
+
+function getValidationIssues(error: ApiError): ValidationIssue[] {
+  const details = error.details;
+
+  const items: unknown[] = Array.isArray(details)
+    ? details
+    : details &&
+      typeof details === "object" &&
+      Array.isArray((details as { detail?: unknown }).detail)
+      ? (details as { detail: unknown[] }).detail
+      : [];
+
+  return items
+    .map(toValidationIssue)
+    .filter((issue): issue is ValidationIssue => issue !== null);
 }
 
 export function getFriendlyApiErrorMessage(
@@ -126,44 +186,17 @@ export function getFriendlyApiErrorMessage(
     return "Something went wrong on our end. Please try again in a moment.";
   }
 
-  const body = error.details as
-    | { detail?: unknown; message?: unknown }
-    | undefined;
+  const issues = getValidationIssues(error);
 
-  if (body && Array.isArray(body.detail)) {
-    const messages: string[] = [];
-
-    for (const item of body.detail) {
-      if (!item || typeof item !== "object") continue;
-      const record = item as { loc?: unknown; msg?: unknown };
-      if (typeof record.msg !== "string") continue;
-
-      const cleanMsg = record.msg.replace(/^Value error,\s*/i, "").trim();
-      if (!isSafeUserMessage(cleanMsg)) continue;
-
-      const field = formatFieldLabel(record.loc);
-      messages.push(field ? `${field}: ${cleanMsg}` : cleanMsg);
-    }
-
-    if (messages.length > 0) {
-      return messages.slice(0, 3).join(" • ");
-    }
-  }
-
-  if (
-    body &&
-    typeof body.detail === "string" &&
-    isSafeUserMessage(body.detail)
-  ) {
-    return body.detail.trim();
-  }
-
-  if (
-    body &&
-    typeof body.message === "string" &&
-    isSafeUserMessage(body.message)
-  ) {
-    return body.message.trim();
+  if (issues.length > 0) {
+    return issues
+      .slice(0, 3)
+      .map((issue) =>
+        issue.field
+          ? `${issue.field.replaceAll("_", " ")}: ${issue.message}`
+          : issue.message,
+      )
+      .join(" • ");
   }
 
   if (error.status === 422) {
@@ -177,40 +210,22 @@ export function getFriendlyApiErrorMessage(
   return fallback;
 }
 
-/**
- * Returns field errors keyed by the full dotted path with the location root
- * ("body", "query", ...) removed, e.g. "name" or "items.0.quantity".
- */
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!isApiError(error) || error.isServerError) {
     return {};
   }
 
-  const body = error.details as { detail?: unknown } | undefined;
-
-  if (!body || !Array.isArray(body.detail)) {
-    return {};
-  }
-
   const fieldErrors: Record<string, string> = {};
 
-  for (const item of body.detail) {
-    if (!item || typeof item !== "object") continue;
-
-    const record = item as { loc?: unknown; msg?: unknown };
-
-    if (typeof record.msg !== "string") continue;
-
-    const key = toPathParts(record.loc).join(".");
-
-    if (!key || fieldErrors[key] !== undefined) continue;
-
-    const cleanMsg = record.msg.replace(/^Value error,\s*/i, "").trim();
-
-    if (!isSafeUserMessage(cleanMsg)) continue;
-
-    fieldErrors[key] = cleanMsg;
+  for (const issue of getValidationIssues(error)) {
+    if (issue.field && !fieldErrors[issue.field]) {
+      fieldErrors[issue.field] = issue.message;
+    }
   }
 
   return fieldErrors;
 }
+
+
+
+

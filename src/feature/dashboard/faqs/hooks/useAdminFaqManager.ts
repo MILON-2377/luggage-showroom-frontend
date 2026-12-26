@@ -23,7 +23,9 @@ export type EditorState =
 export type ConfirmActionState =
     | { type: "none" }
     | { type: "delete"; faq: FaqItem }
-    | { type: "restore"; faq: FaqItem };
+    | { type: "restore"; faq: FaqItem }
+    | { type: "publish"; faq: FaqItem }
+    | { type: "archive"; faq: FaqItem };
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -43,7 +45,6 @@ export function useAdminFaqManager() {
     const [confirmAction, setConfirmAction] = useState<ConfirmActionState>({
         type: "none",
     });
-    const [actionError, setActionError] = useState<string | null>(null);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -199,6 +200,16 @@ export function useAdminFaqManager() {
         setConfirmAction({ type: "restore", faq });
     }, []);
 
+    const requestPublish = useCallback((faq: FaqItem) => {
+        setConfirmError(null);
+        setConfirmAction({ type: "publish", faq });
+    }, []);
+
+    const requestArchive = useCallback((faq: FaqItem) => {
+        setConfirmError(null);
+        setConfirmAction({ type: "archive", faq });
+    }, []);
+
     const closeConfirm = useCallback(() => {
         setConfirmError(null);
         setConfirmAction({ type: "none" });
@@ -208,11 +219,31 @@ export function useAdminFaqManager() {
         if (confirmAction.type === "none") return;
         setConfirmError(null);
 
+        const { faq } = confirmAction;
+        const basePayload: UpdateFaqPayload = {
+            language: faq.language,
+            category: faq.category,
+            question: faq.question,
+            answer: faq.answer,
+            display_order: faq.display_order,
+            status: faq.status,
+        };
+
         try {
             if (confirmAction.type === "delete") {
-                await deleteFaq(confirmAction.faq.faq_id);
-            } else {
-                await restoreFaq(confirmAction.faq.faq_id);
+                await deleteFaq(faq.faq_id);
+            } else if (confirmAction.type === "restore") {
+                await restoreFaq(faq.faq_id);
+            } else if (confirmAction.type === "publish") {
+                await updateFaq({
+                    faqId: faq.faq_id,
+                    payload: { ...basePayload, status: "published" },
+                });
+            } else if (confirmAction.type === "archive") {
+                await updateFaq({
+                    faqId: faq.faq_id,
+                    payload: { ...basePayload, status: "archived" },
+                });
             }
             setConfirmAction({ type: "none" });
         } catch (error) {
@@ -220,8 +251,7 @@ export function useAdminFaqManager() {
                 error instanceof Error ? error.message : "Action failed.",
             );
         }
-    }, [confirmAction, deleteFaq, restoreFaq]);
-
+    }, [confirmAction, deleteFaq, restoreFaq, updateFaq]);
 
     const listErrorMessage =
         listQuery.error instanceof Error ? listQuery.error.message : null;
@@ -259,11 +289,13 @@ export function useAdminFaqManager() {
         openEdit,
         closeEditor,
         submitEditor,
-        confirmError,
 
+        confirmError,
         confirmAction,
         requestDelete,
         requestRestore,
+        requestPublish,
+        requestArchive,
         closeConfirm,
         executeConfirm,
 

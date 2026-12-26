@@ -1,14 +1,21 @@
 import type { LucideIcon } from "lucide-react";
 
 export type DashboardNavGroup = "operations" | "system";
+export type DashboardNavGroupKey = DashboardNavGroup;
 
 export type DashboardNavKey =
   | "overview"
-  | "inventory"
   | "catalog"
-  | "orders"
+  | "inquiries"
+  | "quotations"
+  | "reviews"
+  | "faqs"
   | "customers"
-  | "security";
+  | "notifications"
+  | "visitors"
+  | "accountSecurity"
+  | "security"
+  | "adminAccounts";
 
 export type DashboardCatalogSubKey =
   | "catalogOverview"
@@ -30,7 +37,10 @@ export type DashboardNavItem = {
   icon: LucideIcon;
   group: DashboardNavGroup;
   children?: readonly DashboardSubNavItem[];
+  childrenKey?: never;
 };
 
-
-export type DashboardNavGroupKey = "operations" | "system";
+export type DashboardNavSection = {
+  group: DashboardNavGroupKey;
+  items: readonly DashboardNavItem[];
+};

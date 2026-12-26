@@ -45,6 +45,20 @@ function isBodyInitLike(body: unknown): body is BodyInit {
   );
 }
 
+type ApiErrorEnvelope = {
+  code?: unknown;
+  message?: unknown;
+  details?: unknown;
+};
+
+function getErrorEnvelope(payload: unknown): ApiErrorEnvelope | undefined {
+  if (!isRecord(payload) || !isRecord(payload.error)) {
+    return undefined;
+  }
+
+  return payload.error;
+}
+
 function getErrorMessage(payload: unknown, fallback: string): string {
   if (typeof payload === "string" && payload.trim()) {
     return payload.trim().slice(0, 500);
@@ -52,6 +66,12 @@ function getErrorMessage(payload: unknown, fallback: string): string {
 
   if (!isRecord(payload)) {
     return fallback;
+  }
+
+  const envelope = getErrorEnvelope(payload);
+
+  if (typeof envelope?.message === "string" && envelope.message.trim()) {
+    return envelope.message;
   }
 
   for (const value of [payload.detail, payload.message, payload.error]) {
@@ -321,6 +341,14 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     const errorPayload = isRecord(payload) ? payload : undefined;
+    const envelope = getErrorEnvelope(payload);
+
+    const code =
+      typeof envelope?.code === "string"
+        ? envelope.code
+        : typeof errorPayload?.code === "string"
+          ? errorPayload.code
+          : undefined;
 
     throw new ApiError({
       message: getErrorMessage(
@@ -328,9 +356,8 @@ export async function apiFetch<T>(
         response.statusText || "An unexpected API error occurred.",
       ),
       status: response.status,
-      code:
-        typeof errorPayload?.code === "string" ? errorPayload.code : undefined,
-      details: errorPayload?.errors ?? payload,
+      code,
+      details: envelope ? envelope.details : (errorPayload?.errors ?? payload),
     });
   }
 

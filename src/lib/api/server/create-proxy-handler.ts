@@ -46,11 +46,11 @@ function toErrorResponse(error: unknown): Response {
   const apiError = isApiError(error)
     ? error
     : new ApiError({
-        message: "Unable to communicate with the backend service.",
-        status: 502,
-        code: "UPSTREAM_UNAVAILABLE",
-        cause: error,
-      });
+      message: "Unable to communicate with the backend service.",
+      status: 502,
+      code: "UPSTREAM_UNAVAILABLE",
+      cause: error,
+    });
 
   if (apiError.isServerError) {
     console.error("[proxy]", {
@@ -62,10 +62,14 @@ function toErrorResponse(error: unknown): Response {
 
   return Response.json(
     {
-      detail: apiError.isClientError
-        ? apiError.message
-        : "Unable to communicate with the backend service.",
-      ...(apiError.code !== undefined && { code: apiError.code }),
+      success: false,
+      error: {
+        code: apiError.code ?? "PROXY_ERROR",
+        message: apiError.isClientError
+          ? apiError.message
+          : "Unable to communicate with the backend service.",
+        details: null,
+      },
     },
     {
       status: apiError.status,
@@ -124,20 +128,20 @@ export function createProxyHandler(
       const upstream =
         group === "ADMIN"
           ? await fetchAuthenticatedUpstream({
-              path,
-              request,
-              timeoutMs,
-              timeoutMode,
-              allowRedirect,
-            })
+            path,
+            request,
+            timeoutMs,
+            timeoutMode,
+            allowRedirect,
+          })
           : await fetchUpstream({
-              group,
-              path,
-              request,
-              timeoutMs,
-              timeoutMode,
-              allowRedirect,
-            });
+            group,
+            path,
+            request,
+            timeoutMs,
+            timeoutMode,
+            allowRedirect,
+          });
 
       return forwardUpstreamResponse({
         upstream,

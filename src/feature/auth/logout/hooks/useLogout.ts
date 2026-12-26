@@ -1,22 +1,38 @@
-// src/feature/auth/hooks/useLogout.ts
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { resetClientAuthRefreshState } from "@/src/lib/api/client/api-fetch";
+import { handleUnauthorized } from "@/src/lib/api/auth/handle-unauthorized";
+import { isApiError } from "@/src/lib/api/errors/api-error";
 
 import { logout } from "../api/logout.api";
-import { authMeQueryKey } from "../../me/hooks/useAuthMe";
 
-export function useLogout() {
+type UseLogoutOptions = {
+  redirectTo?: string;
+};
+
+export function useLogout(options?: UseLogoutOptions) {
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, void>({
     mutationFn: () => logout(),
     retry: false,
-    onSettled: () => {
+    onSuccess: () => {
       resetClientAuthRefreshState();
-      queryClient.removeQueries({ queryKey: authMeQueryKey });
+      handleUnauthorized(queryClient, {
+        redirectTo: options?.redirectTo ?? "/login",
+        clearServerSession: false,
+      });
+    },
+    onError: (error) => {
+      if (isApiError(error) && (error.status === 401 || error.status === 403)) {
+        resetClientAuthRefreshState();
+        handleUnauthorized(queryClient, {
+          redirectTo: options?.redirectTo ?? "/login",
+          clearServerSession: false,
+        });
+      }
     },
   });
 }

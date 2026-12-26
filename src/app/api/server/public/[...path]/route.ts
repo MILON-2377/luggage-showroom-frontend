@@ -77,9 +77,8 @@ const PUBLIC_ROUTES: readonly PublicRoute[] = [
     // categories
     {
         segments: ["categories"],
-        prefix: true,
         methods: ["GET", "HEAD"],
-        query: "all",
+        query: ["page", "page_size"],
         timeoutMs: READ_TIMEOUT_MS,
     },
 
@@ -143,6 +142,15 @@ const PUBLIC_ROUTES: readonly PublicRoute[] = [
         query: "all",
         timeoutMs: WRITE_TIMEOUT_MS,
     },
+
+    // visitors
+    {
+        segments: ["visitors", "page-views"],
+        methods: ["POST"],
+        query: [],
+        timeoutMs: WRITE_TIMEOUT_MS,
+    },
+
 ];
 
 const ERROR_HEADERS = {

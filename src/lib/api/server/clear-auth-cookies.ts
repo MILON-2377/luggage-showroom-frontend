@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { cookies } from "next/headers";
@@ -15,8 +14,13 @@ const CLEAR_COOKIE_OPTIONS = {
 } as const;
 
 export async function clearAuthCookies(): Promise<void> {
-  const cookieStore = await cookies();
+  try {
+    const cookieStore = await cookies();
 
-  cookieStore.set(API_CONFIG.AUTH.ACCESS_COOKIE, "", CLEAR_COOKIE_OPTIONS);
-  cookieStore.set(API_CONFIG.AUTH.REFRESH_COOKIE, "", CLEAR_COOKIE_OPTIONS);
+    cookieStore.set(API_CONFIG.AUTH.ACCESS_COOKIE, "", CLEAR_COOKIE_OPTIONS);
+    cookieStore.set(API_CONFIG.AUTH.REFRESH_COOKIE, "", CLEAR_COOKIE_OPTIONS);
+  } catch {
+    // Next.js forbids mutating cookies during Server Component renders.
+    // Ignore here so callers fail closed (e.g., redirect to /login) cleanly.
+  }
 }

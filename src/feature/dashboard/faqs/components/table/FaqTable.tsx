@@ -9,6 +9,8 @@ export interface FaqTableProps {
     isLoading: boolean;
     isMutating: boolean;
     onEdit: (faq: FaqItem) => void;
+    onPublish: (faq: FaqItem) => void;
+    onArchive: (faq: FaqItem) => void;
     onDelete: (faq: FaqItem) => void;
     onRestore: (faq: FaqItem) => void;
 }
@@ -18,12 +20,14 @@ export function FaqTable({
     isLoading,
     isMutating,
     onEdit,
+    onPublish,
+    onArchive,
     onDelete,
     onRestore,
 }: FaqTableProps) {
     if (isLoading && items.length === 0) {
         return (
-            <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            <div className="flex h-full items-center justify-center rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                 Loading FAQs…
             </div>
         );
@@ -31,16 +35,16 @@ export function FaqTable({
 
     if (!isLoading && items.length === 0) {
         return (
-            <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            <div className="flex h-full items-center justify-center rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                 No FAQs match the current filters.
             </div>
         );
     }
 
     return (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="h-full overflow-auto rounded-lg border border-slate-200 bg-white">
             <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         <th className="px-4 py-3">Order</th>
                         <th className="px-4 py-3">Question</th>
@@ -76,11 +80,13 @@ export function FaqTable({
                                 <td className="whitespace-nowrap px-4 py-3">
                                     <FaqStatusBadge status={faq.status} isDeleted={isDeleted} />
                                 </td>
-                                <td className="whitespace-nowrap px-4 py-3">
+                                <td className="whitespace-nowrap px-4 py-3 text-right">
                                     <FaqRowActions
                                         faq={faq}
                                         disabled={isMutating}
                                         onEdit={onEdit}
+                                        onPublish={onPublish}
+                                        onArchive={onArchive}
                                         onDelete={onDelete}
                                         onRestore={onRestore}
                                     />

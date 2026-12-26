@@ -52,8 +52,15 @@ const en = {
         catalogAttributes: "Attributes",
         orders: "Orders",
         inquiries: "Inquiries",
+        quotations: "Quotations",
+        reviews: "Reviews",
+        faqs: "FAQs",
         customers: "Customers",
+        notifications: "Notifications",
+        visitors: "Visitors",
+        accountSecurity: "Account Security",
         security: "Security & MFA",
+        adminAccounts: "Admin Accounts",
       },
       sessionActive: "Session Active",
       roleLabel: "ADMIN",
@@ -91,17 +98,47 @@ const en = {
       description:
         "Review incoming B2B inquiries, attachments, and quotation requests.",
     },
+    quotations: {
+      badge: "Quotes // 06",
+      title: "Quotation Management",
+    },
+    reviews: {
+      badge: "Feedback // 07",
+      title: "Review Management",
+    },
+    faqs: {
+      badge: "Knowledge // 08",
+      title: "FAQ Management",
+    },
+    notifications: {
+      badge: "Alerts // 09",
+      title: "Notification Management",
+    },
     customers: {
       badge: "Directory // 06",
       title: "Customer Accounts",
       description:
         "Client profiles, order history, and account permissions.",
     },
-    security: {
-      badge: "Auth // SEC",
-      title: "Security & MFA",
-      description:
-        "Configure passkeys, TOTP authenticators, and recovery keys.",
+security: {
+  badge: "SEC",
+  title: "Security",
+  description: "Review security settings, active sessions, and authentication methods.",
+},
+    visitors: {
+      badge: "09",
+      title: "Visitors",
+      description: "Monitor site traffic, sessions, and visitor analytics.",
+    },
+    accountSecurity: {
+      badge: "ACC",
+      title: "Account Security",
+      description: "Manage MFA, passkeys, and your password.",
+    },
+    adminAccounts: {
+      badge: "ADM",
+      title: "Admin Accounts",
+      description: "Manage administrator accounts, roles, and invitations.",
     },
   },
   quotePage: {
@@ -1169,7 +1206,7 @@ const en = {
       "extras": "Discussion points"
     }
   },
-  
+
   mobileNavigation: {
     openNavigation: "Open navigation",
     navigationLabel: "Mobile navigation",
@@ -1186,22 +1223,22 @@ const en = {
 
   productEngineering: {
     campaign: {
-    "eyebrow": "Made to become yours",
-    "title": "Beautiful outside.",
-    "highlight": "Brilliant within.",
-    "description": "Explore the form, feel and thoughtful construction behind your next signature collection.",
-    "topics": [
+      "eyebrow": "Made to become yours",
+      "title": "Beautiful outside.",
+      "highlight": "Brilliant within.",
+      "description": "Explore the form, feel and thoughtful construction behind your next signature collection.",
+      "topics": [
         "Form",
         "Materials",
         "Finishing"
-    ],
-    "cta": "Create your collection",
-    "explore": "Explore the details",
-    "drag": "Drag to discover",
-    "gallery": "Product engineering gallery. Use left and right arrow keys to change the product.",
-    "select": "Select collection",
-    "close": "Close product details"
-},
+      ],
+      "cta": "Create your collection",
+      "explore": "Explore the details",
+      "drag": "Drag to discover",
+      "gallery": "Product engineering gallery. Use left and right arrow keys to change the product.",
+      "select": "Select collection",
+      "close": "Close product details"
+    },
 
     "eyebrow": "Product Innovation & Engineering",
     "title": "Engineering Bags for",
@@ -1966,16 +2003,16 @@ const en = {
     note: "From your concept to your finished collection.",
 
     motion: {
- photoPreview: {
-  "title": "Photo preview",
-  "open": "Open large photo",
-  "close": "Close photo preview",
-  "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out",
-  "reset": "Reset zoom",
-  "instructions": "Use + / − or the mouse wheel to zoom. Drag to move the enlarged photo. Press 0 to reset.",
-  "failed": "This photo could not be loaded."
-},
+      photoPreview: {
+        "title": "Photo preview",
+        "open": "Open large photo",
+        "close": "Close photo preview",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "reset": "Reset zoom",
+        "instructions": "Use + / − or the mouse wheel to zoom. Drag to move the enlarged photo. Press 0 to reset.",
+        "failed": "This photo could not be loaded."
+      },
 
       "atelier": "THE CUSTOM DESIGN ATELIER",
       "chooseBag": "Choose a bag",
@@ -2047,146 +2084,146 @@ const en = {
 
 
   manufacturing: {
- atelier: {
-  "eyebrow": "The making of your collection",
-  "title": "From your vision.",
-  "highlight": "To a finished collection.",
-  "description": "Explore the people, materials and considered production steps behind your next bag collection. Shape your requirements with our team, from the first reference to the final finish.",
-  "cta": "Discuss your production",
-  "exploreFactory": "Explore manufacturing",
-  "popupCta": "Discuss this capability",
-  "popupEyebrow": "Manufacturing capability",
-  "navigation": "Manufacturing stages",
-  "pause": "Pause the production journey",
-  "play": "Resume the production journey",
-  "close": "Close capability details",
-  "finishingAlt": "Illustrative close-up of pencil-case zipper construction",
-  "illustrationNote": "Process imagery is illustrative. Confirm the manufacturing arrangements for your project with our team.",
-  "proof": [
-    {
-      "value": "145",
-      "label": "employees"
-    },
-    {
-      "value": "6,500 m²",
-      "label": "factory"
-    },
-    {
-      "value": "8 + 4",
-      "label": "regular + reserve lines"
-    },
-    {
-      "value": "2011",
-      "label": "established"
-    }
-  ],
-  "stages": [
-    {
-      "label": "Development",
-      "title": "Product Development & Prototyping",
-      "summary": "Turn your reference into a shared product brief.",
-      "description": "Review references, dimensions, intended contents and sample requirements. Agree the development scope with our team before confirming your product specification.",
-      "caption": "Pencil-case design reference",
-      "alt": "Reference photo of a blue patterned pencil case",
-      "details": [
+    atelier: {
+      "eyebrow": "The making of your collection",
+      "title": "From your vision.",
+      "highlight": "To a finished collection.",
+      "description": "Explore the people, materials and considered production steps behind your next bag collection. Shape your requirements with our team, from the first reference to the final finish.",
+      "cta": "Discuss your production",
+      "exploreFactory": "Explore manufacturing",
+      "popupCta": "Discuss this capability",
+      "popupEyebrow": "Manufacturing capability",
+      "navigation": "Manufacturing stages",
+      "pause": "Pause the production journey",
+      "play": "Resume the production journey",
+      "close": "Close capability details",
+      "finishingAlt": "Illustrative close-up of pencil-case zipper construction",
+      "illustrationNote": "Process imagery is illustrative. Confirm the manufacturing arrangements for your project with our team.",
+      "proof": [
         {
-          "title": "Product brief",
-          "description": "Share your intended use, target market and reference designs."
+          "value": "145",
+          "label": "employees"
         },
         {
-          "title": "Structure & size",
-          "description": "Discuss dimensions, compartments, closures and carrying details."
+          "value": "6,500 m²",
+          "label": "factory"
         },
         {
-          "title": "Sample review",
-          "description": "Agree sample scope, revisions and approval requirements."
+          "value": "8 + 4",
+          "label": "regular + reserve lines"
         },
         {
-          "title": "Specification",
-          "description": "Record agreed construction, materials and appearance details."
+          "value": "2011",
+          "label": "established"
+        }
+      ],
+      "stages": [
+        {
+          "label": "Development",
+          "title": "Product Development & Prototyping",
+          "summary": "Turn your reference into a shared product brief.",
+          "description": "Review references, dimensions, intended contents and sample requirements. Agree the development scope with our team before confirming your product specification.",
+          "caption": "Pencil-case design reference",
+          "alt": "Reference photo of a blue patterned pencil case",
+          "details": [
+            {
+              "title": "Product brief",
+              "description": "Share your intended use, target market and reference designs."
+            },
+            {
+              "title": "Structure & size",
+              "description": "Discuss dimensions, compartments, closures and carrying details."
+            },
+            {
+              "title": "Sample review",
+              "description": "Agree sample scope, revisions and approval requirements."
+            },
+            {
+              "title": "Specification",
+              "description": "Record agreed construction, materials and appearance details."
+            }
+          ]
+        },
+        {
+          "label": "Materials",
+          "title": "Material Sourcing & Engineering",
+          "summary": "Explore materials, colors and component choices.",
+          "description": "Discuss EVA, PU, PVC, polyester and other suitable material directions. Review the intended feel, appearance and use before finalizing the specification.",
+          "caption": "Pencil-case surface and finishing reference",
+          "alt": "Reference photo showing a pencil-case surface and zipper",
+          "details": [
+            {
+              "title": "Material direction",
+              "description": "Review material families against the product requirements."
+            },
+            {
+              "title": "Color references",
+              "description": "Share physical swatches or recognized color references."
+            },
+            {
+              "title": "Components",
+              "description": "Discuss zippers, lining, handles, trim and internal dividers."
+            },
+            {
+              "title": "Approval",
+              "description": "Confirm the chosen materials and components before production."
+            }
+          ]
+        },
+        {
+          "label": "Production",
+          "title": "Production, thoughtfully coordinated.",
+          "summary": "Review construction, finishing and production arrangements with our team.",
+          "description": "Explore how your approved design moves into production. Our team coordinates construction, materials, finishing and packaging around the agreed requirements.",
+          "caption": "Inside the pencil-case production journey",
+          "alt": "Illustrative scene of a blue shark pencil case being sewn",
+          "details": [
+            {
+              "title": "Approved sample",
+              "description": "Confirm the reference sample and product specification."
+            },
+            {
+              "title": "Production planning",
+              "description": "Review order quantities, scheduling and material requirements."
+            },
+            {
+              "title": "Construction & finishing",
+              "description": "Agree stitching, closures, lining and appearance details."
+            },
+            {
+              "title": "Inspection & packing",
+              "description": "Confirm inspection criteria, packaging and dispatch requirements."
+            }
+          ]
+        },
+        {
+          "label": "Quality & finishing",
+          "title": "Assembly & Quality Finishing",
+          "summary": "Review the details that shape the finished product.",
+          "description": "Agree the inspection and finishing requirements for your design. Discuss appearance, function, organization and packaging against the approved reference.",
+          "caption": "Pencil-case interior reference",
+          "alt": "Reference photo showing an open pencil case",
+          "details": [
+            {
+              "title": "Appearance",
+              "description": "Review agreed surface, color, stitching and trim details."
+            },
+            {
+              "title": "Function",
+              "description": "Discuss opening, closures, compartments and intended use."
+            },
+            {
+              "title": "Inspection criteria",
+              "description": "Confirm checks and acceptance criteria for your order."
+            },
+            {
+              "title": "Packaging",
+              "description": "Agree labeling, protective packing and dispatch preparation."
+            }
+          ]
         }
       ]
     },
-    {
-      "label": "Materials",
-      "title": "Material Sourcing & Engineering",
-      "summary": "Explore materials, colors and component choices.",
-      "description": "Discuss EVA, PU, PVC, polyester and other suitable material directions. Review the intended feel, appearance and use before finalizing the specification.",
-      "caption": "Pencil-case surface and finishing reference",
-      "alt": "Reference photo showing a pencil-case surface and zipper",
-      "details": [
-        {
-          "title": "Material direction",
-          "description": "Review material families against the product requirements."
-        },
-        {
-          "title": "Color references",
-          "description": "Share physical swatches or recognized color references."
-        },
-        {
-          "title": "Components",
-          "description": "Discuss zippers, lining, handles, trim and internal dividers."
-        },
-        {
-          "title": "Approval",
-          "description": "Confirm the chosen materials and components before production."
-        }
-      ]
-    },
-    {
-      "label": "Production",
-      "title": "Production, thoughtfully coordinated.",
-      "summary": "Review construction, finishing and production arrangements with our team.",
-      "description": "Explore how your approved design moves into production. Our team coordinates construction, materials, finishing and packaging around the agreed requirements.",
-      "caption": "Inside the pencil-case production journey",
-      "alt": "Illustrative scene of a blue shark pencil case being sewn",
-      "details": [
-        {
-          "title": "Approved sample",
-          "description": "Confirm the reference sample and product specification."
-        },
-        {
-          "title": "Production planning",
-          "description": "Review order quantities, scheduling and material requirements."
-        },
-        {
-          "title": "Construction & finishing",
-          "description": "Agree stitching, closures, lining and appearance details."
-        },
-        {
-          "title": "Inspection & packing",
-          "description": "Confirm inspection criteria, packaging and dispatch requirements."
-        }
-      ]
-    },
-    {
-      "label": "Quality & finishing",
-      "title": "Assembly & Quality Finishing",
-      "summary": "Review the details that shape the finished product.",
-      "description": "Agree the inspection and finishing requirements for your design. Discuss appearance, function, organization and packaging against the approved reference.",
-      "caption": "Pencil-case interior reference",
-      "alt": "Reference photo showing an open pencil case",
-      "details": [
-        {
-          "title": "Appearance",
-          "description": "Review agreed surface, color, stitching and trim details."
-        },
-        {
-          "title": "Function",
-          "description": "Discuss opening, closures, compartments and intended use."
-        },
-        {
-          "title": "Inspection criteria",
-          "description": "Confirm checks and acceptance criteria for your order."
-        },
-        {
-          "title": "Packaging",
-          "description": "Agree labeling, protective packing and dispatch preparation."
-        }
-      ]
-    }
-  ]
-},
 
     eyebrow: "Industrial Capability & Scale",
     title: "World-Class Manufacturing Built for Global Wholesale",

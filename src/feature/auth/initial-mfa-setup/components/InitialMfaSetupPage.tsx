@@ -43,8 +43,8 @@ function extractTokenFromHash(): string | null {
 export function InitialMfaSetupPage() {
   const router = useRouter();
 
-  const [status, setStatus] = useState<SetupStatus>("loading");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [asyncError, setAsyncError] = useState<string | null>(null);
+  const [hasMissingToken, setHasMissingToken] = useState(false);
 
   const { mutateAsync } = useInitialMfaSetup();
   const { setEnrollmentSession } = useInitialMfaSetupContext();
@@ -58,7 +58,6 @@ export function InitialMfaSetupPage() {
 
     if (attemptRef.current === null) {
       const token = extractTokenFromHash();
-
       attemptRef.current = token
         ? mutateAsync({ initial_setup_token: token })
         : INVALID;
@@ -67,8 +66,9 @@ export function InitialMfaSetupPage() {
     const attempt = attemptRef.current;
 
     if (attempt === INVALID) {
-      setStatus("error");
-      setErrorMessage(INVALID_LINK_MESSAGE);
+      queueMicrotask(() => {
+        if (active) setHasMissingToken(true);
+      });
       return;
     }
 
@@ -82,8 +82,7 @@ export function InitialMfaSetupPage() {
       () => {
         if (!active) return;
 
-        setStatus("error");
-        setErrorMessage(SETUP_FAILED_MESSAGE);
+        setAsyncError(SETUP_FAILED_MESSAGE);
       },
     );
 
@@ -91,6 +90,9 @@ export function InitialMfaSetupPage() {
       active = false;
     };
   }, [mutateAsync, router, setEnrollmentSession]);
+
+  const status: SetupStatus = hasMissingToken || asyncError ? "error" : "loading";
+  const errorMessage = hasMissingToken ? INVALID_LINK_MESSAGE : (asyncError ?? "");
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">

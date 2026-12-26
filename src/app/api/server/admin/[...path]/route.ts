@@ -63,9 +63,32 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
 
     // auth
     {
+        segments: ["auth", "me"],
+        methods: ["GET", "HEAD"],
+    },
+    {
+        segments: ["auth", "passkeys"],
+        prefix: true,
+        methods: ["GET", "POST", "PATCH"],
+    },
+    {
         segments: ["auth"],
         prefix: true,
-        methods: ALL_METHODS,
+        methods: ["POST"],
+    },
+
+    // admin invitations under auth/admin
+    {
+        segments: ["auth", "invitation"],
+        prefix: true,
+        methods: ["POST"],
+    },
+
+    // admin-accounts (nested under auth upstream)
+    {
+        segments: ["auth", "admin-accounts"],
+        prefix: true,
+        methods: ["GET", "POST", "PUT"],
     },
 
     // catalog
@@ -104,13 +127,28 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     },
 
-
     // faqs
     {
         segments: ["faqs"],
         prefix: true,
         methods: ALL_METHODS,
     },
+
+    // notifications
+    {
+        segments: ["notifications"],
+        prefix: true,
+        methods: ["GET", "POST", "PATCH"],
+    },
+
+    // visitors
+    {
+        segments: ["visitors"],
+        prefix: true,
+        methods: ["GET", "HEAD"],
+    },
+
+
 ];
 
 const ERROR_HEADERS = {

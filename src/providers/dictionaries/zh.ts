@@ -54,8 +54,15 @@ const zh = {
         catalogAttributes: "产品属性",
         orders: "订单",
         inquiries: "询盘",
+        quotations: "报价管理",
+        reviews: "评价管理",
+        faqs: "常见问题",
         customers: "客户",
+        notifications: "通知与发件箱",
+        visitors: "访客分析",
+        accountSecurity: "账户安全",
         security: "安全与多重身份验证",
+        adminAccounts: "管理员账户",
       },
       sessionActive: "会话已激活",
       roleLabel: "管理员",
@@ -88,15 +95,47 @@ const zh = {
       title: "客户询盘",
       description: "查看收到的B2B询盘、附件及报价请求。",
     },
+    quotations: {
+      badge: "报价 // 06",
+      title: "报价管理",
+    },
+    reviews: {
+      badge: "反馈 // 07",
+      title: "评价管理",
+    },
+    faqs: {
+      badge: "知识 // 08",
+      title: "常见问题管理",
+    },
+    notifications: {
+      badge: "提醒 // 09",
+      title: "通知管理",
+    },
     customers: {
       badge: "客户 // 06",
       title: "客户账户",
       description: "客户资料、订单历史和账户权限。",
     },
+    visitors: {
+      badge: "09",
+      title: "访客统计",
+      description: "查看网站流量、会话和访客分析数据。",
+    },
+    accountSecurity: {
+      badge: "ACC",
+      title: "账号安全",
+      description: "管理多重验证、通行密钥和密码。",
+    },
+    adminAccounts: {
+      badge: "ADM",
+      title: "管理员账号",
+      description: "管理管理员账号、角色和邀请。",
+    },
+
     security: {
-      badge: "认证 // SEC",
-      title: "安全与多重身份验证",
-      description: "配置通行密钥、TOTP身份验证器和恢复密钥。",
+      badge: "SEC",
+      title: "安全设置",
+      description: "查看安全设置、活跃会话和验证方式。",
     },
   },
 
@@ -1180,22 +1219,22 @@ const zh = {
   },
   productEngineering: {
     campaign: {
-    "eyebrow": "为您的品牌而生",
-    "title": "外在精美。",
-    "highlight": "内在出众。",
-    "description": "探索外观、质感与精心构造，为您的下一款标志性产品寻找灵感。",
-    "topics": [
+      "eyebrow": "为您的品牌而生",
+      "title": "外在精美。",
+      "highlight": "内在出众。",
+      "description": "探索外观、质感与精心构造，为您的下一款标志性产品寻找灵感。",
+      "topics": [
         "形态",
         "材料",
         "细节"
-    ],
-    "cta": "打造您的产品系列",
-    "explore": "探索产品细节",
-    "drag": "拖动探索",
-    "gallery": "产品工程展示。使用左右方向键切换产品。",
-    "select": "选择产品系列",
-    "close": "关闭产品细节"
-},
+      ],
+      "cta": "打造您的产品系列",
+      "explore": "探索产品细节",
+      "drag": "拖动探索",
+      "gallery": "产品工程展示。使用左右方向键切换产品。",
+      "select": "选择产品系列",
+      "close": "关闭产品细节"
+    },
 
     "eyebrow": "产品创新与工程开发",
     "title": "精心研发箱包",
@@ -1961,7 +2000,7 @@ const zh = {
         instructions: "使用加减按钮或鼠标滚轮缩放，拖动查看放大后的照片。按 0 键重置。",
         failed: "无法加载此照片。",
       },
-    "atelier": "专属定制设计工坊",
+      "atelier": "专属定制设计工坊",
       "chooseBag": "选择箱包",
       "original": "原始颜色",
       "burgundy": "勃艮第红",
@@ -2028,146 +2067,146 @@ const zh = {
   },
 
   manufacturing: {
- atelier: {
-  "eyebrow": "您的产品系列，由此诞生",
-  "title": "从您的构想，",
-  "highlight": "到成品呈现。",
-  "description": "了解箱包产品背后的人员、材料与生产环节。从最初的参考资料到最后的细节，与我们的团队共同明确您的产品需求。",
-  "cta": "洽谈生产需求",
-  "exploreFactory": "探索生产制造",
-  "popupCta": "洽谈此项需求",
-  "popupEyebrow": "制造能力",
-  "navigation": "生产阶段",
-  "pause": "暂停生产展示",
-  "play": "继续生产展示",
-  "close": "关闭能力详情",
-  "finishingAlt": "笔袋拉链结构的示意特写",
-  "illustrationNote": "生产图片为示意图。具体制造安排请与我们的团队确认。",
-  "proof": [
-    {
-      "value": "145",
-      "label": "名员工"
-    },
-    {
-      "value": "6,500 m²",
-      "label": "工厂面积"
-    },
-    {
-      "value": "8 + 4",
-      "label": "常规及备用生产线"
-    },
-    {
-      "value": "2011",
-      "label": "成立年份"
-    }
-  ],
-  "stages": [
-    {
-      "label": "开发",
-      "title": "产品开发与打样",
-      "summary": "将参考构想转化为清晰的产品需求。",
-      "description": "沟通参考设计、尺寸、收纳物品与样品要求。在确认产品规格前，与团队共同明确开发范围。",
-      "caption": "笔袋设计参考",
-      "alt": "蓝色图案笔袋参考照片",
-      "details": [
+    atelier: {
+      "eyebrow": "您的产品系列，由此诞生",
+      "title": "从您的构想，",
+      "highlight": "到成品呈现。",
+      "description": "了解箱包产品背后的人员、材料与生产环节。从最初的参考资料到最后的细节，与我们的团队共同明确您的产品需求。",
+      "cta": "洽谈生产需求",
+      "exploreFactory": "探索生产制造",
+      "popupCta": "洽谈此项需求",
+      "popupEyebrow": "制造能力",
+      "navigation": "生产阶段",
+      "pause": "暂停生产展示",
+      "play": "继续生产展示",
+      "close": "关闭能力详情",
+      "finishingAlt": "笔袋拉链结构的示意特写",
+      "illustrationNote": "生产图片为示意图。具体制造安排请与我们的团队确认。",
+      "proof": [
         {
-          "title": "产品需求",
-          "description": "分享用途、目标市场及参考设计。"
+          "value": "145",
+          "label": "名员工"
         },
         {
-          "title": "结构尺寸",
-          "description": "讨论尺寸、分隔、开合及携带细节。"
+          "value": "6,500 m²",
+          "label": "工厂面积"
         },
         {
-          "title": "样品评审",
-          "description": "明确样品范围、修改与确认要求。"
+          "value": "8 + 4",
+          "label": "常规及备用生产线"
         },
         {
-          "title": "规格确认",
-          "description": "记录已确认的结构、材料及外观要求。"
+          "value": "2011",
+          "label": "成立年份"
+        }
+      ],
+      "stages": [
+        {
+          "label": "开发",
+          "title": "产品开发与打样",
+          "summary": "将参考构想转化为清晰的产品需求。",
+          "description": "沟通参考设计、尺寸、收纳物品与样品要求。在确认产品规格前，与团队共同明确开发范围。",
+          "caption": "笔袋设计参考",
+          "alt": "蓝色图案笔袋参考照片",
+          "details": [
+            {
+              "title": "产品需求",
+              "description": "分享用途、目标市场及参考设计。"
+            },
+            {
+              "title": "结构尺寸",
+              "description": "讨论尺寸、分隔、开合及携带细节。"
+            },
+            {
+              "title": "样品评审",
+              "description": "明确样品范围、修改与确认要求。"
+            },
+            {
+              "title": "规格确认",
+              "description": "记录已确认的结构、材料及外观要求。"
+            }
+          ]
+        },
+        {
+          "label": "材料",
+          "title": "材料采购与工程",
+          "summary": "探索材料、颜色及配件选择。",
+          "description": "讨论 EVA、PU、PVC、涤纶及其他合适的材料方向。在最终确定规格前，确认产品的手感、外观和用途。",
+          "caption": "笔袋表面及细节参考",
+          "alt": "展示笔袋表面和拉链的参考照片",
+          "details": [
+            {
+              "title": "材料方向",
+              "description": "结合产品要求讨论材料类型。"
+            },
+            {
+              "title": "颜色参考",
+              "description": "提供实物色样或标准色号。"
+            },
+            {
+              "title": "配件选择",
+              "description": "讨论拉链、内衬、提手、饰边及内部隔层。"
+            },
+            {
+              "title": "确认选材",
+              "description": "生产前确认材料与配件方案。"
+            }
+          ]
+        },
+        {
+          "label": "生产",
+          "title": "精心协调每个生产环节。",
+          "summary": "与团队讨论结构、细节与生产安排。",
+          "description": "了解已确认设计如何进入生产阶段。我们的团队围绕约定需求，协调结构、材料、细节和包装要求。",
+          "caption": "走进笔袋制作过程",
+          "alt": "蓝色鲨鱼笔袋缝制过程示意图",
+          "details": [
+            {
+              "title": "确认样品",
+              "description": "确认参考样品及产品规格。"
+            },
+            {
+              "title": "生产计划",
+              "description": "讨论订单数量、排期及材料需求。"
+            },
+            {
+              "title": "结构细节",
+              "description": "明确缝线、开合、内衬及外观要求。"
+            },
+            {
+              "title": "检验包装",
+              "description": "确认检验标准、包装及发货要求。"
+            }
+          ]
+        },
+        {
+          "label": "品质与细节",
+          "title": "组装与品质细节",
+          "summary": "关注成品呈现的每一个细节。",
+          "description": "确认设计所需的检验与细节要求。依据已确认的参考样品，讨论外观、功能、内部收纳及包装。",
+          "caption": "笔袋内部结构参考",
+          "alt": "打开状态的笔袋参考照片",
+          "details": [
+            {
+              "title": "外观检查",
+              "description": "核对已约定的表面、颜色、缝线及饰边。"
+            },
+            {
+              "title": "功能要求",
+              "description": "讨论开合、隔层与实际用途。"
+            },
+            {
+              "title": "检验标准",
+              "description": "确认订单检查项目及验收要求。"
+            },
+            {
+              "title": "包装安排",
+              "description": "明确标签、保护性包装及发货准备。"
+            }
+          ]
         }
       ]
     },
-    {
-      "label": "材料",
-      "title": "材料采购与工程",
-      "summary": "探索材料、颜色及配件选择。",
-      "description": "讨论 EVA、PU、PVC、涤纶及其他合适的材料方向。在最终确定规格前，确认产品的手感、外观和用途。",
-      "caption": "笔袋表面及细节参考",
-      "alt": "展示笔袋表面和拉链的参考照片",
-      "details": [
-        {
-          "title": "材料方向",
-          "description": "结合产品要求讨论材料类型。"
-        },
-        {
-          "title": "颜色参考",
-          "description": "提供实物色样或标准色号。"
-        },
-        {
-          "title": "配件选择",
-          "description": "讨论拉链、内衬、提手、饰边及内部隔层。"
-        },
-        {
-          "title": "确认选材",
-          "description": "生产前确认材料与配件方案。"
-        }
-      ]
-    },
-    {
-      "label": "生产",
-      "title": "精心协调每个生产环节。",
-      "summary": "与团队讨论结构、细节与生产安排。",
-      "description": "了解已确认设计如何进入生产阶段。我们的团队围绕约定需求，协调结构、材料、细节和包装要求。",
-      "caption": "走进笔袋制作过程",
-      "alt": "蓝色鲨鱼笔袋缝制过程示意图",
-      "details": [
-        {
-          "title": "确认样品",
-          "description": "确认参考样品及产品规格。"
-        },
-        {
-          "title": "生产计划",
-          "description": "讨论订单数量、排期及材料需求。"
-        },
-        {
-          "title": "结构细节",
-          "description": "明确缝线、开合、内衬及外观要求。"
-        },
-        {
-          "title": "检验包装",
-          "description": "确认检验标准、包装及发货要求。"
-        }
-      ]
-    },
-    {
-      "label": "品质与细节",
-      "title": "组装与品质细节",
-      "summary": "关注成品呈现的每一个细节。",
-      "description": "确认设计所需的检验与细节要求。依据已确认的参考样品，讨论外观、功能、内部收纳及包装。",
-      "caption": "笔袋内部结构参考",
-      "alt": "打开状态的笔袋参考照片",
-      "details": [
-        {
-          "title": "外观检查",
-          "description": "核对已约定的表面、颜色、缝线及饰边。"
-        },
-        {
-          "title": "功能要求",
-          "description": "讨论开合、隔层与实际用途。"
-        },
-        {
-          "title": "检验标准",
-          "description": "确认订单检查项目及验收要求。"
-        },
-        {
-          "title": "包装安排",
-          "description": "明确标签、保护性包装及发货准备。"
-        }
-      ]
-    }
-  ]
-},
 
     eyebrow: "工业规模与精密制造",
     title: "为全球大批量采购打造的世界级箱包制造能力",

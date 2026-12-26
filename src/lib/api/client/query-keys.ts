@@ -39,6 +39,12 @@ export const queryKeys = {
         categoryList: (params?: QueryParams) =>
             withParams([...publicRoot, "categories", "list"] as const, params),
 
+        categoryTree: (params?: QueryParams) =>
+            withParams([...publicRoot, "categories", "tree"] as const, params),
+
+        category: (slugOrId: string) =>
+            [...publicRoot, "categories", "detail", slugOrId] as const,
+
         products: () => [...publicRoot, "products"] as const,
 
         productList: (params?: QueryParams) =>
@@ -75,11 +81,121 @@ export const queryKeys = {
             withParams([...adminRoot, "faqs", "categories"] as const, params),
 
         faq: (id: string) => [...adminRoot, "faqs", "detail", id] as const,
+
+        catalogOverview: () => [...adminRoot, "catalog", "overview"] as const,
+
+        notifications: () => [...adminRoot, "notifications"] as const,
+
+        notificationList: (params?: QueryParams) =>
+            withParams([...adminRoot, "notifications", "list"] as const, params),
+
+        notificationStats: () =>
+            [...adminRoot, "notifications", "stats"] as const,
+
+        notification: (id: string) =>
+            [...adminRoot, "notifications", "detail", id] as const,
+
+        notificationRecipients: (id: string, params?: QueryParams) =>
+            withParams(
+                [...adminRoot, "notifications", "detail", id, "recipients"] as const,
+                params,
+            ),
+
+        notificationRecipientStats: (id: string) =>
+            [...adminRoot, "notifications", "detail", id, "recipients", "stats"] as const,
+
+        emailOutbox: () =>
+            [...adminRoot, "notifications", "email-outbox"] as const,
+
+        emailOutboxList: (params?: QueryParams) =>
+            withParams(
+                [...adminRoot, "notifications", "email-outbox", "list"] as const,
+                params,
+            ),
+
+        emailOutboxStats: () =>
+            [...adminRoot, "notifications", "email-outbox", "stats"] as const,
+
+        emailOutboxDetail: (id: string) =>
+            [...adminRoot, "notifications", "email-outbox", "detail", id] as const,
+
+
+        visitors: () => [...adminRoot, "visitors"] as const,
+
+        visitorOverview: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "overview"] as const, params),
+
+        visitorTimeseries: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "timeseries"] as const, params),
+
+        visitorTopPages: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "top-pages"] as const, params),
+
+        visitorReferrers: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "referrers"] as const, params),
+
+        visitorCountries: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "countries"] as const, params),
+
+        visitorDevices: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "devices"] as const, params),
+
+        visitorTopProducts: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "top-products"] as const, params),
+
+        visitorRealtime: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "realtime"] as const, params),
+
+        visitorSessions: () => [...adminRoot, "visitors", "sessions"] as const,
+
+        visitorSessionList: (params?: QueryParams) =>
+            withParams([...adminRoot, "visitors", "sessions", "list"] as const, params),
+
+        visitorSessionDetail: (sessionId: string) =>
+            [...adminRoot, "visitors", "sessions", "detail", sessionId] as const,
+
+
+        adminAccounts: () => [...adminRoot, "admin-accounts"] as const,
+
+        adminAccountList: (params?: QueryParams) =>
+            withParams([...adminRoot, "admin-accounts", "list"] as const, params),
+
+        adminAccount: (adminUserId: string) =>
+            [...adminRoot, "admin-accounts", "detail", adminUserId] as const,
     },
 
     auth: {
         all: authRoot,
 
         me: () => [...authRoot, "me"] as const,
+
+        passkeys: () => [...authRoot, "passkeys"] as const,
+
+        passkeyList: (params?: QueryParams) =>
+            withParams([...authRoot, "passkeys", "list"] as const, params),
+
+        passkey: (credentialId: string) =>
+            [...authRoot, "passkeys", "detail", credentialId] as const,
+
+        stepUp: () => [...authRoot, "step-up"] as const,
+
+        stepUpOptions: (params?: QueryParams) =>
+            withParams([...authRoot, "step-up", "options"] as const, params),
+
+        passwordReset: () => [...authRoot, "password-reset"] as const,
+
+        passwordResetStepUpOptions: (params?: QueryParams) =>
+            withParams(
+                [...authRoot, "password-reset", "step-up", "options"] as const,
+                params,
+            ),
+
+        passwordResetVerify: (params?: QueryParams) =>
+            withParams(
+                [...authRoot, "password-reset", "verify"] as const,
+                params,
+            ),
+
+        passwordChange: () => [...authRoot, "password", "change"] as const,
     },
 } as const;
