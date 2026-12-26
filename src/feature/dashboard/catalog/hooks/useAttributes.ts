@@ -41,10 +41,11 @@ function normalizeAttributes(
     return [];
 }
 
-export function useAttributesQuery(params?: ListAttributesParams) {
+export function useAttributesQuery(params?: ListAttributesParams, enabled = true) {
     return useQuery({
         queryKey: attributeQueryKeys.list(params),
         queryFn: ({ signal }) => listAttributes(params, signal),
+        enabled,
         select: normalizeAttributes,
     });
 }

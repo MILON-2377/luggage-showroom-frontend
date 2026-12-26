@@ -24,6 +24,7 @@ export {
 export {
   useAdminAccountDetailQuery,
   useAdminAccountsListQuery,
+  useAdminRolesQuery,
 } from "./hooks/useAdminAccountsQueries";
 export {
   useInviteAdminAccountMutation,

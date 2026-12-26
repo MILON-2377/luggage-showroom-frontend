@@ -180,6 +180,10 @@ export function validateAndBuildPayload(
     const hasPriceInput = draft.startingPrice.trim() !== "";
     const normalizedCurrency = draft.currency.trim().toUpperCase();
 
+    if (hasPriceInput && (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(draft.startingPrice.trim()))) {
+        return { ok: false, error: "Starting price must be non-negative with at most two decimal places.", targetSection: "core" };
+    }
+
     if (hasPriceInput && !/^[A-Z]{3}$/.test(normalizedCurrency)) {
         return {
             ok: false,
@@ -248,6 +252,9 @@ export function validateAndBuildPayload(
                 targetSection: "variants",
             };
         }
+        if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(v.additional_price))) {
+            return { ok: false, error: `Variant "${v.sku}" price must be non-negative with at most two decimal places.`, targetSection: "variants" };
+        }
     }
 
     for (const av of attributeValuesPayload) {
@@ -308,6 +315,7 @@ export function validateAndBuildPayload(
     }
 
     const updatePayload: UpdateProductRequest = {
+        category_id: draft.categoryId.trim(),
         product_code: trimmedCode,
         name: trimmedName,
         short_description: draft.shortDescription.trim() || null,

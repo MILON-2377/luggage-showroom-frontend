@@ -3,6 +3,7 @@ export interface ValidateInvitationRequest {
 }
 
 export interface ValidateInvitationResponse {
+  valid?: boolean;
   email: string;
   expires_at: string;
 }

@@ -20,6 +20,9 @@ function runLifecycleAction(
     const requestBody: ProductLifecycleRequest = {
         product_ids: normalizeProductIds(payload.product_ids),
     };
+    if (requestBody.product_ids.length < 1 || requestBody.product_ids.length > 100) {
+        throw new Error("Select between 1 and 100 unique products for this action.");
+    }
 
     return adminFetch<ProductLifecycleResponse>(
         ADMIN_ENDPOINTS.products.lifecycle(action),

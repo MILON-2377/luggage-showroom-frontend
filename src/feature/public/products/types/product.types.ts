@@ -1,13 +1,13 @@
 export type PublicProductMediaRole =
     | "primary"
     | "gallery"
-    | "detail"
-    | "lifestyle"
-    | "thumbnail";
+    | "document"
+    | "video";
 
 export type PublicProductSort =
     | "featured"
     | "newest"
+    | "name"
     | "price_asc"
     | "price_desc";
 

@@ -2,9 +2,9 @@ export type AttributeDataType =
     | "text"
     | "number"
     | "boolean"
+    | "date"
     | "select"
-    | "multi_select"
-    | string;
+    | "multi_select";
 
 export type ProductAttributeOptionInput = {
     label: string;
@@ -71,7 +71,7 @@ export type ListAttributesParams = {
 };
 
 export type UpdateProductAttributeOptionInput = {
-    option_id?: string | null;
+    option_id?: string;
     label: string;
     value: string;
     display_order?: number;
@@ -83,5 +83,5 @@ export type UpdateProductAttributeRequest = {
     data_type?: AttributeDataType | null;
     unit?: string | null;
     is_custom_allowed?: boolean | null;
-    options?: UpdateProductAttributeOptionInput[] | null;
+    options?: UpdateProductAttributeOptionInput[];
 };

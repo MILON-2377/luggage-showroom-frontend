@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
@@ -11,8 +12,10 @@ import {
   type SelectOption,
 } from "@/src/feature/common/components";
 import type { UploadedMediaItem } from "@/src/feature/common/components";
+import type { MediaType } from "@/src/feature/common/types/media.types";
 
 import { createRowKey, type MediaDraftRow } from "../product-form.types";
+import type { ProductMediaRole } from "../../../types/product.types";
 
 type ProductMediaSectionProps = {
   rows: MediaDraftRow[];
@@ -28,7 +31,8 @@ type ProductMediaSectionProps = {
 const MEDIA_ROLE_OPTIONS: readonly SelectOption[] = [
   { label: "Primary", value: "primary" },
   { label: "Gallery", value: "gallery" },
-  { label: "Detail", value: "detail" },
+  { label: "Document", value: "document" },
+  { label: "Video", value: "video" },
 ];
 
 export function ProductMediaSection({
@@ -38,13 +42,15 @@ export function ProductMediaSection({
   onUpdateRow,
   onRemoveRow,
 }: ProductMediaSectionProps) {
+  const [uploadType, setUploadType] = useState<MediaType>("image");
+  const acceptByType: Record<MediaType, string> = { image: "image/*", video: "video/*", document: ".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
   const uploadedItems: UploadedMediaItem[] = rows
     .filter((row) => row.media_asset_id.trim().length > 0)
     .map((row) => ({
       media_asset_id: row.media_asset_id.trim(),
       url: "",
-      media_type: "image",
-      mime_type: "image/*",
+      media_type: row.media_role === "video" ? "video" : row.media_role === "document" ? "document" : "image",
+      mime_type: row.media_role === "video" ? "video/*" : row.media_role === "document" ? "application/octet-stream" : "image/*",
       file_size: 0,
       original_filename: row.media_asset_id.trim(),
     }));
@@ -73,7 +79,7 @@ export function ProductMediaSection({
       return {
         key: createRowKey(),
         media_asset_id: item.media_asset_id,
-        media_role: index === 0 ? "primary" : "gallery",
+        media_role: item.media_type === "video" ? "video" : item.media_type === "document" ? "document" : index === 0 ? "primary" : "gallery",
         display_order: String(index),
       };
     });
@@ -101,12 +107,13 @@ export function ProductMediaSection({
         </Button>
       </div>
 
+      <div className="max-w-48 space-y-1"><Label htmlFor="product-upload-type">Upload type</Label><FormSelect id="product-upload-type" value={uploadType} onChange={(value) => setUploadType(value as MediaType)} options={[{ label: "Image", value: "image" }, { label: "Video", value: "video" }, { label: "Document", value: "document" }]} aria-label="Product media upload type" /></div>
       <MediaUploader
         value={uploadedItems}
         multiple
-        mediaType="image"
-        accept="image/*"
-        label="Drop product images or click to upload"
+        mediaType={uploadType}
+        accept={acceptByType[uploadType]}
+        label={`Drop product ${uploadType}s or click to upload`}
         hint="Uploaded assets automatically populate media asset rows below."
         onChange={handleUploaderChange}
       />
@@ -139,7 +146,7 @@ export function ProductMediaSection({
                 <FormSelect
                   value={row.media_role}
                   onChange={(val) =>
-                    onUpdateRow(row.key, { media_role: val })
+                    onUpdateRow(row.key, { media_role: val as ProductMediaRole })
                   }
                   options={MEDIA_ROLE_OPTIONS}
                   aria-label="Media role"

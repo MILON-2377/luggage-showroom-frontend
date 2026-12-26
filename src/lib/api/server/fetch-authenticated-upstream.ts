@@ -30,6 +30,10 @@ function isAuthLogoutRequest(method: string, path: string[]): boolean {
   );
 }
 
+function isAuthRefreshRequest(method: string, path: string[]): boolean {
+  return method === "POST" && path.length === 2 && path[0] === "auth" && path[1] === "refresh";
+}
+
 async function discard(response: Response): Promise<void> {
   await response.body?.cancel().catch(() => undefined);
 }
@@ -159,7 +163,7 @@ export async function fetchAuthenticatedUpstream({
   allowRedirect = false,
 }: FetchAuthenticatedUpstreamOptions): Promise<Response> {
   const method = request.method.toUpperCase();
-  const bypassRefresh = isAuthLogoutRequest(method, path);
+  const bypassRefresh = isAuthLogoutRequest(method, path) || isAuthRefreshRequest(method, path);
 
   const accessToken = bypassRefresh ? null : await getAccessToken();
   let refreshedBeforeRequest = false;

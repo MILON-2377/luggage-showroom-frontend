@@ -11,6 +11,7 @@ import {
 import type {
   AdminAccountDetailResponse,
   AdminAccountListResponse,
+  AdminRolesResponse,
 } from "../types/admin-accounts.types";
 
 export function useAdminAccountsListQuery(params?: ListAdminAccountsParams) {
@@ -27,6 +28,13 @@ export function useAdminAccountsListQuery(params?: ListAdminAccountsParams) {
   return useQuery<AdminAccountListResponse, Error>({
     queryKey: queryKeys.admin.adminAccountList(normalizedParams),
     queryFn: () => adminAccountsApi.list(normalizedParams),
+  });
+}
+
+export function useAdminRolesQuery() {
+  return useQuery<AdminRolesResponse, Error>({
+    queryKey: queryKeys.admin.adminRoles(),
+    queryFn: () => adminAccountsApi.roles(),
   });
 }
 

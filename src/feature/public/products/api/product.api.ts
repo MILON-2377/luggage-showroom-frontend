@@ -11,13 +11,13 @@ function buildQueryString(params: ListPublicProductsParams): string {
     const searchParams = new URLSearchParams();
 
     if (params.limit !== undefined) {
-        searchParams.set("limit", String(params.limit));
+        searchParams.set("limit", String(Math.min(48, Math.max(1, Math.trunc(params.limit)))));
     }
     if (params.cursor) {
         searchParams.set("cursor", params.cursor);
     }
     if (params.q && params.q.trim().length >= 2) {
-        searchParams.set("q", params.q.trim());
+        searchParams.set("q", params.q.trim().slice(0, 100));
     }
     if (params.category_id) {
         searchParams.set("category_id", params.category_id);
@@ -62,6 +62,7 @@ export function listPublicProducts(
 ): Promise<PublicProductListResponse> {
     return publicFetch<PublicProductListResponse>(
         `products${buildQueryString(params)}`,
+        { cache: "force-cache" },
     );
 }
 
@@ -70,5 +71,6 @@ export function getPublicProduct(
 ): Promise<PublicProductDetail> {
     return publicFetch<PublicProductDetail>(
         `products/${encodeURIComponent(productId)}`,
+        { cache: "force-cache" },
     );
 }

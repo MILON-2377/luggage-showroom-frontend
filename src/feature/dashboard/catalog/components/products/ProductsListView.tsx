@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
+import { useAuth } from "@/src/providers/AuthProvider";
 import { Input } from "@/src/components/ui/input";
 import { FormSelect, type SelectOption } from "@/src/feature/common/components";
 
@@ -45,8 +46,6 @@ const SORT_FIELD_OPTIONS: readonly SelectOption[] = [
     { label: "Updated Date", value: "updated_at" },
     { label: "Created Date", value: "created_at" },
     { label: "Name", value: "name" },
-    { label: "Product Code", value: "product_code" },
-    { label: "Starting Price", value: "starting_price" },
 ];
 
 const SORT_DIRECTION_OPTIONS: readonly SelectOption[] = [
@@ -55,6 +54,9 @@ const SORT_DIRECTION_OPTIONS: readonly SelectOption[] = [
 ];
 
 export function ProductsListView() {
+    const { user } = useAuth();
+    const canUpdate = user?.roles.includes("super_admin") || user?.permissions.includes("products:update") || false;
+    const canCreate = user?.roles.includes("super_admin") || user?.permissions.includes("products:create") || false;
     const [page, setPage] = useState<number>(1);
     const [pageSize] = useState<number>(20);
     const [searchInput, setSearchInput] = useState<string>("");
@@ -231,12 +233,12 @@ export function ProductsListView() {
                     </p>
                 </div>
 
-                <Link href="/dashboard/catalog/products/new">
+                {canCreate && <Link href="/dashboard/catalog/products/new">
                     <Button type="button" size="sm">
                         <Plus className="mr-1.5 size-4" aria-hidden="true" />
                         New Product
                     </Button>
-                </Link>
+                </Link>}
             </div>
 
             {lifecycleFeedbackError && (
@@ -302,7 +304,7 @@ export function ProductsListView() {
                             value={sortBy}
                             onChange={(value) => {
                                 setPage(1);
-                                setSortBy(value);
+                                setSortBy(value as ProductSortField);
                             }}
                             options={SORT_FIELD_OPTIONS}
                             aria-label="Sort by field"
@@ -359,7 +361,7 @@ export function ProductsListView() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <ProductBulkActionBar
+                    {canUpdate && <ProductBulkActionBar
                         selectedIds={selectedIds}
                         onClearSelection={() => setSelectedIds([])}
                         onBulkAction={(action, productIds) => {
@@ -367,13 +369,13 @@ export function ProductsListView() {
                         }}
                         isMutating={lifecycleMutation.isPending}
                         activeBulkAction={activeBulkAction}
-                    />
+                    />}
 
                     <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
                         <table className="w-full border-collapse text-left text-xs">
                             <thead>
                                 <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                                    <th className="w-10 px-4 py-3">
+                                    {canUpdate && <th className="w-10 px-4 py-3">
                                         <input
                                             type="checkbox"
                                             checked={allVisibleSelected}
@@ -381,14 +383,14 @@ export function ProductsListView() {
                                             aria-label="Select all visible products"
                                             className="size-4 cursor-pointer rounded border-[var(--border)] accent-[#e2c387]"
                                         />
-                                    </th>
+                                    </th>}
                                     <th className="px-4 py-3 font-medium">Product</th>
                                     <th className="px-4 py-3 font-medium">Code</th>
                                     <th className="px-4 py-3 font-medium">Category</th>
                                     <th className="px-4 py-3 font-medium">Starting Price</th>
                                     <th className="px-4 py-3 font-medium">Status</th>
                                     <th className="px-4 py-3 font-medium">Order</th>
-                                    <th className="px-4 py-3 text-right font-medium">Actions</th>
+                                    {canUpdate && <th className="px-4 py-3 text-right font-medium">Actions</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--border)]">
@@ -403,6 +405,7 @@ export function ProductsListView() {
                                         }}
                                         isMutating={lifecycleMutation.isPending}
                                         activeActionKey={activeRowActionKey}
+                                        canUpdate={canUpdate}
                                     />
                                 ))}
                             </tbody>

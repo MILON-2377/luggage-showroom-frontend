@@ -27,6 +27,7 @@ type ProductRowProps = {
     onRunAction: (productId: string, action: ProductLifecycleAction) => void;
     isMutating: boolean;
     activeActionKey: string | null;
+    canUpdate?: boolean;
 };
 
 const ACTION_META: Record<
@@ -91,6 +92,7 @@ export function ProductRow({
     onRunAction,
     isMutating,
     activeActionKey,
+    canUpdate = true,
 }: ProductRowProps) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +134,7 @@ export function ProductRow({
                 selected ? "bg-[#e2c387]/5" : ""
             }`}
         >
-            <td className="w-10 px-4 py-3">
+            {canUpdate && <td className="w-10 px-4 py-3">
                 <input
                     type="checkbox"
                     checked={selected}
@@ -140,7 +142,7 @@ export function ProductRow({
                     aria-label={`Select ${item.name}`}
                     className="size-4 cursor-pointer rounded border-[var(--border)] accent-[#e2c387]"
                 />
-            </td>
+            </td>}
 
             <td className="px-4 py-3">
                 <div className="font-medium text-[var(--foreground)]">
@@ -174,7 +176,7 @@ export function ProductRow({
                 {item.display_order}
             </td>
 
-            <td className="px-4 py-3 text-right">
+            {canUpdate && <td className="px-4 py-3 text-right">
                 <div className="inline-flex items-center justify-end gap-1.5">
                     <Link
                         href={`/dashboard/catalog/products/${item.product_id}/edit`}
@@ -257,7 +259,7 @@ export function ProductRow({
                         )}
                     </div>
                 </div>
-            </td>
+            </td>}
         </tr>
     );
 }

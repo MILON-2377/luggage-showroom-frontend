@@ -14,8 +14,11 @@ export type DashboardNavKey =
   | "notifications"
   | "visitors"
   | "accountSecurity"
+  | "profile"
   | "security"
-  | "adminAccounts";
+  | "adminAccounts"
+  | "roleManagement"
+  | "auditLogs";
 
 export type DashboardCatalogSubKey =
   | "catalogOverview"

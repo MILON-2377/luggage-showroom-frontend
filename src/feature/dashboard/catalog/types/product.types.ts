@@ -1,15 +1,14 @@
-export type RecordStatus = "draft" | "published" | "archived" | string;
+export type ProductStatus = "draft" | "published" | "archived";
+export type RecordStatus = ProductStatus;
 
-export type ProductMediaRole = "primary" | "gallery" | "detail" | string;
+export type ProductMediaRole = "primary" | "gallery" | "document" | "video";
 
 export type ProductSortField =
     | "display_order"
     | "created_at"
     | "updated_at"
     | "name"
-    | "product_code"
-    | "starting_price"
-    | string;
+    ;
 
 export type SortDirection = "asc" | "desc";
 
@@ -85,6 +84,7 @@ export type CreateProductResponse = {
 };
 
 export type UpdateProductRequest = {
+    category_id?: string;
     product_code?: string;
     name?: string;
     short_description?: string | null;

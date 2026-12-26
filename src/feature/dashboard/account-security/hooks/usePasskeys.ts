@@ -13,12 +13,6 @@ import type {
 import { createPasskeyCredential } from "../utils/webauthn-passkey";
 import { useStepUpVerification } from "./useStepUpVerification";
 
-function readRecord(value: unknown): Record<string, unknown> {
-    return typeof value === "object" && value !== null
-        ? (value as Record<string, unknown>)
-        : {};
-}
-
 export function usePasskeysQuery() {
     return useQuery({
         queryKey: queryKeys.auth.passkeyList(),
@@ -36,30 +30,25 @@ export function useAddPasskeyMutation() {
             currentPassword?: string;
             totpCode?: string;
         }) => {
-            const rawOptions =
-                await authSecurityApi.generatePasskeyRegistrationOptions();
-            const optionsRecord = readRecord(rawOptions);
+            const options = await authSecurityApi.generatePasskeyRegistrationOptions();
+            if (options.registration_token.length < 32 || options.registration_token.length > 512) {
+                throw new Error("The passkey registration token is invalid or expired. Start again.");
+            }
+            const requiredProof = options.required_proof;
+            if (requiredProof !== "step_up" && requiredProof !== "password_totp") {
+                throw new Error("The server returned an unsupported passkey proof method.");
+            }
+            if (input.credentialName && (input.credentialName.trim().length < 1 || input.credentialName.trim().length > 100)) {
+                throw new Error("Passkey name must be between 1 and 100 characters.");
+            }
+            if (requiredProof === "password_totp" && (!input.currentPassword || !input.totpCode?.trim())) {
+                throw new Error("Enter your current password and six-digit authenticator code to continue.");
+            }
+            if (requiredProof === "password_totp" && !/^\d{6}$/.test(input.totpCode!.trim())) {
+                throw new Error("Authenticator code must contain six digits.");
+            }
 
-            const registrationToken =
-                typeof optionsRecord.registration_token === "string"
-                    ? optionsRecord.registration_token
-                    : typeof optionsRecord.challenge_token === "string"
-                      ? optionsRecord.challenge_token
-                      : "";
-
-            const publicKeyOptions =
-                typeof optionsRecord.public_key === "object" &&
-                optionsRecord.public_key !== null
-                    ? (optionsRecord.public_key as Record<string, unknown>)
-                    : optionsRecord;
-
-            const requiredProof =
-                optionsRecord.required_proof === "step_up" ||
-                optionsRecord.required_proof === "password_totp"
-                    ? optionsRecord.required_proof
-                    : undefined;
-
-            const credential = await createPasskeyCredential(publicKeyOptions);
+            const credential = await createPasskeyCredential(options.public_key);
 
             let stepUp: AddPasskeyRequest["step_up"];
             if (requiredProof === "step_up") {
@@ -67,18 +56,13 @@ export function useAddPasskeyMutation() {
             }
 
             const payload: AddPasskeyRequest = {
-                registration_token: registrationToken,
+                registration_token: options.registration_token,
                 credential,
                 credential_name: input.credentialName?.trim() || undefined,
-                step_up: stepUp,
-                current_password:
-                    requiredProof === "password_totp"
-                        ? input.currentPassword
-                        : undefined,
-                totp_code:
-                    requiredProof === "password_totp"
-                        ? input.totpCode?.trim()
-                        : undefined,
+                ...(requiredProof === "step_up" ? { step_up: stepUp! } : {
+                    current_password: input.currentPassword!,
+                    totp_code: input.totpCode!.trim(),
+                }),
             };
 
             return authSecurityApi.addPasskey(payload);

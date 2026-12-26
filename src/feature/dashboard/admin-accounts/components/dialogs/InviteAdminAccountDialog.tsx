@@ -9,12 +9,17 @@ import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 
 import type { StepUpProofRequest } from "../../../account-security/types/auth-security.types";
-import type { CreateInvitedAccountRequest } from "../../types/admin-accounts.types";
+import type {
+  CreateInvitedAccountRequest,
+  CreateInvitedAccountResponse,
+} from "../../types/admin-accounts.types";
+import { useAdminRolesQuery } from "../../hooks/useAdminAccountsQueries";
 
 export interface InviteAdminAccountDialogProps {
   open: boolean;
   isSubmitting: boolean;
   error: Error | null;
+  success?: CreateInvitedAccountResponse | null;
   onClose: () => void;
   onVerifyStepUp: (action: "create_admin_account") => Promise<StepUpProofRequest>;
   onConfirm: (payload: CreateInvitedAccountRequest) => void;
@@ -24,6 +29,7 @@ export function InviteAdminAccountDialog({
   open,
   isSubmitting,
   error,
+  success,
   onClose,
   onVerifyStepUp,
   onConfirm,
@@ -37,6 +43,10 @@ export function InviteAdminAccountDialog({
   const [stepUpError, setStepUpError] = useState<string | null>(null);
 
   const verifyingRef = useRef(false);
+  const rolesQuery = useAdminRolesQuery();
+  const roles = (rolesQuery.data?.items ?? []).filter((role) =>
+    role.slug === "admin" || role.slug === "staff",
+  );
 
   if (!open) return null;
 
@@ -44,6 +54,28 @@ export function InviteAdminAccountDialog({
   const normalizedRole = roleSlug.trim();
   const hasFormFields = normalizedEmail.length > 0 && normalizedRole.length > 0;
   const busy = isSubmitting || isVerifying;
+
+  if (success) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="invite-admin-success-title"
+        className="w-full max-w-lg rounded-xl border border-border bg-background p-6 shadow-lg"
+      >
+        <h3 id="invite-admin-success-title" className="text-base font-semibold">
+          Invitation email queued
+        </h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The invitation email for {success.email} was queued. The invitation
+          expires {new Date(success.expires_at).toLocaleString()}.
+        </p>
+        <div className="mt-5 flex justify-end">
+          <Button type="button" onClick={onClose}>Done</Button>
+        </div>
+      </div>
+    );
+  }
 
   async function handleVerifyStepUp() {
     if (verifyingRef.current || busy) return;
@@ -135,15 +167,29 @@ export function InviteAdminAccountDialog({
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="invite-admin-role">Role slug</Label>
-              <Input
+              <Label htmlFor="invite-admin-role">Role</Label>
+              <select
                 id="invite-admin-role"
                 value={roleSlug}
-                onChange={(e) => setRoleSlug(e.target.value)}
-                placeholder="e.g. admin, operations_admin"
+                onChange={(event) => setRoleSlug(event.target.value)}
                 disabled={busy}
                 required
-              />
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">
+                  {rolesQuery.isLoading ? "Loading roles..." : "Choose a role"}
+                </option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.slug}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+              {rolesQuery.error && (
+                <p className="text-xs text-destructive" role="alert">
+                  {rolesQuery.error.message}
+                </p>
+              )}
             </div>
           </div>
         </section>

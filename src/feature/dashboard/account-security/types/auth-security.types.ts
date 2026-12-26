@@ -7,7 +7,15 @@ export type StepUpAction =
     | "disable_admin_account"
     | "add_passkey"
     | "revoke_passkey"
-    | "regenerate_recovery_codes";
+    | "regenerate_recovery_codes"
+    | "create_role"
+    | "update_role"
+    | "delete_role"
+    | "set_role_permissions"
+    | "replace_totp"
+    | "revoke_totp"
+    | "reset_admin_mfa"
+    | "delete_admin";
 
 export interface StepUpOptionsRequest {
     action: Exclude<StepUpAction, "reset_password">;
@@ -89,6 +97,47 @@ export interface PasskeyRegistrationOptionsResponse {
     required_proof: PasskeyRequiredProof;
 }
 
+export interface TotpReplacementOptionsResponse {
+    enrollment_token: string;
+    secret: string;
+    provisioning_uri: string;
+    expires_at: string;
+}
+
+export interface TotpReplacementVerifyRequest {
+    enrollment_token: string;
+    code: string;
+    step_up: StepUpProofRequest;
+}
+
+export interface MessageResponse { message: string }
+
+export interface AuditLogItem {
+    id: string;
+    action: string;
+    actor_admin_user_id: string | null;
+    target_admin_user_id: string | null;
+    details: Record<string, unknown>;
+    ip_address: string | null;
+    user_agent: string | null;
+    created_at: string;
+}
+
+export interface AuditLogResponse {
+    items: AuditLogItem[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
+export interface AuditLogParams {
+    actor_admin_user_id?: string;
+    target_admin_user_id?: string;
+    action?: string;
+    limit?: number;
+    offset?: number;
+}
+
 export interface AddPasskeyRequest {
     registration_token: string;
     credential: Record<string, unknown>;
@@ -113,4 +162,33 @@ export interface RevokePasskeyRequest {
 
 export interface RevokePasskeyResponse {
     message: string;
+}
+
+export interface RegenerateRecoveryCodesRequest {
+    step_up: StepUpProofRequest;
+}
+
+export interface RegenerateRecoveryCodesResponse {
+    recovery_codes: string[];
+}
+
+export interface AdminSessionItem {
+    id: string;
+    device_name: string | null;
+    device_type: string | null;
+    browser: string | null;
+    operating_system: string | null;
+    ip_address: string | null;
+    created_at: string;
+    last_activity_at: string;
+    expires_at: string;
+    is_current: boolean;
+}
+
+export interface AdminSessionListResponse {
+    sessions: AdminSessionItem[];
+}
+
+export interface RevokeSessionsResponse {
+    revoked_count: number;
 }

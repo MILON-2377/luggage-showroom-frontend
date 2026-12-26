@@ -13,16 +13,21 @@ const NAV_GROUPS: readonly DashboardNavGroupKey[] = ["operations", "system"];
 
 type SidebarNavProps = {
   dict: DashboardLayoutDictionary;
+  isSuperAdmin: boolean;
   onNavigate?: () => void;
 };
 
 function SidebarNavContent({
   dict,
+  isSuperAdmin,
   pathname,
   onNavigate,
 }: SidebarNavProps & { pathname: string }) {
   const { isRouteActive, isGroupExpanded, toggleGroup } =
     useSidebarNavigation(pathname);
+  const items = isSuperAdmin
+    ? DASHBOARD_NAV_ITEMS
+    : DASHBOARD_NAV_ITEMS.filter((item) => !["adminAccounts", "roleManagement", "auditLogs"].includes(item.key));
 
   return (
     <div className="space-y-8 px-4 py-7">
@@ -30,7 +35,7 @@ function SidebarNavContent({
         <SidebarNavGroup
           key={groupKey}
           label={dict.groups[groupKey]}
-          items={DASHBOARD_NAV_ITEMS.filter((item) => item.group === groupKey)}
+          items={items.filter((item) => item.group === groupKey)}
           showSeparator={groupIndex > 0}
           dict={dict}
           pathname={pathname}
@@ -44,25 +49,39 @@ function SidebarNavContent({
   );
 }
 
-function SidebarNavWithPathname({ dict, onNavigate }: SidebarNavProps) {
+function SidebarNavWithPathname({
+  dict,
+  isSuperAdmin,
+  onNavigate,
+}: SidebarNavProps) {
   const pathname = usePathname();
   return (
     <SidebarNavContent
       dict={dict}
+      isSuperAdmin={isSuperAdmin}
       pathname={pathname}
       onNavigate={onNavigate}
     />
   );
 }
 
-export function SidebarNav({ dict, onNavigate }: SidebarNavProps) {
+export function SidebarNav({ dict, isSuperAdmin, onNavigate }: SidebarNavProps) {
   return (
     <Suspense
       fallback={
-        <SidebarNavContent dict={dict} pathname="" onNavigate={onNavigate} />
+        <SidebarNavContent
+          dict={dict}
+          pathname=""
+          isSuperAdmin={isSuperAdmin}
+          onNavigate={onNavigate}
+        />
       }
     >
-      <SidebarNavWithPathname dict={dict} onNavigate={onNavigate} />
+      <SidebarNavWithPathname
+        dict={dict}
+        isSuperAdmin={isSuperAdmin}
+        onNavigate={onNavigate}
+      />
     </Suspense>
   );
 }

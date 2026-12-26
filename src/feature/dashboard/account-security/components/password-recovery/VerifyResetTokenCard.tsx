@@ -3,21 +3,23 @@
 
 import { useState, type FormEvent } from "react";
 
-import { useVerifyPasswordResetMutation } from "../../hooks/useAuthSecurityMutations";
+import { authSecurityApi } from "../../api/auth-security.api";
 
 type VerifyResetTokenCardProps = {
     initialToken?: string;
     onVerified: (recoveryToken: string) => void;
+    endpoint?: "password-reset" | "reset-password";
 };
 
 export function VerifyResetTokenCard({
     initialToken = "",
     onVerified,
+    endpoint = "password-reset",
 }: VerifyResetTokenCardProps) {
     const [token, setToken] = useState(initialToken);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const verifyMutation = useVerifyPasswordResetMutation();
+    const [isPending, setIsPending] = useState(false);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -30,7 +32,10 @@ export function VerifyResetTokenCard({
         }
 
         try {
-            const response = await verifyMutation.mutateAsync({ token: trimmed });
+            setIsPending(true);
+            const response = endpoint === "reset-password"
+                ? await authSecurityApi.verifyResetPasswordToken({ token: trimmed })
+                : await authSecurityApi.verifyPasswordReset({ token: trimmed });
             onVerified(response.recovery_token);
         } catch (err) {
             setErrorMessage(
@@ -38,10 +43,10 @@ export function VerifyResetTokenCard({
                     ? err.message
                     : "Unable to verify recovery token.",
             );
-        }
+        } finally { setIsPending(false); }
     }
 
-    const displayError = errorMessage ?? verifyMutation.error?.message ?? null;
+    const displayError = errorMessage;
 
     return (
         <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -81,10 +86,10 @@ export function VerifyResetTokenCard({
 
                 <button
                     type="submit"
-                    disabled={verifyMutation.isPending}
+                    disabled={isPending}
                     className="rounded-lg bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] disabled:opacity-50"
                 >
-                    {verifyMutation.isPending ? "Verifying…" : "Verify token"}
+                    {isPending ? "Verifying…" : "Verify token"}
                 </button>
             </form>
         </section>

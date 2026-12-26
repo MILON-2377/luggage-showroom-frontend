@@ -50,6 +50,7 @@ const DATA_TYPE_OPTIONS: readonly SelectOption[] = [
     { label: "Text", value: "text" },
     { label: "Number", value: "number" },
     { label: "Boolean", value: "boolean" },
+    { label: "Date", value: "date" },
     { label: "Select", value: "select" },
     { label: "Multi Select", value: "multi_select" },
 ];
@@ -67,12 +68,13 @@ function normalizeDataType(value: unknown): AttributeDataType {
         value === "text" ||
         value === "number" ||
         value === "boolean" ||
+        value === "date" ||
         value === "select" ||
         value === "multi_select"
     ) {
         return value;
     }
-    return typeof value === "string" && value.trim() ? value.trim() : "text";
+    return "text";
 }
 
 function toOptionRowState(

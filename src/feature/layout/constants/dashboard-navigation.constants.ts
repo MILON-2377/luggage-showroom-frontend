@@ -12,7 +12,10 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Star,
+  UserRound,
   UserCog,
+  KeySquare,
+  ScrollText,
   Users,
 } from "lucide-react";
 
@@ -110,6 +113,13 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
     group: "operations",
   },
   {
+    key: "profile",
+    code: "ME",
+    href: "/dashboard/profile",
+    icon: UserRound,
+    group: "system",
+  },
+  {
     key: "accountSecurity",
     code: "ACC",
     href: "/dashboard/account-security",
@@ -126,10 +136,18 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
   key: "adminAccounts",
   code: "ADM",
-  href: "/dashboard/admin-accounts",
+  href: "/dashboard/admin-invitations",
   icon: UserCog,
   group: "system",
 },
+  {
+    key: "roleManagement",
+    code: "ROLE",
+    href: "/dashboard/roles",
+    icon: KeySquare,
+    group: "system",
+  },
+  { key: "auditLogs", code: "LOG", href: "/dashboard/audit-logs", icon: ScrollText, group: "system" },
 ] as const;
 
 export const DASHBOARD_SIDEBAR_FALLBACK_DICTIONARY: Record<
@@ -157,8 +175,11 @@ export const DASHBOARD_SIDEBAR_FALLBACK_DICTIONARY: Record<
       notifications: "Notifications",
       visitors: "Visitors",
       accountSecurity: "Account Security",
+      profile: "My Profile",
       security: "Security & MFA",
-      adminAccounts: "Admin Accounts",
+      adminAccounts: "Admin Invitations",
+      roleManagement: "Roles & Permissions",
+      auditLogs: "Audit Logs",
     },
     sessionActive: "Session Active",
     roleLabel: "ADMIN",
@@ -187,8 +208,11 @@ export const DASHBOARD_SIDEBAR_FALLBACK_DICTIONARY: Record<
       notifications: "通知与发件箱",
       visitors: "访客分析",
       accountSecurity: "账户安全",
+      profile: "个人资料",
       security: "安全与验证",
-      adminAccounts: "管理员账户",
+      adminAccounts: "管理员邀请",
+      roleManagement: "角色与权限",
+      auditLogs: "审计日志",
     },
     sessionActive: "会话已激活",
     roleLabel: "管理员",

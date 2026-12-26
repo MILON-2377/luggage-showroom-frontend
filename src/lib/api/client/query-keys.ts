@@ -156,6 +156,10 @@ export const queryKeys = {
 
 
         adminAccounts: () => [...adminRoot, "admin-accounts"] as const,
+        adminRoles: () => [...adminRoot, "roles"] as const,
+        adminRole: (roleId: string) => [...adminRoot, "roles", roleId] as const,
+        availablePermissions: () => [...adminRoot, "permissions"] as const,
+        auditLogs: (params?: QueryParams) => withParams([...adminRoot, "audit-logs"] as const, params),
 
         adminAccountList: (params?: QueryParams) =>
             withParams([...adminRoot, "admin-accounts", "list"] as const, params),
@@ -168,8 +172,11 @@ export const queryKeys = {
         all: authRoot,
 
         me: () => [...authRoot, "me"] as const,
+        ownProfile: () => [...authRoot, "own-profile"] as const,
+        ownAvatar: () => [...authRoot, "own-avatar"] as const,
 
         passkeys: () => [...authRoot, "passkeys"] as const,
+        sessions: () => [...authRoot, "sessions"] as const,
 
         passkeyList: (params?: QueryParams) =>
             withParams([...authRoot, "passkeys", "list"] as const, params),

@@ -4,6 +4,7 @@ import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 
 import type {
     CategoryItem,
+    CategoryDetail,
     CategoryListResponse,
     CreateCategoryRequest,
     CreateCategoryResponse,
@@ -70,8 +71,8 @@ export function listCategories(
 export function getCategoryById(
     categoryId: string,
     signal?: AbortSignal,
-): Promise<CategoryItem> {
-    return adminFetch<CategoryItem>(
+): Promise<CategoryDetail> {
+    return adminFetch<CategoryDetail>(
         ADMIN_ENDPOINTS.categories.detail(categoryId),
         {
             method: "GET",
@@ -98,8 +99,8 @@ export function updateCategory(
     categoryId: string,
     payload: UpdateCategoryRequest,
     signal?: AbortSignal,
-): Promise<CategoryItem> {
-    return adminFetch<CategoryItem>(
+): Promise<CategoryDetail> {
+    return adminFetch<CategoryDetail>(
         ADMIN_ENDPOINTS.categories.detail(categoryId),
         {
             method: "PATCH",

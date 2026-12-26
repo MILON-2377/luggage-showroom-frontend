@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { CatalogOverviewSection } from "@/src/feature/dashboard/catalog/components/overview";
+import { CatalogPermissionGate } from "@/src/feature/dashboard/catalog/components/shared/CatalogPermissionGate";
 
 function CatalogOverviewFallback() {
   return (
@@ -20,7 +21,7 @@ function CatalogOverviewFallback() {
 export default function CatalogOverviewPage() {
   return (
     <Suspense fallback={<CatalogOverviewFallback />}>
-      <CatalogOverviewSection />
+      <CatalogPermissionGate permissions={["products:read", "categories:read", "attributes:read"]}><CatalogOverviewSection /></CatalogPermissionGate>
     </Suspense>
   );
 }

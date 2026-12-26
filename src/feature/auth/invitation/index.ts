@@ -1,9 +1,7 @@
 export { invitationApi } from "./api/invitation.api";
 
-export {
-  InvitationAcceptForm,
-  type InvitationAcceptFormProps,
-} from "./components/InvitationAcceptForm";
+export { InvitationAcceptForm } from "./components/InvitationAcceptForm";
+export { InvitationMfaEnrollment } from "./components/InvitationMfaEnrollment";
 
 export {
   useAcceptInvitationMutation,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -13,8 +14,10 @@ import {
     useUpdateProductMutation,
 } from "../../hooks/useProducts";
 import type { UpdateProductRequest } from "../../types/product.types";
+import { useActiveProductCategoriesQuery, useCategoryProductFormSchemaQuery } from "../../hooks/useCategoryFormSchema";
 import { CatalogErrorState, CatalogSkeleton } from "../shared";
 import { ProductForm, type ProductFormSubmitPayload } from "./ProductForm";
+import { flattenActiveCategoryTree } from "./CategoryDiscoveryBar";
 
 type EditProductViewProps = {
     productId: string;
@@ -28,6 +31,18 @@ export function EditProductView({
     const router = useRouter();
     const detailQuery = useProductDetailQuery(productId);
     const updateMutation = useUpdateProductMutation(productId);
+    const categoriesQuery = useActiveProductCategoriesQuery();
+    const [selectedCategoryId, setSelectedCategoryId] = useState("");
+    const effectiveCategoryId = selectedCategoryId || detailQuery.data?.category.category_id || "";
+    const schemaQuery = useCategoryProductFormSchemaQuery(effectiveCategoryId);
+    const effectiveCategoryOptions = useMemo(() => {
+        const options = flattenActiveCategoryTree(categoriesQuery.data?.items ?? []);
+        const current = detailQuery.data?.category;
+        if (current && !options.some((option) => option.value === current.category_id)) {
+            options.unshift({ label: current.name, value: current.category_id });
+        }
+        return options.length ? options : [...categoryOptions];
+    }, [categoriesQuery.data?.items, detailQuery.data?.category, categoryOptions]);
 
     async function handleUpdateSubmit(payload: ProductFormSubmitPayload) {
         try {
@@ -98,7 +113,11 @@ export function EditProductView({
                 <ProductForm
                     mode="edit"
                     initialData={detailQuery.data}
-                    categoryOptions={categoryOptions}
+                    categoryId={effectiveCategoryId}
+                    onCategoryIdChange={setSelectedCategoryId}
+                    categoryOptions={effectiveCategoryOptions}
+                    categorySchema={schemaQuery.data}
+                    isSchemaLoading={schemaQuery.isFetching}
                     isSubmitting={updateMutation.isPending}
                     submitLabel="Save Changes"
                     onSubmit={handleUpdateSubmit}

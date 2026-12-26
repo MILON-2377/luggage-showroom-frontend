@@ -2,7 +2,9 @@ import { API_CONFIG } from "@/src/config/api";
 
 import { getApiBaseUrl } from "./api-env";
 
-const REFRESH_TIMEOUT_MS = 3_000;
+// Refresh can take several seconds while the backend validates the session.
+// Timing out early and replaying a rotating token can invalidate the session.
+const REFRESH_TIMEOUT_MS = 15_000;
 const MAX_TOKEN_LENGTH = 4096;
 const TOKEN_PATTERN = /^[A-Za-z0-9\-._~+/]+=*$/;
 
@@ -62,7 +64,6 @@ function isValidRotatedCookie(cookie: string, allowedNames: Set<string>): boolea
     /;\s*httponly(?:;|$)/i.test(cookie) &&
     /;\s*secure(?:;|$)/i.test(cookie) &&
     /;\s*path=\/(?:;|$)/i.test(cookie) &&
-    /;\s*samesite=lax(?:;|$)/i.test(cookie) &&
     !/;\s*domain=/i.test(cookie)
   );
 }

@@ -12,6 +12,7 @@ import type { ListPublicProductsParams } from "../types/product.types";
 const ALLOWED_SORTS: CatalogSortValue[] = [
   "featured",
   "newest",
+  "name",
   "price_asc",
   "price_desc",
 ];

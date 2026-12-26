@@ -8,6 +8,7 @@ import { Label } from "@/src/components/ui/label";
 import { FormSelect, type SelectOption } from "@/src/feature/common/components";
 
 import type { VariantDraftRow } from "../product-form.types";
+import type { ProductStatus } from "../../../types/product.types";
 
 type ProductVariantsSectionProps = {
     rows: VariantDraftRow[];
@@ -172,7 +173,7 @@ export function ProductVariantsSection({
                                     <FormSelect
                                         value={row.status}
                                         onChange={(val) =>
-                                            onUpdateRow(row.key, { status: val })
+                                            onUpdateRow(row.key, { status: val as ProductStatus })
                                         }
                                         options={VARIANT_STATUS_OPTIONS}
                                         aria-label="Variant status"

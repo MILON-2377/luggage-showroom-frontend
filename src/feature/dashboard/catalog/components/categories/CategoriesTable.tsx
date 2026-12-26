@@ -15,6 +15,8 @@ type CategoriesTableProps = {
   isLoading?: boolean;
   errorMessage?: string | null;
   onRetry?: () => void;
+  canUpdate?: boolean;
+  canCreate?: boolean;
 };
 
 export function CategoriesTable({
@@ -25,6 +27,8 @@ export function CategoriesTable({
   isLoading = false,
   errorMessage = null,
   onRetry,
+  canUpdate = true,
+  canCreate = true,
 }: CategoriesTableProps) {
   const router = useRouter();
 
@@ -82,7 +86,7 @@ export function CategoriesTable({
             <RotateCcw className="mr-1.5 size-3.5" aria-hidden="true" />
             Reset Filters
           </Button>
-        ) : (
+        ) : canCreate ? (
           <Button
             type="button"
             size="sm"
@@ -91,7 +95,7 @@ export function CategoriesTable({
             <Plus className="mr-1.5 size-3.5" aria-hidden="true" />
             Create Category
           </Button>
-        )}
+        ) : null}
       </div>
     );
   }
@@ -106,10 +110,9 @@ export function CategoriesTable({
             <th className="px-4 py-3">Parent</th>
             <th className="px-4 py-3">Order</th>
             <th className="px-4 py-3">Children</th>
-            <th className="px-4 py-3">Attributes</th>
             <th className="px-4 py-3">Media</th>
             <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3 text-right">Actions</th>
+            {canUpdate && <th className="px-4 py-3 text-right">Actions</th>}
           </tr>
         </thead>
 
@@ -163,9 +166,6 @@ export function CategoriesTable({
                   {category.children?.length ?? 0}
                 </td>
 
-                <td className="px-4 py-3 font-mono text-xs text-[var(--foreground)]">
-                  {category.attributes?.length ?? 0}
-                </td>
 
                 <td className="px-4 py-3 font-mono text-xs text-[var(--foreground)]">
                   {category.media?.length ?? 0}
@@ -177,7 +177,7 @@ export function CategoriesTable({
                   </span>
                 </td>
 
-                <td className="px-4 py-3 text-right">
+                {canUpdate && <td className="px-4 py-3 text-right">
                   <Button
                     type="button"
                     variant="outline"
@@ -191,7 +191,7 @@ export function CategoriesTable({
                     <Pencil className="mr-1.5 size-3.5" aria-hidden="true" />
                     Edit
                   </Button>
-                </td>
+                </td>}
               </tr>
             );
           })}

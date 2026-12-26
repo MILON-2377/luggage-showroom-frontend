@@ -15,15 +15,48 @@ import type {
     ResetPasswordResponse,
     RevokePasskeyRequest,
     RevokePasskeyResponse,
+    RegenerateRecoveryCodesRequest,
+    RegenerateRecoveryCodesResponse,
+    AdminSessionListResponse,
+    RevokeSessionsResponse,
     StepUpOptionsRequest,
     StepUpOptionsResponse,
     StepUpRecoveryOptionsRequest,
     VerifyPasswordResetRequest,
     VerifyPasswordResetResponse,
+    PasskeyRegistrationOptionsResponse,
+    TotpReplacementOptionsResponse,
+    TotpReplacementVerifyRequest,
+    MessageResponse,
+    AuditLogParams,
+    AuditLogResponse,
 } from "../types/auth-security.types";
-import { PasskeyRegistrationOptionsResponse } from "@/src/feature/auth/initial-mfa-setup/types/passkey-registration.types";
 
 export const authSecurityApi = {
+    regenerateRecoveryCodes(payload: RegenerateRecoveryCodesRequest): Promise<RegenerateRecoveryCodesResponse> {
+        return adminFetch<RegenerateRecoveryCodesResponse>(ADMIN_ENDPOINTS.auth.recoveryCodesRegenerate, {
+            method: "POST",
+            body: { step_up: payload.step_up },
+            cache: "no-store",
+        });
+    },
+
+    listSessions(): Promise<AdminSessionListResponse> {
+        return adminFetch<AdminSessionListResponse>(ADMIN_ENDPOINTS.auth.sessions, { method: "GET", cache: "no-store" });
+    },
+
+    revokeSession(sessionId: string): Promise<void> {
+        return adminFetch<void>(ADMIN_ENDPOINTS.auth.session(sessionId), { method: "DELETE" });
+    },
+
+    revokeOtherSessions(): Promise<RevokeSessionsResponse> {
+        return adminFetch<RevokeSessionsResponse>(ADMIN_ENDPOINTS.auth.revokeOtherSessions, { method: "POST" });
+    },
+
+    revokeAllSessions(): Promise<RevokeSessionsResponse> {
+        return adminFetch<RevokeSessionsResponse>(ADMIN_ENDPOINTS.auth.revokeAllSessions, { method: "POST" });
+    },
+
     generateStepUpOptions(
         payload: StepUpOptionsRequest,
     ): Promise<StepUpOptionsResponse> {
@@ -74,6 +107,12 @@ export const authSecurityApi = {
                 cache: "no-store",
             },
         );
+    },
+
+    verifyResetPasswordToken(payload: VerifyPasswordResetRequest): Promise<VerifyPasswordResetResponse> {
+        return adminFetch<VerifyPasswordResetResponse>(ADMIN_ENDPOINTS.auth.resetPasswordVerify, {
+            method: "POST", body: JSON.stringify(payload), cache: "no-store",
+        });
     },
 
     resetPassword(
@@ -159,5 +198,25 @@ export const authSecurityApi = {
                 cache: "no-store",
             },
         );
+    },
+
+    getTotpReplacementOptions(): Promise<TotpReplacementOptionsResponse> {
+        return adminFetch<TotpReplacementOptionsResponse>(ADMIN_ENDPOINTS.auth.totpReplacementOptions, { method: "POST", cache: "no-store" });
+    },
+    verifyTotpReplacement(payload: TotpReplacementVerifyRequest): Promise<MessageResponse> {
+        return adminFetch<MessageResponse>(ADMIN_ENDPOINTS.auth.totpReplacementVerify, { method: "POST", body: JSON.stringify(payload), cache: "no-store" });
+    },
+    revokeTotp(payload: { step_up: import("../types/auth-security.types").StepUpProofRequest }): Promise<MessageResponse> {
+        return adminFetch<MessageResponse>(ADMIN_ENDPOINTS.auth.totpRevoke, { method: "POST", body: JSON.stringify(payload), cache: "no-store" });
+    },
+    auditLogs(params: AuditLogParams = {}): Promise<AuditLogResponse> {
+        const query = new URLSearchParams();
+        for (const key of ["actor_admin_user_id", "target_admin_user_id", "action"] as const) {
+            const value = params[key]?.trim();
+            if (value) query.set(key, value);
+        }
+        query.set("limit", String(params.limit ?? 50));
+        query.set("offset", String(params.offset ?? 0));
+        return adminFetch<AuditLogResponse>(`${ADMIN_ENDPOINTS.auth.auditLogs}?${query}`, { method: "GET", cache: "no-store" });
     },
 };

@@ -6,6 +6,7 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
+import { useAuth } from "@/src/providers/AuthProvider";
 import { FormSelect, type SelectOption } from "@/src/feature/common/components";
 
 import {
@@ -27,6 +28,7 @@ const DATA_TYPE_FILTER_OPTIONS: readonly SelectOption[] = [
   { label: "Text", value: "text" },
   { label: "Number", value: "number" },
   { label: "Boolean", value: "boolean" },
+  { label: "Date", value: "date" },
   { label: "Select", value: "select" },
   { label: "Multi Select", value: "multi_select" },
 ];
@@ -34,6 +36,10 @@ const DATA_TYPE_FILTER_OPTIONS: readonly SelectOption[] = [
 const PAGE_SIZE = 20;
 
 export function AttributesListView() {
+  const { user } = useAuth();
+  const canCreate = user?.roles.includes("super_admin") || user?.permissions.includes("attributes:create") || false;
+  const canUpdate = user?.roles.includes("super_admin") || user?.permissions.includes("attributes:update") || false;
+  const canDelete = user?.roles.includes("super_admin") || user?.permissions.includes("attributes:delete") || false;
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedDataType, setSelectedDataType] = useState<string>("");
@@ -93,12 +99,12 @@ export function AttributesListView() {
           </p>
         </div>
 
-        <Link href="/dashboard/catalog/attributes/new">
+        {canCreate && <Link href="/dashboard/catalog/attributes/new">
           <Button type="button" size="sm">
             <Plus className="mr-1.5 size-4" aria-hidden="true" />
             New Attribute
           </Button>
-        </Link>
+        </Link>}
       </div>
 
       <form
@@ -218,7 +224,7 @@ export function AttributesListView() {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
-                          <Link
+                          {canUpdate && <Link
                             href={`/dashboard/catalog/attributes/${attr.attribute_id}/edit`}
                           >
                             <Button
@@ -229,9 +235,9 @@ export function AttributesListView() {
                             >
                               <Pencil className="size-3.5" aria-hidden="true" />
                             </Button>
-                          </Link>
+                          </Link>}
 
-                          <Button
+                          {canDelete && <Button
                             type="button"
                             variant="ghost"
                             size="icon"
@@ -242,7 +248,7 @@ export function AttributesListView() {
                             aria-label={`Delete ${attr.name}`}
                           >
                             <Trash2 className="size-3.5" aria-hidden="true" />
-                          </Button>
+                          </Button>}
                         </div>
                       </td>
                     </tr>

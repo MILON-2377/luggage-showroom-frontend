@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, UserRound } from "lucide-react";
 
@@ -12,6 +13,7 @@ import {
 } from "@/src/components/ui/sheet";
 import { useLanguage } from "@/src/providers";
 import { useAuth } from "@/src/providers/AuthProvider";
+import { useOwnAvatar } from "@/src/feature/dashboard/profile/hooks/useOwnProfile";
 
 import {
   DASHBOARD_NAV_ITEMS,
@@ -109,21 +111,19 @@ function DashboardHeaderBreadcrumbFallback({
 
 export function DashboardHeader({ dictionary }: DashboardHeaderProps) {
   const { user, isLoading } = useAuth();
+  const { data: avatar } = useOwnAvatar();
   const [imgError, setImgError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const adminName = user
-    ? user.profile.display_name ||
-      [user.profile.first_name, user.profile.last_name]
+    ? user.profile?.display_name ||
+      [user.profile?.first_name, user.profile?.last_name]
         .filter(Boolean)
         .join(" ") ||
       user.email
     : null;
 
-  const avatarUrl =
-    user && "avatar_url" in user.profile
-      ? (user.profile.avatar_url as string | null | undefined)
-      : null;
+  const avatarUrl = avatar?.url ?? null;
 
   const initials = adminName
     ? adminName
@@ -174,10 +174,13 @@ export function DashboardHeader({ dictionary }: DashboardHeaderProps) {
         <div className="flex max-w-[130px] min-w-0 shrink-0 items-center gap-2.5 rounded-2xl border border-[#d8c29e]/60 bg-gradient-to-br from-[#403831] to-[#27221f] p-1.5 pr-3 shadow-[0_3px_10px_#00000040,inset_0_1px_0_#ffffff15] sm:max-w-[220px]">
           <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#c5a16e] bg-gradient-to-br from-[#63313d] to-[#2b1921] shadow-[inset_0_1px_0_#ffffff30] [&>span]:text-[#f0d7a3] [&>svg]:text-[#f0d7a3]">
             {avatarUrl && !imgError ? (
-              <img
+              <Image
                 src={avatarUrl}
                 alt={adminName ?? "Admin avatar"}
                 onError={() => setImgError(true)}
+                width={36}
+                height={36}
+                unoptimized
                 className="size-full object-cover"
               />
             ) : initials ? (

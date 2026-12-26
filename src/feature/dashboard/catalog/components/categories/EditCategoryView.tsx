@@ -15,6 +15,8 @@ import type {
   CategoryStatus,
   UpdateCategoryRequest,
 } from "../../types/category.types";
+import { useAttributesQuery } from "../../hooks/useAttributes";
+import { useAuth } from "@/src/providers/AuthProvider";
 import { CategoryForm, type CategoryFormInitialData } from "./CategoryForm";
 
 type EditCategoryViewProps = {
@@ -48,6 +50,9 @@ export function EditCategoryView({ categoryId }: EditCategoryViewProps) {
     refetch,
   } = useCategoryDetailQuery(categoryId);
   const updateMutation = useUpdateCategoryMutation(categoryId);
+  const { user } = useAuth();
+  const attributesQuery = useAttributesQuery({ page: 1, page_size: 100 }, user?.permissions.includes("attributes:read") ?? false);
+  const availableAttributes = (attributesQuery.data ?? []).map((item) => ({ id: item.attribute_id, label: item.name }));
 
   const parentCategoryOptions = categories
     .filter((cat) => cat.category_id !== categoryId)
@@ -56,9 +61,9 @@ export function EditCategoryView({ categoryId }: EditCategoryViewProps) {
       value: cat.category_id,
     }));
 
-  async function handleUpdate(payload: UpdateCategoryRequest) {
+  async function handleUpdate(payload: UpdateCategoryRequest | import("../../types/category.types").CreateCategoryRequest) {
     try {
-      await updateMutation.mutateAsync(payload);
+      await updateMutation.mutateAsync(payload as UpdateCategoryRequest);
       router.push("/dashboard/catalog/categories");
     } catch {
       // Error is surfaced via updateMutation.isError
@@ -193,6 +198,8 @@ export function EditCategoryView({ categoryId }: EditCategoryViewProps) {
 
       <CategoryForm
         key={category.category_id}
+        mode="edit"
+        availableAttributes={availableAttributes}
         initialData={initialData}
         parentCategoryOptions={parentCategoryOptions}
         isSubmitting={updateMutation.isPending}

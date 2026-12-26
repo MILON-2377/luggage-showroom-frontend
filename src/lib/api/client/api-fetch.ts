@@ -1,15 +1,16 @@
 import { API_CONFIG } from "@/src/config/api";
+import { ADMIN_ENDPOINTS } from "./endpoints";
 
 import { ApiError } from "../errors/api-error";
 
 const NETWORK_ERROR_STATUS = 503;
 const NO_BODY_STATUSES = new Set([204, 205, 304]);
-const REPLAYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const CLIENT_REFRESH_TIMEOUT_MS = 10_000;
 
 const ADMIN_PROXY_ROOT = API_CONFIG.PROXY.ADMIN.replace(/\/+$/, "");
 const ADMIN_PROXY_PREFIX = `${ADMIN_PROXY_ROOT}/`;
-const AUTH_ME_PATH = `${ADMIN_PROXY_ROOT}/auth/me`;
+const AUTH_REFRESH_PATH = `${ADMIN_PROXY_ROOT}/${ADMIN_ENDPOINTS.auth.refresh}`;
+const SESSION_INVALIDATED_EVENT = "bagguage:auth-session-invalidated";
 
 let inflightClientRefresh: Promise<boolean> | null = null;
 let sessionInvalidated = false;
@@ -49,6 +50,7 @@ type ApiErrorEnvelope = {
   code?: unknown;
   message?: unknown;
   details?: unknown;
+  request_id?: unknown;
 };
 
 function getErrorEnvelope(payload: unknown): ApiErrorEnvelope | undefined {
@@ -189,14 +191,27 @@ function extractRequestPathname(input: RequestInfo | URL): string | null {
   }
 }
 
-function isAdminProxyRequest(input: RequestInfo | URL): boolean {
+function isEligibleAuthenticatedRequest(input: RequestInfo | URL): boolean {
   const pathname = extractRequestPathname(input);
-  return pathname !== null && pathname.startsWith(ADMIN_PROXY_PREFIX);
+  if (!pathname || !pathname.startsWith(ADMIN_PROXY_PREFIX)) return false;
+  const authPath = pathname.slice(ADMIN_PROXY_PREFIX.length);
+  return ![
+    "auth/refresh",
+    "auth/login",
+    "auth/logout",
+    "auth/forgot-password",
+    "auth/password-reset/verify",
+    "auth/password-reset/confirm",
+    "auth/invitation/validate",
+    "auth/invitation/accept",
+  ].some((path) => authPath === path || authPath.startsWith(`${path}/`));
 }
 
-function isAuthMeRequest(input: RequestInfo | URL): boolean {
-  const pathname = extractRequestPathname(input);
-  return pathname === AUTH_ME_PATH;
+function notifySessionInvalidated(): void {
+  sessionInvalidated = true;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_INVALIDATED_EVENT));
+  }
 }
 
 function triggerSingleFlightRefresh(): Promise<boolean> {
@@ -210,8 +225,8 @@ function triggerSingleFlightRefresh(): Promise<boolean> {
 
   const refreshPromise = (async (): Promise<boolean> => {
     try {
-      const response = await fetch(AUTH_ME_PATH, {
-        method: "GET",
+      const response = await fetch(AUTH_REFRESH_PATH, {
+        method: "POST",
         headers: {
           Accept: "application/json",
         },
@@ -222,14 +237,15 @@ function triggerSingleFlightRefresh(): Promise<boolean> {
 
       await response.body?.cancel().catch(() => undefined);
 
-      if (response.status === 401 || response.status === 403) {
-        sessionInvalidated = true;
-      } else if (response.ok) {
+      const succeeded = response.status === 204;
+      if (succeeded) {
         sessionInvalidated = false;
+      } else {
+        notifySessionInvalidated();
       }
-
-      return response.ok;
+      return succeeded;
     } catch {
+      notifySessionInvalidated();
       return false;
     } finally {
       inflightClientRefresh = null;
@@ -310,9 +326,8 @@ export async function apiFetch<T>(
   if (
     response.status === 401 &&
     !init.__retriedAfterRefresh &&
-    REPLAYABLE_METHODS.has(method) &&
-    isAdminProxyRequest(input) &&
-    !isAuthMeRequest(input) &&
+    isEligibleAuthenticatedRequest(input) &&
+    !(body instanceof ReadableStream) &&
     !init.signal?.aborted
   ) {
     await response.body?.cancel().catch(() => undefined);
@@ -325,6 +340,10 @@ export async function apiFetch<T>(
         __retriedAfterRefresh: true,
       });
     }
+  }
+
+  if (response.status === 401 && init.__retriedAfterRefresh) {
+    notifySessionInvalidated();
   }
 
   if (response.ok && init.responseType === "blob") {
@@ -349,6 +368,11 @@ export async function apiFetch<T>(
         : typeof errorPayload?.code === "string"
           ? errorPayload.code
           : undefined;
+    const requestId = typeof errorPayload?.request_id === "string"
+      ? errorPayload.request_id
+      : typeof envelope?.request_id === "string"
+        ? envelope.request_id
+        : undefined;
 
     throw new ApiError({
       message: getErrorMessage(
@@ -357,7 +381,8 @@ export async function apiFetch<T>(
       ),
       status: response.status,
       code,
-      details: envelope ? envelope.details : (errorPayload?.errors ?? payload),
+      details: envelope ? envelope.details : (errorPayload?.details ?? errorPayload?.errors ?? payload),
+      requestId,
     });
   }
 

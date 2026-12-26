@@ -1,5 +1,5 @@
 // src/feature/public/categories/types/public-categories.types.ts
-export type CategoryMediaRole = "thumbnail" | "banner" | "icon" | string;
+export type CategoryMediaRole = "image" | "banner" | "thumbnail";
 
 export interface PublicProductCategoryMediaResponse {
   media_role: CategoryMediaRole;

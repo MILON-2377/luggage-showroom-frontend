@@ -11,6 +11,9 @@ export {
 } from "./components";
 
 export { AccountSecurityHeader } from "./components/AccountSecurityHeader";
+export { RecoveryCodesCard } from "./components/RecoveryCodesCard";
+export { SessionManagementCard } from "./components/SessionManagementCard";
+export { TotpManagementCard } from "./components/TotpManagementCard";
 export { AccountSecurityOverviewRail } from "./components/AccountSecurityOverviewRail";
 
 export {

@@ -3,6 +3,7 @@ export type ApiErrorDetails = {
   status: number;
   code?: string;
   details?: unknown;
+  requestId?: string;
   cause?: unknown;
 };
 
@@ -11,15 +12,17 @@ export type ApiErrorBody = {
   status: number;
   code?: string;
   details?: unknown;
+  request_id?: string;
 };
 
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly details?: unknown;
+  readonly requestId?: string;
   readonly cause?: unknown;
 
-  constructor({ message, status, code, details, cause }: ApiErrorDetails) {
+  constructor({ message, status, code, details, requestId, cause }: ApiErrorDetails) {
     super(message);
 
     this.name = "ApiError";
@@ -32,6 +35,8 @@ export class ApiError extends Error {
     if (details !== undefined) {
       this.details = details;
     }
+
+    if (requestId !== undefined) this.requestId = requestId;
 
     if (cause !== undefined) {
       this.cause = cause;
@@ -58,6 +63,7 @@ export class ApiError extends Error {
       status: this.status,
       ...(this.code !== undefined && { code: this.code }),
       ...(this.details !== undefined && { details: this.details }),
+      ...(this.requestId !== undefined && { request_id: this.requestId }),
     };
   }
 }

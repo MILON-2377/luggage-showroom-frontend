@@ -3,13 +3,9 @@ import {
   type RotateAuthTokensResult,
 } from "./rotate-auth-tokens";
 
-// Must stay below the backend REFRESH_REUSE_GRACE (10s).
-const RECENT_ROTATION_TTL_MS = 8_000;
-
-// 3 attempts of 3s each plus the backoff below is about 9.75s worst case,
-// which stays inside the backend REFRESH_REUSE_GRACE (10s).
-const MAX_ATTEMPTS = 3;
-const RETRY_BACKOFF_MS = [250, 500] as const;
+// Keep the rotated result available to requests that arrived with the same
+// cookie while the backend was processing a slow refresh.
+const RECENT_ROTATION_TTL_MS = 9_000;
 
 type RecentRotation = {
   outcome: RotateAuthTokensResult;
@@ -40,27 +36,6 @@ function getStore(): RotationStore {
   return store;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function rotateWithRetry(
-  refreshToken: string,
-): Promise<RotateAuthTokensResult> {
-  let outcome = await rotateAuthTokens(refreshToken);
-
-  for (
-    let attempt = 1;
-    attempt < MAX_ATTEMPTS && outcome.status === "unavailable";
-    attempt += 1
-  ) {
-    await sleep(RETRY_BACKOFF_MS[attempt - 1]);
-    outcome = await rotateAuthTokens(refreshToken);
-  }
-
-  return outcome;
-}
-
 export function rotateAuthTokensOnce(
   refreshToken: string,
 ): Promise<RotateAuthTokensResult> {
@@ -85,7 +60,9 @@ export function rotateAuthTokensOnce(
     return existing;
   }
 
-  const promise = rotateWithRetry(refreshToken)
+  // A timeout is ambiguous: the backend may still rotate the token. Never
+  // replay the same refresh token automatically after an unavailable result.
+  const promise = rotateAuthTokens(refreshToken)
     .then((outcome) => {
       if (outcome.status !== "unavailable") {
         recent.set(refreshToken, {

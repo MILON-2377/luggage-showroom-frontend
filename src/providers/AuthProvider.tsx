@@ -43,6 +43,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [error, queryClient]);
 
+  useEffect(() => {
+    const handleSessionInvalidated = () =>
+      handleUnauthorized(queryClient, { clearServerSession: false });
+    window.addEventListener("bagguage:auth-session-invalidated", handleSessionInvalidated);
+    return () => window.removeEventListener("bagguage:auth-session-invalidated", handleSessionInvalidated);
+  }, [queryClient]);
+
   const value: AuthContextValue = {
     user: user ?? null,
     isAuthenticated: Boolean(user),

@@ -14,12 +14,8 @@ import type {
 function buildListProductsEndpoint(params: ListProductsParams = {}): string {
     const searchParams = new URLSearchParams();
 
-    if (params.page !== undefined) {
-        searchParams.set("page", String(params.page));
-    }
-    if (params.page_size !== undefined) {
-        searchParams.set("page_size", String(params.page_size));
-    }
+    searchParams.set("page", String(Math.max(1, Math.trunc(params.page ?? 1))));
+    searchParams.set("page_size", String(Math.min(100, Math.max(1, Math.trunc(params.page_size ?? 20)))));
     if (params.search && params.search.trim()) {
         searchParams.set("search", params.search.trim());
     }

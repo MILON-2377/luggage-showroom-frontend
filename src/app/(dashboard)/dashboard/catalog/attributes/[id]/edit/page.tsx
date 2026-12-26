@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { EditAttributeView } from "@/src/feature/dashboard/catalog/components/attributes/EditAttributeView";
 import { CatalogSkeleton } from "@/src/feature/dashboard/catalog/components/shared";
+import { CatalogPermissionGate } from "@/src/feature/dashboard/catalog/components/shared/CatalogPermissionGate";
 
 type EditAttributePageProps = {
   params: Promise<{ id: string }>;
@@ -10,7 +11,7 @@ type EditAttributePageProps = {
 async function EditAttributeContent({ params }: EditAttributePageProps) {
   const { id } = await params;
 
-  return <EditAttributeView attributeId={decodeURIComponent(id)} />;
+  return <CatalogPermissionGate permissions={["attributes:read", "attributes:update"]}><EditAttributeView attributeId={decodeURIComponent(id)} /></CatalogPermissionGate>;
 }
 
 export default function EditAttributePage({ params }: EditAttributePageProps) {

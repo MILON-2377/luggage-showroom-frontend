@@ -17,6 +17,9 @@ export function resolvePublicApiUrl(path: string): string {
 export const ADMIN_ENDPOINTS = {
     auth: {
         me: "auth/me",
+        meProfile: "auth/me/profile",
+        meAvatar: "auth/me/avatar",
+        refresh: "auth/refresh",
         login: "auth/login",
         logout: "auth/logout",
 
@@ -42,10 +45,16 @@ export const ADMIN_ENDPOINTS = {
 
         // Inside ADMIN_ENDPOINTS.auth
         stepUpOptions: "auth/step-up/options",
+        recoveryCodesRegenerate: "auth/recovery-codes/regenerate",
+        sessions: "auth/sessions",
+        session: (sessionId: string) => `auth/sessions/${segment(sessionId)}`,
+        revokeOtherSessions: "auth/sessions/revoke-others",
+        revokeAllSessions: "auth/sessions/revoke-all",
         passwordResetStepUpOptions: "auth/password-reset/step-up/options",
 
         forgotPassword: "auth/forgot-password",
         passwordResetVerify: "auth/password-reset/verify",
+        resetPasswordVerify: "auth/reset-password/verify",
         passwordResetConfirm: "auth/password-reset/confirm",
         passwordChange: "auth/password/change",
 
@@ -56,6 +65,10 @@ export const ADMIN_ENDPOINTS = {
             `auth/passkeys/${segment(credentialId)}/revoke`,
         passkeyAddOptions: "auth/passkeys/registration/options",
         passkeyAddVerify: "auth/passkeys/registration/verify",
+        totpReplacementOptions: "auth/totp/replacement/options",
+        totpReplacementVerify: "auth/totp/replacement/verify",
+        totpRevoke: "auth/totp/revoke",
+        auditLogs: "auth/audit-logs",
     },
 
     adminAccounts: {
@@ -75,11 +88,22 @@ export const ADMIN_ENDPOINTS = {
             `auth/admin-accounts/${segment(adminUserId)}/role`,
         revokeSessions: (adminUserId: string) =>
             `auth/admin-accounts/${segment(adminUserId)}/sessions/revoke`,
+        resetMfa: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/mfa/reset`,
+        delete: (adminUserId: string) =>
+            `auth/admin-accounts/${segment(adminUserId)}/delete`,
     },
 
     adminInvitation: {
-        validate: "admin/auth/invitation/validate",
-        accept: "admin/auth/invitation/accept",
+        validate: "auth/invitation/validate",
+        accept: "auth/invitation/accept",
+    },
+
+    adminRoles: {
+        list: "auth/roles",
+        detail: (roleId: string) => `auth/roles/${segment(roleId)}`,
+        permissions: (roleId: string) => `auth/roles/${segment(roleId)}/permissions`,
+        availablePermissions: "auth/permissions",
     },
 
     media: {

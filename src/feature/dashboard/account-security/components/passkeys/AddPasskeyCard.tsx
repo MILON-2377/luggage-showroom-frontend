@@ -48,6 +48,8 @@ function getPasskeyErrorMessage(error: unknown): string {
 
 export function AddPasskeyCard() {
     const [credentialName, setCredentialName] = useState("");
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [totpCode, setTotpCode] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
@@ -75,8 +77,10 @@ export function AddPasskeyCard() {
 
         const trimmedName = credentialName.trim() || undefined;
         try {
-            await mutateAsync(trimmedName ? { credentialName: trimmedName } : {});
+            await mutateAsync({ credentialName: trimmedName, currentPassword, totpCode });
             setCredentialName("");
+            setCurrentPassword("");
+            setTotpCode("");
             setSuccessMessage("Passkey registered and added to your account.");
         } catch (error) {
             setErrorMessage(getPasskeyErrorMessage(error));
@@ -114,6 +118,15 @@ export function AddPasskeyCard() {
                             disabled={isPending}
                         />
                     </div>
+
+                    <details className="rounded-md border border-border p-3">
+                        <summary className="cursor-pointer text-sm font-medium">Password and authenticator proof (if requested)</summary>
+                        <p className="mt-2 text-xs text-muted-foreground">Only sent when the server requires password and TOTP proof. Values stay in this form and are cleared after success.</p>
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-1"><Label htmlFor="passkey-current-password">Current password</Label><Input id="passkey-current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} disabled={isPending} /></div>
+                            <div className="space-y-1"><Label htmlFor="passkey-totp-code">6 digit authenticator code</Label><Input id="passkey-totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={totpCode} onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, ""))} disabled={isPending} /></div>
+                        </div>
+                    </details>
 
                     <Alert>
                         <ShieldCheck className="size-4" />

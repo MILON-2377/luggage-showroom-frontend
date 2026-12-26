@@ -26,6 +26,7 @@ export function useInviteAdminAccountMutation() {
   >({
     mutationKey: [...queryKeys.admin.adminAccounts(), "invite"] as const,
     mutationFn: (payload) => adminAccountsApi.invite(payload),
+    retry: false,
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.admin.adminAccounts(),
@@ -40,10 +41,16 @@ export function useResendInvitationMutation() {
   return useMutation<CreateInvitedAccountResponse, Error, string>({
     mutationKey: [...queryKeys.admin.adminAccounts(), "resend-invite"] as const,
     mutationFn: (adminUserId) => adminAccountsApi.resendInvitation(adminUserId),
+    retry: false,
     onSuccess: async (_, adminUserId) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.admin.adminAccount(adminUserId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.admin.adminAccounts(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.admin.adminAccount(adminUserId),
+        }),
+      ]);
     },
   });
 }
@@ -55,6 +62,7 @@ export function useRevokeInvitationMutation() {
     mutationKey: [...queryKeys.admin.adminAccounts(), "revoke-invite"] as const,
     mutationFn: ({ adminUserId, payload }) =>
       adminAccountsApi.revokeInvitation(adminUserId, payload),
+    retry: false,
     onSuccess: async (_, { adminUserId }) => {
       await Promise.all([
         queryClient.invalidateQueries({

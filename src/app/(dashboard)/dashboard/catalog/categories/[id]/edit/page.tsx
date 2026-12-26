@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { EditCategoryView } from "@/src/feature/dashboard/catalog/components/categories/EditCategoryView";
+import { CatalogPermissionGate } from "@/src/feature/dashboard/catalog/components/shared/CatalogPermissionGate";
 
 type EditCategoryPageProps = {
   params: Promise<{ id: string }>;
@@ -9,7 +10,7 @@ type EditCategoryPageProps = {
 async function EditCategoryContent({ params }: EditCategoryPageProps) {
   const { id } = await params;
 
-  return <EditCategoryView categoryId={decodeURIComponent(id)} />;
+  return <CatalogPermissionGate permissions={["categories:read", "categories:update"]}><EditCategoryView categoryId={decodeURIComponent(id)} /></CatalogPermissionGate>;
 }
 
 export default function EditCategoryPage({ params }: EditCategoryPageProps) {

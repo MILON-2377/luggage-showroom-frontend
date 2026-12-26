@@ -4,6 +4,7 @@ import { ADMIN_ENDPOINTS } from "@/src/lib/api/client/endpoints";
 import type {
   AdminAccountDetailResponse,
   AdminAccountListResponse,
+  AdminRolesResponse,
   AdminUserStatus,
   ChangeAdminRoleRequest,
   CreateInvitedAccountRequest,
@@ -11,6 +12,7 @@ import type {
   DisableAdminAccountRequest,
   RevokedSessionsResponse,
   RevokeInvitedAccountRequest,
+  StepUpProofRequest,
 } from "../types/admin-accounts.types";
 
 export interface ListAdminAccountsParams {
@@ -54,6 +56,13 @@ function buildListAdminAccountsPath(params?: ListAdminAccountsParams): string {
 }
 
 export const adminAccountsApi = {
+  roles(): Promise<AdminRolesResponse> {
+    return adminFetch<AdminRolesResponse>(ADMIN_ENDPOINTS.adminRoles.list, {
+      method: "GET",
+      cache: "no-store",
+    });
+  },
+
   list(params?: ListAdminAccountsParams): Promise<AdminAccountListResponse> {
     return adminFetch<AdminAccountListResponse>(
       buildListAdminAccountsPath(params),
@@ -120,6 +129,13 @@ export const adminAccountsApi = {
         cache: "no-store",
       },
     );
+  },
+
+  resetMfa(adminUserId: string, step_up: StepUpProofRequest): Promise<void> {
+    return adminFetch<void>(ADMIN_ENDPOINTS.adminAccounts.resetMfa(adminUserId), { method: "POST", body: JSON.stringify({ step_up }), cache: "no-store" });
+  },
+  delete(adminUserId: string, step_up: StepUpProofRequest): Promise<void> {
+    return adminFetch<void>(ADMIN_ENDPOINTS.adminAccounts.delete(adminUserId), { method: "POST", body: JSON.stringify({ step_up }), cache: "no-store" });
   },
 
   invite(

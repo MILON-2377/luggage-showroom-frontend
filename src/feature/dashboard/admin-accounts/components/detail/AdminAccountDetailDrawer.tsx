@@ -10,6 +10,12 @@ export interface AdminAccountDetailDrawerProps {
   isLoading: boolean;
   error: Error | null;
   onClose: () => void;
+  canManage?: boolean;
+  canDelete?: boolean;
+  isBusy?: boolean;
+  actionError?: string | null;
+  onResetMfa?: () => void;
+  onDelete?: () => void;
 }
 
 export function AdminAccountDetailDrawer({
@@ -17,6 +23,12 @@ export function AdminAccountDetailDrawer({
   isLoading,
   error,
   onClose,
+  canManage = false,
+  canDelete = false,
+  isBusy = false,
+  actionError,
+  onResetMfa,
+  onDelete,
 }: AdminAccountDetailDrawerProps) {
   if (!account && !isLoading && !error) {
     return null;
@@ -47,6 +59,7 @@ export function AdminAccountDetailDrawer({
       )}
 
       {account && (
+        <>
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs text-muted-foreground">Status</dt>
@@ -85,6 +98,10 @@ export function AdminAccountDetailDrawer({
             </dd>
           </div>
         </dl>
+        {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
+        {canManage && account.status === "active" && <Button type="button" variant="outline" disabled={isBusy} onClick={onResetMfa}>Reset MFA</Button>}
+        {canDelete && ["inactive", "disabled", "pending_mfa_setup"].includes(account.status) && <Button type="button" variant="destructive" disabled={isBusy} onClick={onDelete}>Delete account</Button>}
+        </>
       )}
     </aside>
   );

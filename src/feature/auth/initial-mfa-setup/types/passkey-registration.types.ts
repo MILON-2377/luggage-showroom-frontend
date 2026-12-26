@@ -54,5 +54,6 @@ export type PasskeyRegistrationVerificationRequest = {
 
 export type PasskeyRegistrationVerificationResponse = {
   credential_id: string;
-  credential_name: string;
+  credential_name: string | null;
+  recovery_codes: string[];
 };

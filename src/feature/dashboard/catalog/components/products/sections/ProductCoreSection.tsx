@@ -100,6 +100,7 @@ export function ProductCoreSection({
           <Label htmlFor="product-code">Product Code</Label>
           <Input
             id="product-code"
+            maxLength={100}
             value={productCode}
             onChange={(e) => onProductCodeChange(e.target.value)}
             placeholder="e.g. LUG-SPN-24"
@@ -111,6 +112,7 @@ export function ProductCoreSection({
           <Label htmlFor="product-name">Product Name</Label>
           <Input
             id="product-name"
+            maxLength={150}
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
             placeholder="e.g. Voyager Polycarbonate Spinner 24"

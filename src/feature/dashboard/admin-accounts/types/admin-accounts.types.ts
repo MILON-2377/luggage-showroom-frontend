@@ -3,8 +3,10 @@ import type { StepUpProofRequest } from "../../account-security/types/auth-secur
 export type { StepUpProofRequest };
 
 export type AdminUserStatus =
+  | "invited"
   | "active"
   | "inactive"
+  | "disabled"
   | "suspended"
   | "locked"
   | "pending_verification";
@@ -14,6 +16,16 @@ export interface AdminAccountRoleResponse {
   id: string;
   slug: string;
   name: string;
+}
+
+export interface AdminRoleResponse extends AdminAccountRoleResponse {
+  description: string | null;
+  is_system_role: boolean;
+  permission_count: number;
+}
+
+export interface AdminRolesResponse {
+  items: AdminRoleResponse[];
 }
 
 export interface AdminAccountProfileResponse {

@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 
 import { Button } from "@/src/components/ui/button";
+import { useAuth } from "@/src/providers/AuthProvider";
 import { useStepUpVerification } from "@/src/feature/dashboard/account-security";
 import type { StepUpProofRequest } from "@/src/feature/dashboard/account-security";
 
@@ -13,6 +14,8 @@ import {
   useDisableAdminAccountMutation,
   useEnableAdminAccountMutation,
   useRevokeAdminAccountSessionsMutation,
+  useResetAdminMfaMutation,
+  useDeleteAdminAccountMutation,
 } from "../hooks/useAdminAccountsMutations";
 import {
   useInviteAdminAccountMutation,
@@ -43,6 +46,8 @@ function DialogBackdrop({ children }: { children: React.ReactNode }) {
 }
 
 export function AdminAccountsDashboard() {
+  const { user } = useAuth();
+  const canManageAccounts = user?.permissions.includes("administrators:manage") ?? false;
   const filters = useAdminAccountsFilters();
   const listQuery = useAdminAccountsListQuery(filters.params);
 
@@ -64,11 +69,33 @@ export function AdminAccountsDashboard() {
   const enableMutation = useEnableAdminAccountMutation();
   const changeRoleMutation = useChangeAdminAccountRoleMutation();
   const revokeSessionsMutation = useRevokeAdminAccountSessionsMutation();
+  const resetMfaMutation = useResetAdminMfaMutation();
+  const deleteMutation = useDeleteAdminAccountMutation();
   const inviteMutation = useInviteAdminAccountMutation();
   const resendInvitationMutation = useResendInvitationMutation();
   const revokeInvitationMutation = useRevokeInvitationMutation();
 
-  const { verifySignedIn } = useStepUpVerification();
+  const stepUp = useStepUpVerification();
+  const { verifySignedIn } = stepUp;
+
+  async function resetSelectedMfa() {
+    if (!detailQuery.data || !window.confirm("Reset MFA for this active account? This revokes all passkeys, TOTP, recovery codes, and sessions, moves the account to pending MFA setup, and sends a new setup email.")) return;
+    try {
+      const step_up = await verifySignedIn("reset_admin_mfa");
+      await resetMfaMutation.mutateAsync({ adminUserId: detailQuery.data.id, step_up });
+    } catch { /* mutation and step-up errors are shown in the detail drawer */ }
+  }
+
+  async function deleteSelectedAccount() {
+    const account = detailQuery.data;
+    if (!account || account.id === user?.id || !["inactive", "disabled", "pending_mfa_setup"].includes(account.status)) return;
+    if (!window.confirm(`Permanently delete ${account.email}? This cannot be undone.`)) return;
+    try {
+      const step_up = await verifySignedIn("delete_admin");
+      await deleteMutation.mutateAsync({ adminUserId: account.id, step_up });
+      setSelectedAccountId(null);
+    } catch { /* mutation and step-up errors are shown in the detail drawer */ }
+  }
 
   const handleVerifyStepUp = useCallback(
     async (
@@ -124,6 +151,13 @@ export function AdminAccountsDashboard() {
         </p>
       )}
 
+      {resendInvitationMutation.data && (
+        <p className="text-sm text-emerald-700" role="status">
+          Invitation email queued for {resendInvitationMutation.data.email}; it
+          expires {new Date(resendInvitationMutation.data.expires_at).toLocaleString()}.
+        </p>
+      )}
+
       <AdminAccountsTable
         items={listQuery.data?.items ?? []}
         isLoading={listQuery.isLoading}
@@ -153,16 +187,13 @@ export function AdminAccountsDashboard() {
             open={inviteOpen}
             isSubmitting={inviteMutation.isPending}
             error={inviteMutation.error}
+            success={inviteMutation.data}
             onClose={() => {
               inviteMutation.reset();
               setInviteOpen(false);
             }}
             onVerifyStepUp={handleVerifyStepUp}
-            onConfirm={(payload) =>
-              inviteMutation.mutate(payload, {
-                onSuccess: () => setInviteOpen(false),
-              })
-            }
+            onConfirm={(payload) => inviteMutation.mutate(payload)}
           />
         </DialogBackdrop>
       )}
@@ -263,6 +294,12 @@ export function AdminAccountsDashboard() {
         isLoading={detailQuery.isFetching}
         error={detailQuery.error}
         onClose={() => setSelectedAccountId(null)}
+        canManage={canManageAccounts}
+        canDelete={canManageAccounts && detailQuery.data?.id !== user?.id}
+        isBusy={resetMfaMutation.isPending || deleteMutation.isPending}
+        actionError={resetMfaMutation.error?.message ?? deleteMutation.error?.message ?? stepUp.error?.message ?? null}
+        onResetMfa={resetSelectedMfa}
+        onDelete={deleteSelectedAccount}
       />
     </section>
   );

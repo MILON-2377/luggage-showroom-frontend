@@ -7,6 +7,13 @@ import { Input } from "@/src/components/ui/input";
 
 import type { PasskeyCredentialItem } from "../../types/auth-security.types";
 
+function formatTimestamp(value: string): string {
+    const timestamp = new Date(value);
+    return Number.isNaN(timestamp.getTime())
+        ? "Unknown"
+        : `${timestamp.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
 interface PasskeyItemRowProps {
     passkey: PasskeyCredentialItem;
     isRenaming: boolean;
@@ -96,9 +103,9 @@ export function PasskeyItemRow({
                 )}
 
                 <p className="text-xs text-muted-foreground">
-                    Created {new Date(passkey.created_at).toLocaleString()}
+                    Created {formatTimestamp(passkey.created_at)}
                     {passkey.last_used_at
-                        ? ` · Last used ${new Date(passkey.last_used_at).toLocaleString()}`
+                        ? ` · Last used ${formatTimestamp(passkey.last_used_at)}`
                         : " · Never used"}
                     {passkey.transports && passkey.transports.length > 0
                         ? ` · ${passkey.transports.join(", ")}`

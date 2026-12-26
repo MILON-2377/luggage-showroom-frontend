@@ -9,25 +9,30 @@ import {
   useCreateCategoryMutation,
 } from "../../hooks/useCategories";
 import type { CreateCategoryRequest } from "../../types/category.types";
+import { useAttributesQuery } from "../../hooks/useAttributes";
+import { useAuth } from "@/src/providers/AuthProvider";
 import { CategoryForm } from "./CategoryForm";
 
 export function CreateCategoryView() {
   const router = useRouter();
+  const { user } = useAuth();
   const { data: categories = [] } = useCategoriesQuery({
     view: "flat",
     page: 1,
     page_size: 100,
-  });
+  }, user?.roles.includes("super_admin") || user?.permissions.includes("categories:read") || false);
   const createMutation = useCreateCategoryMutation();
+  const attributesQuery = useAttributesQuery({ page: 1, page_size: 100 }, user?.roles.includes("super_admin") || user?.permissions.includes("attributes:read") || false);
+  const availableAttributes = (attributesQuery.data ?? []).map((item) => ({ id: item.attribute_id, label: item.name }));
 
   const parentCategoryOptions = categories.map((cat) => ({
     label: cat.name,
     value: cat.category_id,
   }));
 
-  async function handleCreate(payload: CreateCategoryRequest) {
+  async function handleCreate(payload: CreateCategoryRequest | import("../../types/category.types").UpdateCategoryRequest) {
     try {
-      await createMutation.mutateAsync(payload);
+      await createMutation.mutateAsync(payload as CreateCategoryRequest);
       router.push("/dashboard/catalog/categories");
     } catch {
       // Error is surfaced via createMutation.isError
@@ -69,6 +74,7 @@ export function CreateCategoryView() {
       )}
 
       <CategoryForm
+        availableAttributes={availableAttributes}
         parentCategoryOptions={parentCategoryOptions}
         isSubmitting={createMutation.isPending}
         submitLabel="Create Category"

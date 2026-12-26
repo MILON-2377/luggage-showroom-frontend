@@ -1,4 +1,4 @@
-import { KeyRound, LockKeyhole, ShieldAlert } from "lucide-react";
+import { KeyRound, LockKeyhole, ShieldAlert, Smartphone, TicketCheck } from "lucide-react";
 
 import {
   Card,
@@ -21,6 +21,8 @@ const SECTIONS = [
     description: "Primary account credential",
     icon: LockKeyhole,
   },
+  { id: "recovery-codes", label: "Recovery codes", description: "One-time account recovery credentials", icon: TicketCheck },
+  { id: "sessions", label: "Active sessions", description: "Devices currently signed in", icon: Smartphone },
 ] as const;
 
 export function AccountSecurityOverviewRail() {

@@ -67,6 +67,36 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
         methods: ["GET", "HEAD"],
     },
     {
+        segments: ["auth", "me", "profile"],
+        methods: ["GET", "PATCH"],
+    },
+    {
+        segments: ["auth", "me", "avatar"],
+        methods: ["GET", "PUT", "DELETE"],
+    },
+    {
+        segments: ["auth", "roles"],
+        prefix: true,
+        methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
+    },
+    {
+        segments: ["auth", "permissions"],
+        methods: ["GET"],
+    },
+    {
+        segments: ["auth", "audit-logs"],
+        methods: ["GET"],
+    },
+    {
+        segments: ["auth", "sessions"],
+        prefix: true,
+        methods: ["GET", "POST", "DELETE"],
+    },
+    {
+        segments: ["auth", "recovery-codes", "regenerate"],
+        methods: ["POST"],
+    },
+    {
         segments: ["auth", "passkeys"],
         prefix: true,
         methods: ["GET", "POST", "PATCH"],

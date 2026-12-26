@@ -97,3 +97,25 @@ export function useRevokeAdminAccountSessionsMutation() {
     },
   });
 }
+
+export function useResetAdminMfaMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<void, Error, { adminUserId: string; step_up: import("../../account-security/types/auth-security.types").StepUpProofRequest }>({
+    mutationFn: ({ adminUserId, step_up }) => adminAccountsApi.resetMfa(adminUserId, step_up),
+    onSuccess: async (_, { adminUserId }) => Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.adminAccounts() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.adminAccount(adminUserId) }),
+    ]),
+  });
+}
+
+export function useDeleteAdminAccountMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<void, Error, { adminUserId: string; step_up: import("../../account-security/types/auth-security.types").StepUpProofRequest }>({
+    mutationFn: ({ adminUserId, step_up }) => adminAccountsApi.delete(adminUserId, step_up),
+    onSuccess: async (_, { adminUserId }) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.adminAccounts() });
+      queryClient.removeQueries({ queryKey: queryKeys.admin.adminAccount(adminUserId) });
+    },
+  });
+}

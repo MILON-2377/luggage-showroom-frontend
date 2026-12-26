@@ -7,3 +7,5 @@ export {
 } from "./password-recovery";
 
 export * from "./passkeys";
+export { RecoveryCodesCard } from "./RecoveryCodesCard";
+export { SessionManagementCard } from "./SessionManagementCard";

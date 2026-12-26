@@ -49,15 +49,8 @@ export function CreateProductView({
       await createMutation.mutateAsync(payload as CreateProductRequest);
       router.push("/dashboard/catalog/products");
       router.refresh();
-    } catch (err) {
-      console.error("[CreateProductView] create product error:", {
-        err,
-        status: (err as { status?: unknown })?.status,
-        message: (err as { message?: unknown })?.message,
-        payload: (err as { payload?: unknown })?.payload,
-        data: (err as { data?: unknown })?.data,
-        details: (err as { details?: unknown })?.details,
-      });
+    } catch {
+      // The mutation error is rendered below with the API's structured message.
     }
   }
 

@@ -9,6 +9,7 @@ const SORT_LABELS: Record<
 > = {
   featured: { en: "Featured", zh: "精选推荐" },
   newest: { en: "Newest Arrivals", zh: "最新上架" },
+  name: { en: "Name", zh: "名称" },
   price_asc: { en: "Price: Low to High", zh: "价格：从低到高" },
   price_desc: { en: "Price: High to Low", zh: "价格：从高到低" },
 };

@@ -2,16 +2,7 @@ import { Suspense } from "react";
 
 import { InvitationAcceptForm } from "@/src/feature/auth/invitation/components/InvitationAcceptForm";
 
-type InvitationPageProps = {
-  searchParams: Promise<{ token?: string }>;
-};
-
-async function InvitationContent({ searchParams }: InvitationPageProps) {
-  const { token = "" } = await searchParams;
-  return <InvitationAcceptForm token={token} />;
-}
-
-export default function InvitationPage(props: InvitationPageProps) {
+export default function InvitationPage() {
   return (
     <main className="mx-auto max-w-xl p-6">
       <Suspense
@@ -21,7 +12,7 @@ export default function InvitationPage(props: InvitationPageProps) {
           </div>
         }
       >
-        <InvitationContent {...props} />
+        <InvitationAcceptForm />
       </Suspense>
     </main>
   );

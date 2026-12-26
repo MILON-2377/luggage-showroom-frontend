@@ -74,7 +74,7 @@ export function AdminAccountsTable({
           {items.map((account) => {
             const isDisabled =
               account.status === "suspended" || account.status === "inactive";
-            const isPendingInvite = account.status === "pending_verification";
+            const isPendingInvite = account.status === "invited";
             const isEnabling = isEnablingId === account.id;
             const isResendingInvite = isResendingInviteId === account.id;
 

@@ -48,12 +48,13 @@ type AttributeRowState = CategoryAttributeAssignment & {
 };
 
 type CategoryFormProps = {
+  mode?: "create" | "edit";
   initialData?: CategoryFormInitialData;
   parentCategoryOptions?: readonly SelectOption[];
   availableAttributes?: readonly AttributeChoiceOption[];
   isSubmitting?: boolean;
   submitLabel?: string;
-  onSubmit: (payload: CreateCategoryRequest) => Promise<void> | void;
+  onSubmit: (payload: CreateCategoryRequest | UpdateCategoryRequest) => Promise<void> | void;
   onCancel?: () => void;
 };
 
@@ -100,6 +101,7 @@ function normalizeStatus(status: unknown): CategoryStatus {
 }
 
 export function CategoryForm({
+  mode,
   initialData,
   parentCategoryOptions = [],
   availableAttributes = [],
@@ -108,6 +110,7 @@ export function CategoryForm({
   onSubmit,
   onCancel,
 }: CategoryFormProps) {
+  const formMode = mode ?? (initialData ? "edit" : "create");
   const [name, setName] = useState(initialData?.name ?? "");
   const [parentId, setParentId] = useState(initialData?.parent_id ?? "");
   const [description, setDescription] = useState(
@@ -249,15 +252,18 @@ export function CategoryForm({
     const trimmedParent = parentId.trim();
     const trimmedDescription = description.trim();
 
-    const payload: CreateCategoryRequest = {
+    const commonPayload = {
       parent_id: trimmedParent && isUuid(trimmedParent) ? trimmedParent : null,
       name: trimmedName,
       description: trimmedDescription ? trimmedDescription : null,
       display_order: toNonNegativeInt(displayOrder, 0),
-      status,
       attributes: normalizedAttributes,
       media: normalizedMedia,
     };
+
+    const payload: CreateCategoryRequest | UpdateCategoryRequest = formMode === "edit"
+      ? { ...commonPayload, status }
+      : commonPayload;
 
     await onSubmit(payload);
   }
@@ -266,7 +272,7 @@ export function CategoryForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       <FormSection
         title="Basic Details"
-        description="Core hierarchy, naming, status, and display order for this category."
+        description="Core hierarchy, naming, and display order for this category."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Category Name" required error={errors.name}>
@@ -292,7 +298,7 @@ export function CategoryForm({
             )}
           </FormField>
 
-          <FormField label="Status">
+          {formMode === "edit" && <FormField label="Status">
             {(fieldProps) => (
               <FormSelect
                 {...fieldProps}
@@ -301,7 +307,7 @@ export function CategoryForm({
                 options={CATEGORY_STATUS_OPTIONS}
               />
             )}
-          </FormField>
+          </FormField>}
 
           <FormField label="Display Order" hint="Lower numbers appear first">
             {(fieldProps) => (

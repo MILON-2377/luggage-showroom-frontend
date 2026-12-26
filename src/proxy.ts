@@ -44,6 +44,20 @@ function mergeCookieHeader(
 function redirectToLogin(request: NextRequest) {
   const response = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
 
+  for (const name of [
+    API_CONFIG.AUTH.ACCESS_COOKIE,
+    API_CONFIG.AUTH.REFRESH_COOKIE,
+  ]) {
+    response.cookies.set(name, "", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    });
+  }
+
   response.headers.set("Cache-Control", "private, no-store");
 
   return response;

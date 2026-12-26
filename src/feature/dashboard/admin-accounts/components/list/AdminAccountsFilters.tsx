@@ -7,6 +7,7 @@ import type { AdminUserStatus } from "../../types/admin-accounts.types";
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "", label: "All statuses" },
+  { value: "invited", label: "Invited" },
   { value: "active", label: "Active" },
   { value: "inactive", label: "Inactive" },
   { value: "suspended", label: "Suspended" },

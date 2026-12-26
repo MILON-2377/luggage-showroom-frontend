@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
+import { useAuth } from "@/src/providers/AuthProvider";
 import {
   useCategoriesPageQuery,
   useCategoriesQuery,
@@ -26,6 +27,9 @@ const DEFAULT_FILTERS: CategoryFilterValues = {
 const DEFAULT_PAGE_SIZE = 20;
 
 export function CategoriesListView() {
+  const { user } = useAuth();
+  const canCreate = user?.roles.includes("super_admin") || user?.permissions.includes("categories:create") || false;
+  const canUpdate = user?.roles.includes("super_admin") || user?.permissions.includes("categories:update") || false;
   const router = useRouter();
   const [filters, setFilters] = useState<CategoryFilterValues>(DEFAULT_FILTERS);
   const [page, setPage] = useState<number>(1);
@@ -96,14 +100,14 @@ export function CategoriesListView() {
           </p>
         </div>
 
-        <Button
+        {canCreate && <Button
           type="button"
           size="sm"
           onClick={() => router.push("/dashboard/catalog/categories/new")}
         >
           <Plus className="mr-1.5 size-3.5" aria-hidden="true" />
           New Category
-        </Button>
+        </Button>}
       </div>
 
       <CategoryFilters
@@ -121,6 +125,8 @@ export function CategoriesListView() {
         onRetry={() => {
           void refetch();
         }}
+        canCreate={canCreate}
+        canUpdate={canUpdate}
       />
 
       {pagination && pagination.total_items > 0 && (

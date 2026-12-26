@@ -41,10 +41,11 @@ function normalizeCategories(
     return [];
 }
 
-export function useCategoriesQuery(params?: ListCategoriesParams) {
+export function useCategoriesQuery(params?: ListCategoriesParams, enabled = true) {
     return useQuery({
         queryKey: categoryQueryKeys.list(params),
         queryFn: ({ signal }) => listCategories(params, signal),
+        enabled,
         select: normalizeCategories,
     });
 }

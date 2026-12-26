@@ -19,6 +19,7 @@ export function PasswordRecoveryWizard({
 }: PasswordRecoveryWizardProps) {
     const [recoveryToken, setRecoveryToken] = useState<string | null>(null);
     const [showVerifyStep, setShowVerifyStep] = useState(Boolean(initialToken));
+    const [verifyEndpoint, setVerifyEndpoint] = useState<"password-reset" | "reset-password">("password-reset");
 
     if (recoveryToken) {
         return (
@@ -35,10 +36,14 @@ export function PasswordRecoveryWizard({
 
     if (showVerifyStep) {
         return (
+          <div>
             <VerifyResetTokenCard
                 initialToken={initialToken}
+                endpoint={verifyEndpoint}
                 onVerified={(token) => setRecoveryToken(token)}
             />
+            <div className="mt-2 text-right"><Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={() => setVerifyEndpoint((current) => current === "password-reset" ? "reset-password" : "password-reset")}>Using {verifyEndpoint === "password-reset" ? "/password-reset/verify" : "/reset-password/verify"}; switch endpoint</Button></div>
+          </div>
         );
     }
 
