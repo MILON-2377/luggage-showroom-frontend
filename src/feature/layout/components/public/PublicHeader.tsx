@@ -11,7 +11,7 @@ import { MobileNavigation } from "./MobileNavigation";
 export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md transition-all supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-1 px-2 min-[375px]:gap-3 min-[375px]:px-4 sm:px-6 lg:px-4 xl:gap-8 xl:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-1 px-2 min-[375px]:gap-3 min-[375px]:px-4 sm:px-6 lg:px-4 xl:gap-5 xl:px-8">
         {/* Brand */}
         <Link
           href="/"
@@ -30,7 +30,7 @@ export function PublicHeader() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex lg:flex-1 lg:justify-center lg:max-xl:[&_nav]:gap-3">
+        <div className="hidden flex-1 justify-center min-[72rem]:flex">
           <PublicNavigation />
         </div>
 

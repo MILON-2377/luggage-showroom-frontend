@@ -15,6 +15,7 @@ export function useTotpVerification() {
         TotpVerificationRequest
     >({
         mutationFn: (payload) => verifyTotp(payload),
+        gcTime: 0,
         retry: false,
     });
 }

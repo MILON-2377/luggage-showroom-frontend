@@ -7,6 +7,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 
+import { queryKeys } from "@/src/lib/api/client/query-keys";
+
 import { reviewApi } from "../api/review.api";
 import type {
     AdminReviewResponse,
@@ -58,6 +60,7 @@ export function useCreateReviewMutation() {
     return useMutation({
         mutationFn: (payload: CreateReviewRequest) => reviewApi.create(payload),
         onSuccess: (created: AdminReviewResponse) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.setQueryData(
                 reviewQueryKeys.detail(created.review_id),
                 created,
@@ -84,6 +87,7 @@ export function useUpdateReviewMutation() {
             payload: UpdateReviewRequest;
         }) => reviewApi.update(reviewId, payload),
         onSuccess: (updated: AdminReviewResponse) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.setQueryData(
                 reviewQueryKeys.detail(updated.review_id),
                 updated,
@@ -104,6 +108,7 @@ export function useApproveReviewMutation() {
     return useMutation({
         mutationFn: (reviewId: string) => reviewApi.approve(reviewId),
         onSuccess: (_data, reviewId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: reviewQueryKeys.detail(reviewId),
             });
@@ -129,6 +134,7 @@ export function useRejectReviewMutation() {
             payload?: RejectReviewRequest;
         }) => reviewApi.reject(reviewId, payload),
         onSuccess: (_data, { reviewId }) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: reviewQueryKeys.detail(reviewId),
             });
@@ -154,6 +160,7 @@ export function useSetReviewFeaturedMutation() {
             payload: SetReviewFeaturedRequest;
         }) => reviewApi.setFeatured(reviewId, payload),
         onSuccess: (_data, { reviewId }) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: reviewQueryKeys.detail(reviewId),
             });
@@ -174,6 +181,7 @@ export function useReorderReviewsMutation() {
         mutationFn: (payload: ReorderReviewsRequest) =>
             reviewApi.reorder(payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: reviewQueryKeys.lists(),
             });
@@ -187,6 +195,7 @@ export function useDeleteReviewMutation() {
     return useMutation({
         mutationFn: (reviewId: string) => reviewApi.delete(reviewId),
         onSuccess: (_data, reviewId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.removeQueries({
                 queryKey: reviewQueryKeys.detail(reviewId),
             });
@@ -206,6 +215,7 @@ export function useRestoreReviewMutation() {
     return useMutation({
         mutationFn: (reviewId: string) => reviewApi.restore(reviewId),
         onSuccess: (_data, reviewId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: reviewQueryKeys.detail(reviewId),
             });

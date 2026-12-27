@@ -121,6 +121,18 @@ const ADMIN_ROUTES: readonly AdminRoute[] = [
         methods: ["GET", "POST", "PUT"],
     },
 
+    // dashboard
+    { segments: ["dashboard", "performance"], methods: ["GET"] },
+    { segments: ["dashboard", "attention"], methods: ["GET"] },
+    { segments: ["dashboard", "pipeline"], methods: ["GET"] },
+    { segments: ["dashboard", "recent"], methods: ["GET"] },
+    { segments: ["dashboard", "financial"], methods: ["GET"] },
+    { segments: ["dashboard", "products"], methods: ["GET"] },
+    { segments: ["dashboard", "activity"], methods: ["GET"] },
+    { segments: ["dashboard", "overview"], methods: ["GET"] },
+    { segments: ["dashboard", "overview", "products"], methods: ["GET"] },
+    { segments: ["dashboard", "overview", "activity"], methods: ["GET"] },
+
     // catalog
     {
         segments: ["catalog"],

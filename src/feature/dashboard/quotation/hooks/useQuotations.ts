@@ -7,6 +7,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 
+import { queryKeys } from "@/src/lib/api/client/query-keys";
+
 import { quotationApi } from "../api/quotation.api";
 import type {
     CancelQuotationRequest,
@@ -109,6 +111,7 @@ export function useCreateQuotationMutation() {
         mutationFn: (payload: CreateQuotationRequest) =>
             quotationApi.create(payload),
         onSuccess: (created) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.lists(),
             });
@@ -129,6 +132,7 @@ export function useUpdateQuotationMutation(quotationId: string) {
         mutationFn: (payload: UpdateQuotationRequest) =>
             quotationApi.update(quotationId, payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -145,6 +149,7 @@ export function useDeleteQuotationMutation() {
     return useMutation({
         mutationFn: (quotationId: string) => quotationApi.delete(quotationId),
         onSuccess: (_data, quotationId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.removeQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -164,6 +169,7 @@ export function useRestoreQuotationMutation() {
     return useMutation({
         mutationFn: (quotationId: string) => quotationApi.restore(quotationId),
         onSuccess: (_data, quotationId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -183,6 +189,7 @@ export function useSendQuotationMutation(quotationId: string) {
     return useMutation({
         mutationFn: () => quotationApi.send(quotationId),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -206,6 +213,7 @@ export function useExtendQuotationValidityMutation(quotationId: string) {
         mutationFn: (payload: ExtendQuotationValidityRequest) =>
             quotationApi.extendValidity(quotationId, payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -229,6 +237,7 @@ export function useCancelQuotationMutation(quotationId: string) {
         mutationFn: (payload?: CancelQuotationRequest) =>
             quotationApi.cancel(quotationId, payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -252,6 +261,7 @@ export function useCreateQuotationVersionMutation(quotationId: string) {
         mutationFn: (payload: CreateQuotationVersionRequest) =>
             quotationApi.createVersion(quotationId, payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -275,6 +285,7 @@ export function useUpdateCurrentQuotationVersionMutation(quotationId: string) {
         mutationFn: (payload: UpdateQuotationVersionRequest) =>
             quotationApi.updateCurrentVersion(quotationId, payload),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.detail(quotationId),
             });
@@ -297,6 +308,7 @@ export function useCreateQuotationAccessTokenMutation(quotationId: string) {
     return useMutation({
         mutationFn: () => quotationApi.createAccessToken(quotationId),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.accessTokens(quotationId),
             });
@@ -314,6 +326,7 @@ export function useRevokeQuotationAccessTokenMutation(quotationId: string) {
         mutationFn: (tokenId: string) =>
             quotationApi.revokeAccessToken(quotationId, tokenId),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.accessTokens(quotationId),
             });
@@ -330,6 +343,7 @@ export function useRevokeAllQuotationAccessTokensMutation(quotationId: string) {
     return useMutation({
         mutationFn: () => quotationApi.revokeAllAccessTokens(quotationId),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: quotationQueryKeys.accessTokens(quotationId),
             });

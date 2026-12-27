@@ -1,6 +1,7 @@
 import { API_CONFIG } from "@/src/config/api";
 import { ADMIN_ENDPOINTS } from "./endpoints";
 
+import { isMfaEnrollmentPath } from "../auth/is-mfa-enrollment-path";
 import { ApiError } from "../errors/api-error";
 
 const NETWORK_ERROR_STATUS = 503;
@@ -195,6 +196,7 @@ function isEligibleAuthenticatedRequest(input: RequestInfo | URL): boolean {
   const pathname = extractRequestPathname(input);
   if (!pathname || !pathname.startsWith(ADMIN_PROXY_PREFIX)) return false;
   const authPath = pathname.slice(ADMIN_PROXY_PREFIX.length);
+  if (isMfaEnrollmentPath(authPath)) return false;
   return ![
     "auth/refresh",
     "auth/login",

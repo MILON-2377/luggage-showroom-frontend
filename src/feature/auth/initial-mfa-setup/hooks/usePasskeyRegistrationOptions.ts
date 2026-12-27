@@ -16,6 +16,7 @@ export function usePasskeyRegistrationOptions() {
     PasskeyRegistrationOptionsRequest
   >({
     mutationFn: requestPasskeyRegistrationOptions,
+    gcTime: 0,
     retry: false,
   });
 }

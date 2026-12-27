@@ -4,4 +4,5 @@ export type InitialMfaSetupRequest = {
 
 export type InitialMfaSetupResponse = {
     enrollment_token: string;
+    expires_at: string;
 };

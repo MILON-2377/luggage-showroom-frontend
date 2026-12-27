@@ -1,3 +1,14 @@
+import type {
+    DashboardActivityParams,
+    DashboardFinancialParams,
+    DashboardPerformanceParams,
+    DashboardPeriod,
+    DashboardProductPerformanceParams,
+    DashboardRecentParams,
+    DashboardOverviewParams,
+    DashboardProductsParams,
+} from "@/src/feature/dashboard/overview/types/dashboard-overview.types";
+
 const root = ["api"] as const;
 const publicRoot = [...root, "public"] as const;
 const adminRoot = [...root, "admin"] as const;
@@ -57,6 +68,36 @@ export const queryKeys = {
         all: adminRoot,
 
         dashboard: () => [...adminRoot, "dashboard"] as const,
+
+        dashboardPerformance: (params?: DashboardPerformanceParams) =>
+            [...adminRoot, "dashboard", "performance", params] as const,
+
+        dashboardAttention: (params?: DashboardActivityParams) =>
+            [...adminRoot, "dashboard", "attention", params] as const,
+
+        dashboardPipeline: (params?: DashboardPeriod) =>
+            [...adminRoot, "dashboard", "pipeline", params] as const,
+
+        dashboardRecent: (params?: DashboardRecentParams) =>
+            [...adminRoot, "dashboard", "recent", params] as const,
+
+        dashboardFinancial: (params?: DashboardFinancialParams) =>
+            [...adminRoot, "dashboard", "financial", params] as const,
+
+        dashboardProductPerformance: (params?: DashboardProductPerformanceParams) =>
+            [...adminRoot, "dashboard", "productPerformance", params] as const,
+
+        dashboardBusinessActivity: (params?: DashboardActivityParams) =>
+            [...adminRoot, "dashboard", "businessActivity", params] as const,
+
+        dashboardOverview: (params?: DashboardOverviewParams) =>
+            [...adminRoot, "dashboard", "overview", params] as const,
+
+        dashboardProducts: (params?: DashboardProductsParams) =>
+            [...adminRoot, "dashboard", "products", params] as const,
+
+        dashboardActivity: (params?: DashboardActivityParams) =>
+            [...adminRoot, "dashboard", "activity", params] as const,
 
         products: () => [...adminRoot, "products"] as const,
 

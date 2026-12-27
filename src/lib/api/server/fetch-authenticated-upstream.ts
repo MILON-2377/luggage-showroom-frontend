@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isMfaEnrollmentPath } from "../auth/is-mfa-enrollment-path";
 import { fetchUpstream } from "./fetch-upstream";
 import { getAccessToken } from "./get-access-token";
 import { refreshAuthSession } from "./refresh-auth-session";
@@ -163,7 +164,10 @@ export async function fetchAuthenticatedUpstream({
   allowRedirect = false,
 }: FetchAuthenticatedUpstreamOptions): Promise<Response> {
   const method = request.method.toUpperCase();
-  const bypassRefresh = isAuthLogoutRequest(method, path) || isAuthRefreshRequest(method, path);
+  const bypassRefresh =
+    isAuthLogoutRequest(method, path) ||
+    isAuthRefreshRequest(method, path) ||
+    (method === "POST" && isMfaEnrollmentPath(path.join("/")));
 
   const accessToken = bypassRefresh ? null : await getAccessToken();
   let refreshedBeforeRequest = false;

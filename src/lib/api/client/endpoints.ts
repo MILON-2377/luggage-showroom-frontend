@@ -208,6 +208,19 @@ export const ADMIN_ENDPOINTS = {
         restore: (faqId: string) => `faqs/${segment(faqId)}/restore`,
     },
 
+    dashboard: {
+        performance: "dashboard/performance",
+        attention: "dashboard/attention",
+        pipeline: "dashboard/pipeline",
+        recent: "dashboard/recent",
+        financial: "dashboard/financial",
+        productPerformance: "dashboard/products",
+        businessActivity: "dashboard/activity",
+        overview: "dashboard/overview",
+        products: "dashboard/overview/products",
+        activity: "dashboard/overview/activity",
+    },
+
     overview: {
         summary: "catalog/overview",
     },

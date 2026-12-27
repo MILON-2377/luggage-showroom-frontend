@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -25,22 +26,23 @@ export function InitialMfaSetupProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [enrollmentToken, setEnrollmentToken] = useState<string | null>(null);
-
-  const setEnrollmentSession = useCallback(
-    (session: InitialMfaSetupResponse) => {
-      setEnrollmentToken(session.enrollment_token);
-    },
-    [],
-  );
+  const [session, setEnrollmentSession] = useState<InitialMfaSetupResponse | null>(null);
+  const enrollmentToken = session?.enrollment_token ?? null;
 
   const clearEnrollmentSession = useCallback(() => {
-    setEnrollmentToken(null);
+    setEnrollmentSession(null);
   }, []);
 
+  useEffect(() => {
+    if (!session) return;
+    const remaining = Date.parse(session.expires_at) - Date.now();
+    const timer = window.setTimeout(clearEnrollmentSession, Math.max(0, remaining));
+    return () => window.clearTimeout(timer);
+  }, [session, clearEnrollmentSession]);
+
   const hasValidEnrollmentSession = useCallback(() => {
-    return Boolean(enrollmentToken?.trim());
-  }, [enrollmentToken]);
+    return Boolean(session?.enrollment_token.trim() && Date.parse(session.expires_at) > Date.now());
+  }, [session]);
 
   const value = useMemo(
     () => ({

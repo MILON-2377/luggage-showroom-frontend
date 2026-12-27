@@ -12,7 +12,12 @@ import {
   CardTitle,
 } from "@/src/components/ui/card";
 
-import { Alert, AlertDescription } from "@/src/components/ui/alert";
+import { Button } from "@/src/components/ui/button";
+import { useLanguage } from "@/src/providers";
+import { useInitialMfaSetupContext } from "../context/initial-mfa-setup.context";
+import { EnrollmentRecoveryCodes } from "./EnrollmentRecoveryCodes";
+import { isEnrollmentUnavailable } from "../utils/enrollment-error";
+import { EnrollmentUnavailable } from "./EnrollmentUnavailable";
 
 import { PasskeyRegistrationForm } from "./PasskeyRegistrationForm";
 import { usePasskeyRegistration } from "../hooks/usePasskeyRegistration";
@@ -21,19 +26,29 @@ const TOTP_ROUTE = "/initial-mfa-setup/totp";
 
 export function PasskeyRegistrationPage() {
   const router = useRouter();
+  const { t } = useLanguage();
+  const { enrollmentToken, clearEnrollmentSession } = useInitialMfaSetupContext();
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
 
   const { registerPasskey, isPending } = usePasskeyRegistration();
 
   const [errorMessage, setErrorMessage] = useState("");
 
+  if (recoveryCodes) return <EnrollmentRecoveryCodes codes={recoveryCodes} />;
+  if (!enrollmentToken) return <EnrollmentUnavailable />;
+
   async function handleSubmit(credentialName?: string): Promise<void> {
     setErrorMessage("");
 
     try {
-      await registerPasskey(credentialName);
-
-      router.replace(TOTP_ROUTE);
+      const result = await registerPasskey(credentialName);
+      setRecoveryCodes(result.recovery_codes);
+      clearEnrollmentSession();
     } catch (error) {
+      if (isEnrollmentUnavailable(error)) {
+        clearEnrollmentSession();
+        return;
+      }
       setErrorMessage(
         error instanceof Error
           ? error.message
@@ -51,23 +66,24 @@ export function PasskeyRegistrationPage() {
           </CardTitle>
 
           <CardDescription>
-            Complete the first step of your mandatory administrator MFA setup.
+            {t.initialMfaSetup.choose}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-5">
-          <Alert>
-            <AlertDescription>
-              Passkey registration is required before continuing to
-              authenticator setup.
-            </AlertDescription>
-          </Alert>
-
           <PasskeyRegistrationForm
             onSubmit={handleSubmit}
             isPending={isPending}
             errorMessage={errorMessage}
           />
+          <Button
+            variant="outline"
+            className="w-full"
+            disabled={isPending}
+            onClick={() => router.replace(TOTP_ROUTE)}
+          >
+            {t.initialMfaSetup.authenticator}
+          </Button>
         </CardContent>
       </Card>
     </main>

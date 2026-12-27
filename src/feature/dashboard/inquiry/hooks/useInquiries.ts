@@ -7,6 +7,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 
+import { queryKeys } from "@/src/lib/api/client/query-keys";
+
 import { inquiryApi } from "../api/inquiry.api";
 import type {
     AssignInquiryRequest,
@@ -61,6 +63,7 @@ export function useUpdateInquiryStatusMutation() {
             payload: UpdateInquiryStatusRequest;
         }) => inquiryApi.updateStatus(inquiryId, payload),
         onSuccess: (updated: InquiryDetailResponse) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.setQueryData(
                 inquiryQueryKeys.detail(updated.inquiry_id),
                 updated,
@@ -87,6 +90,7 @@ export function useAssignInquiryMutation() {
             payload: AssignInquiryRequest;
         }) => inquiryApi.assign(inquiryId, payload),
         onSuccess: (updated: InquiryDetailResponse) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.setQueryData(
                 inquiryQueryKeys.detail(updated.inquiry_id),
                 updated,
@@ -104,6 +108,7 @@ export function useDeleteInquiryMutation() {
     return useMutation({
         mutationFn: (inquiryId: string) => inquiryApi.delete(inquiryId),
         onSuccess: (_data, inquiryId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.removeQueries({
                 queryKey: inquiryQueryKeys.detail(inquiryId),
             });
@@ -123,6 +128,7 @@ export function useRestoreInquiryMutation() {
     return useMutation({
         mutationFn: (inquiryId: string) => inquiryApi.restore(inquiryId),
         onSuccess: (restored: InquiryDetailResponse) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             queryClient.setQueryData(
                 inquiryQueryKeys.detail(restored.inquiry_id),
                 restored,

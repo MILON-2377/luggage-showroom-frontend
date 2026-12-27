@@ -15,6 +15,8 @@ import {
 } from "@/src/components/ui/card";
 
 import { useInitialMfaSetupContext } from "../context/initial-mfa-setup.context";
+import { useLanguage } from "@/src/providers";
+import { EnrollmentUnavailable } from "./EnrollmentUnavailable";
 import { useTotpEnrollment } from "../hooks/useTotpEnrollment";
 
 type EnrollmentState = "loading" | "ready" | "error";
@@ -25,18 +27,15 @@ type Enrollment = {
   provisioningUri: string;
 };
 
-const LOGIN_ROUTE = "/login";
+const RESEND_ROUTE = "/initial-mfa-setup/resend";
 const VERIFY_ROUTE = "/initial-mfa-setup/totp/verify";
 const COPY_FEEDBACK_MS = 2_000;
-const INVALID = Symbol("invalid-enrollment-session");
-
-const SESSION_INVALID_MESSAGE =
-  "Your enrollment session is missing or expired. Please request a new setup link.";
 const ENROLLMENT_FAILED_MESSAGE =
   "We couldn't start authenticator enrollment. Your setup session may be invalid, expired, or already used.";
 
 export function TotpEnrollmentPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const { enrollmentToken, hasValidEnrollmentSession } =
     useInitialMfaSetupContext();
@@ -44,7 +43,7 @@ export function TotpEnrollmentPage() {
   const { mutateAsync } = useTotpEnrollment();
 
   const attemptRef = useRef<
-    ReturnType<typeof mutateAsync> | typeof INVALID | null
+    ReturnType<typeof mutateAsync> | null
   >(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -56,22 +55,10 @@ export function TotpEnrollmentPage() {
   useEffect(() => {
     let active = true;
 
-    if (attemptRef.current === null) {
-      attemptRef.current =
-        enrollmentToken && hasValidEnrollmentSession()
-          ? mutateAsync({ enrollment_token: enrollmentToken })
-          : INVALID;
-    }
+    if (!enrollmentToken || !hasValidEnrollmentSession()) return;
 
-    const attempt = attemptRef.current;
-
-    if (attempt === INVALID) {
-      setErrorMessage(SESSION_INVALID_MESSAGE);
-      setState("error");
-      return;
-    }
-
-    attempt.then(
+    attemptRef.current ??= mutateAsync({ enrollment_token: enrollmentToken });
+    attemptRef.current.then(
       (response) => {
         if (!active) return;
 
@@ -127,6 +114,8 @@ export function TotpEnrollmentPage() {
     }, COPY_FEEDBACK_MS);
   }, [enrollment]);
 
+  if (!enrollmentToken) return <EnrollmentUnavailable />;
+
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-lg">
@@ -165,9 +154,9 @@ export function TotpEnrollmentPage() {
                 type="button"
                 variant="outline"
                 className="w-full"
-                onClick={() => router.replace(LOGIN_ROUTE)}
+                onClick={() => router.replace(RESEND_ROUTE)}
               >
-                Return to login
+                {t.initialMfaSetup.resend}
               </Button>
             </div>
           )}
@@ -245,7 +234,7 @@ export function TotpEnrollmentPage() {
               <Button
                 type="button"
                 className="w-full"
-                onClick={() => router.push(VERIFY_ROUTE)}
+                onClick={() => router.replace(VERIFY_ROUTE)}
               >
                 Continue to verification
               </Button>

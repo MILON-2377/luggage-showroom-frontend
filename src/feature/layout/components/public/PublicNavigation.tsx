@@ -18,7 +18,7 @@ function PublicNavigationList({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={t.mobileNavigation.navigationLabel ?? "Main navigation"}
-      className="hidden items-center gap-7 lg:flex"
+      className="flex items-center gap-3 whitespace-nowrap xl:gap-4"
     >
       {publicNavigation.map((item) => {
         const label = resolvePublicNavigationLabel(item, links);

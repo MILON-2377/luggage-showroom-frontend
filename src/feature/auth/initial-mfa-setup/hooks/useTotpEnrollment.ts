@@ -15,6 +15,7 @@ export function useTotpEnrollment() {
         TotpEnrollmentRequest
     >({
         mutationFn: (payload) => enrollTotp(payload),
+        gcTime: 0,
         retry: false,
     });
 }

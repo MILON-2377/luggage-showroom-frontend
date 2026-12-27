@@ -159,6 +159,7 @@ export function useRetryEmailOutbox() {
     return useMutation({
         mutationFn: (emailOutboxId: string) => retryEmailOutbox(emailOutboxId),
         onSuccess: (_data, emailOutboxId) => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             void queryClient.invalidateQueries({
                 queryKey: queryKeys.admin.emailOutboxDetail(emailOutboxId),
             });

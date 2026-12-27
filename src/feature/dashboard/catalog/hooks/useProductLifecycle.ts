@@ -2,6 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { queryKeys } from "@/src/lib/api/client/query-keys";
+
 import {
     archiveProducts,
     publishProducts,
@@ -58,6 +60,7 @@ export function useProductLifecycleMutation() {
     return useMutation({
         mutationFn: executeLifecycleAction,
         onSuccess: async () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             await queryClient.invalidateQueries({
                 queryKey: productLifecycleKeys.all,
             });

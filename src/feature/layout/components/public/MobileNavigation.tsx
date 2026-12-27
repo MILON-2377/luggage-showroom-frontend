@@ -105,7 +105,7 @@ export function MobileNavigation() {
   const links = c.links as Record<string, string | undefined>;
 
   return (
-    <div className="lg:hidden">
+    <div className="min-[72rem]:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={

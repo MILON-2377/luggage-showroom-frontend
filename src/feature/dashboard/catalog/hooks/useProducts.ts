@@ -6,6 +6,8 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 
+import { queryKeys } from "@/src/lib/api/client/query-keys";
+
 import {
     createProduct,
     getProductById,
@@ -60,6 +62,7 @@ export function useCreateProductMutation() {
     return useMutation({
         mutationFn: (payload: CreateProductRequest) => createProduct(payload),
         onSuccess: async () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
         },
     });
@@ -72,6 +75,7 @@ export function useUpdateProductMutation(productId: string) {
         mutationFn: (payload: UpdateProductRequest) =>
             updateProduct(productId, payload),
         onSuccess: async () => {
+            void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: productKeys.lists() }),
                 queryClient.invalidateQueries({ queryKey: productKeys.detail(productId) }),

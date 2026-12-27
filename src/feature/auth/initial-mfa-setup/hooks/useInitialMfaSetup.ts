@@ -15,6 +15,7 @@ export function useInitialMfaSetup() {
     InitialMfaSetupRequest
   >({
     mutationFn: (payload) => initialMfaSetup(payload),
+    gcTime: 0,
     retry: false,
   });
 }
