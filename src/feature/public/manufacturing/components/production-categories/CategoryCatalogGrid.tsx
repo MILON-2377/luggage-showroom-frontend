@@ -41,13 +41,21 @@ export default function CategoryCatalogGrid({
 
   if (isLoading && !items.length) {
     return (
-      <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, idx) => (
-          <ManufacturingSurface key={idx} className="h-80 animate-pulse p-6">
-            <div className="h-44 rounded-2xl bg-muted" />
-            <div className="mt-5 h-6 w-2/3 rounded bg-muted" />
-            <div className="mt-3 h-4 w-1/2 rounded bg-muted" />
-          </ManufacturingSurface>
+      <div
+        className="work-grid"
+        aria-busy="true"
+        role="status"
+        aria-label={copy.categories.title}
+      >
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div key={idx} className="work-arch work-skeleton" aria-hidden="true">
+            <div className="work-photo" />
+            <div className="work-caption">
+              <i />
+              <i />
+              <i />
+            </div>
+          </div>
         ))}
       </div>
     );
@@ -75,7 +83,10 @@ export default function CategoryCatalogGrid({
         <p className="mt-4 max-w-2xl text-base leading-8 text-secondary">
           {p.empty}
         </p>
-        <Link href="#manufacturing-inquiry" className={buttonVariants({ className: "mt-6" })}>
+        <Link
+          href="#manufacturing-inquiry"
+          className={buttonVariants({ className: "mt-6" })}
+        >
           {c.contact}
         </Link>
       </ManufacturingSurface>
@@ -84,7 +95,7 @@ export default function CategoryCatalogGrid({
 
   return (
     <>
-      <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="work-grid" aria-busy={isLoading}>
         {items.map((item) => (
           <ProductionCategoryCard
             key={item.id}

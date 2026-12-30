@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import {
-  Check,
   Layers3,
-  Search,
   PackageCheck,
   Scissors,
   PenTool,
   ShieldCheck,
 } from "lucide-react";
 import ManufacturingSurface from "./ManufacturingSurface";
-import type { ContentCopy, HeadingCopy, ModelKind } from "../../types/manufacturing.types";
+import type {
+  ContentCopy,
+  HeadingCopy,
+  ModelKind,
+} from "../../types/manufacturing.types";
 export function ManufacturingBlock({
   children,
   id,
@@ -23,8 +25,10 @@ export function ManufacturingBlock({
     <section
       id={id}
       className={
-        "relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
-        (dark ? "bg-[#1b1a17] text-[#f2eadb]" : "bg-background text-foreground")
+        "work-block relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
+        (dark
+          ? "work-dark bg-[#1b1a17] text-[#f2eadb]"
+          : "bg-background text-foreground")
       }
     >
       <div
@@ -47,7 +51,7 @@ export function ManufacturingHeading({
   dark = false,
 }: HeadingCopy & { dark?: boolean }) {
   return (
-    <div className="max-w-3xl">
+    <div className="work-heading max-w-3xl">
       <p
         className={
           "flex items-center gap-3 text-sm font-medium tracking-[0.13em] " +
@@ -62,7 +66,8 @@ export function ManufacturingHeading({
       </h2>
       <p
         className={
-          "mt-6 text-base leading-8 " + (dark ? "text-[#c7c1b6]" : "text-secondary")
+          "mt-6 text-base leading-8 " +
+          (dark ? "text-[#c7c1b6]" : "text-secondary")
         }
       >
         {description}
@@ -78,22 +83,31 @@ export function ManufacturingCards({
   dark?: boolean;
 }) {
   return (
-    <div className="mt-12 grid gap-8 md:grid-cols-3">
+    <div className="work-notes mt-12 grid gap-8 md:grid-cols-3">
       {items.map((item, index) => (
-        <ManufacturingSurface key={item.title} dark={dark} className="p-7 sm:p-8">
+        <ManufacturingSurface
+          key={item.title}
+          dark={dark}
+          className="p-7 sm:p-8"
+        >
           <div className="mb-8 flex items-center justify-between">
             <div className="flex size-14 items-center justify-center rounded-[19px] border border-[#f6e6c2] bg-gradient-to-br from-[#f7e8c5] via-[#ccb079] to-[#9c793f] text-[#5c4523] shadow-[3px_4px_0_#8a6b39,inset_1px_1px_2px_#fff9] [transform:rotateY(-15deg)_rotateZ(-6deg)]">
-              <Check className="size-6" strokeWidth={1.4} />
+              <span aria-hidden="true" className="font-serif text-2xl italic">
+                0{index + 1}
+              </span>
             </div>
             <span
               aria-hidden="true"
-              className={"h-px w-12 " + (dark ? "bg-[#c2a26a]/30" : "bg-accent/30")}
+              className={
+                "h-px w-12 " + (dark ? "bg-[#c2a26a]/30" : "bg-accent/30")
+              }
             />
           </div>
           <h3 className="font-serif text-2xl leading-tight">{item.title}</h3>
           <p
             className={
-              "mt-4 text-base leading-8 " + (dark ? "text-[#c7c1b6]" : "text-secondary")
+              "mt-4 text-base leading-8 " +
+              (dark ? "text-[#c7c1b6]" : "text-secondary")
             }
           >
             {item.description}
@@ -103,7 +117,12 @@ export function ManufacturingCards({
     </div>
   );
 }
-export function ProductionObject({ kind, color }: { kind: ModelKind; color: string }) {
+export function ProductionObject({
+  color,
+}: {
+  kind: ModelKind;
+  color: string;
+}) {
   return (
     <div
       aria-hidden="true"
@@ -120,13 +139,20 @@ export function ProductionObject({ kind, color }: { kind: ModelKind; color: stri
     </div>
   );
 }
-const icons = [Layers3, Scissors, PenTool, PackageCheck, ShieldCheck, PackageCheck];
+const icons = [
+  Layers3,
+  Scissors,
+  PenTool,
+  PackageCheck,
+  ShieldCheck,
+  PackageCheck,
+];
 export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
   const Icon = icons[variant % icons.length];
   return (
     <div
       aria-hidden="true"
-      className="relative mx-auto flex aspect-[4/3] w-full max-w-[390px] items-center justify-center [perspective:900px]"
+      className="work-figure relative mx-auto flex aspect-[4/3] w-full max-w-[390px] items-center justify-center [perspective:900px]"
     >
       <div className="absolute bottom-[10%] h-10 w-[65%] rounded-[50%] bg-black/20 blur-xl" />
       <div className="absolute bottom-[11%] h-12 w-[75%] rounded-[50%] border border-[#d6b982]/70 bg-gradient-to-r from-[#c3a56b] via-[#f0ddb7] to-[#8a6c3c] [transform:rotateX(65deg)]" />
@@ -136,7 +162,9 @@ export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
             <div
               key={i}
               style={{
-                backgroundColor: ["#ded1b4", "#ae7f85", "#64705c", "#c2a36a"][i],
+                backgroundColor: ["#ded1b4", "#ae7f85", "#64705c", "#c2a36a"][
+                  i
+                ],
                 transform:
                   "translate(" +
                   (i - 1) * 16 +

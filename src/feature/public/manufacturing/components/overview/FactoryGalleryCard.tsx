@@ -1,16 +1,22 @@
 import Image from "next/image";
 import ManufacturingSurface from "../shared/ManufacturingSurface";
 import type { GalleryImage } from "../../types/manufacturing.types";
-export default function FactoryGalleryCard({ image }: { image: GalleryImage }) {
+export default function FactoryGalleryCard({
+  image,
+  index,
+}: {
+  image: GalleryImage;
+  index: number;
+}) {
   return (
-    <ManufacturingSurface className="group overflow-hidden">
+    <ManufacturingSurface className="atelier-frame group overflow-hidden">
       <figure>
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="atelier-shot">
           <Image
             src={image.src}
             alt={image.alt}
             fill
-            sizes="(max-width:640px) 90vw,45vw"
+            sizes="(max-width:640px) 95vw,55vw"
             className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
           />
           <div
@@ -18,7 +24,8 @@ export default function FactoryGalleryCard({ image }: { image: GalleryImage }) {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"
           />
         </div>
-        <figcaption className="border-t border-white/80 p-6 font-serif text-2xl leading-snug">
+        <figcaption className="font-serif">
+          <i aria-hidden="true">0{index + 1}</i>
           {image.caption}
         </figcaption>
       </figure>
