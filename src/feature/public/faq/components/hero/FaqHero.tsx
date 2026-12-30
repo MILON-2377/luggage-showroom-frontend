@@ -99,10 +99,10 @@ export default function FaqHero({ onAsk }: FaqHeroProps) {
               {c.badge}
             </p>
 
-            <h1 className="max-w-2xl font-serif text-5xl font-normal leading-[1.08] tracking-tight text-primary sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-2xl font-serif text-5xl font-normal leading-[1.08] tracking-tight text-[#531123] sm:text-6xl lg:text-7xl">
               {c.title}
 
-              <span className="block italic text-accent">
+              <span className="block italic text-[#91602e]">
                 {c.highlight}
               </span>
             </h1>
@@ -127,11 +127,11 @@ export default function FaqHero({ onAsk }: FaqHeroProps) {
                 rotateX: reducedMotion ? 0 : rotateX,
                 rotateY: reducedMotion ? 0 : rotateY,
               }}
-              className="relative rounded-t-[150px] rounded-b-[28px] border border-accent/35 bg-primary p-5 text-primary-foreground shadow-[12px_20px_0_-8px_rgba(165,139,101,0.18),0_35px_70px_-25px_rgba(0,0,0,0.5)] sm:rounded-t-[180px] sm:p-7"
+              className="faq-arch relative rounded-t-[150px] rounded-b-[28px] border border-accent/35 bg-primary p-5 text-primary-foreground shadow-[12px_20px_0_-8px_rgba(165,139,101,0.18),0_35px_70px_-25px_rgba(0,0,0,0.5)] sm:rounded-t-[180px] sm:p-7"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 rounded-t-[140px] rounded-b-[20px] border border-accent/10 sm:rounded-t-[168px]"
+                className="pointer-events-none absolute inset-3 rounded-t-[140px] rounded-b-[20px] border border-dashed border-[#f1cf8a]/45 sm:rounded-t-[168px]"
               />
 
               {/* Robot */}
@@ -143,7 +143,7 @@ export default function FaqHero({ onAsk }: FaqHeroProps) {
                   variant="accent"
                   size="lg"
                   onClick={onAsk}
-                  className="w-full gap-3 rounded-xl sm:w-auto"
+                  className="w-full gap-3 rounded-full bg-[#ffe2a8] text-[#441222] hover:bg-[#fff0cf] sm:w-auto"
                 >
                   <Bot
                     className="size-4"
@@ -167,10 +167,6 @@ export default function FaqHero({ onAsk }: FaqHeroProps) {
 
                 <p className="mt-3 font-serif text-2xl leading-snug">
                   {c.visualTitle}
-                </p>
-
-                <p className="mt-3 text-xs leading-6 text-primary-foreground/60">
-                  {c.visualDescription}
                 </p>
               </div>
             </motion.div>
