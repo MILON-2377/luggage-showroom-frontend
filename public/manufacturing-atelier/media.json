@@ -1,0 +1,22 @@
+{
+  "development": [
+    {
+      "src": "/manufacturing-atelier/development/shark.webp"
+    }
+  ],
+  "materials": [
+    {
+      "src": "/manufacturing-atelier/materials/sequin.webp"
+    }
+  ],
+  "production": [
+    {
+      "src": "/manufacturing-atelier/production/sewing.webp"
+    }
+  ],
+  "quality": [
+    {
+      "src": "/manufacturing-atelier/quality/open.webp"
+    }
+  ]
+}
