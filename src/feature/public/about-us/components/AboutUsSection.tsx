@@ -1,10 +1,9 @@
+import "./about-profile.css";
 import AboutIntroduction, {
   type AboutIntroductionProps,
 } from "./AboutIntroduction";
 
-import CompanyStory, {
-  type CompanyStoryProps,
-} from "./CompanyStory";
+import CompanyStory, { type CompanyStoryProps } from "./CompanyStory";
 
 import CompanyVerification, {
   type CompanyVerificationProps,
@@ -22,9 +21,7 @@ import MarketsAndCustomers, {
   type MarketsAndCustomersProps,
 } from "./MarketsAndCustomers";
 
-import OurTeam, {
-  type OurTeamProps,
-} from "./OurTeam";
+import OurTeam, { type OurTeamProps } from "./OurTeam";
 
 import FactoryOfficeGallery, {
   type FactoryOfficeGalleryProps,
@@ -52,34 +49,15 @@ export default function AboutUsSection({
   gallery,
 }: AboutUsSectionProps) {
   return (
-    <div className="w-full bg-background text-foreground">
-      {/* 1. Company Introduction */}
+    <div className="about-profile bg-background">
       <AboutIntroduction {...introduction} />
-
-      {/* 2. Company Story */}
+      {statistics && <CompanyStatistics {...statistics} />}
       <CompanyStory {...story} />
-
-      {/* 3. Company Verification */}
-      <CompanyVerification {...verification} />
-
-      {/* 4. Company Statistics */}
-      {statistics && (
-        <CompanyStatistics {...statistics} />
-      )}
-
-      {/* 5. Company Milestones */}
       <CompanyMilestones {...milestones} />
-
-      {/* 6. Markets & Customers */}
-      <MarketsAndCustomers {...markets} />
-
-      {/* 7. Our Team */}
-      {team && (
-        <OurTeam {...team} />
-      )}
-
-      {/* 8. Factory & Office Gallery */}
+      {team && <OurTeam {...team} />}
       <FactoryOfficeGallery {...gallery} />
+      <MarketsAndCustomers {...markets} />
+      <CompanyVerification {...verification} />
     </div>
   );
 }

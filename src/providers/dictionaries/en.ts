@@ -2692,6 +2692,43 @@ security: {
   },
 
   aboutUs: {
+    atelier: {
+      "craft": "From material to finished case",
+      "captions": [
+        "Selecting materials",
+        "Stitching the case",
+        "Checking the finish"
+      ],
+      "story": "Work close to home",
+      "buyers": "What matters for your order?",
+      "intro": "Start with how you sell and what the bag needs to carry. These details help our team prepare a sample brief and a quotation.",
+      "tips": [
+        "Share your destination, carton limits and required documents.",
+        "List quantities by style and color, including planned repeat orders.",
+        "Show us where price tags and barcodes should go for your retail display.",
+        "Share parcel size limits and how the product should be protected in transit.",
+        "Send artwork, color references and your preferred logo position."
+      ],
+      "dispatch": {
+        "label": "Packaging & dispatch",
+        "title": "From the workshop to your destination",
+        "pause": "Pause animation",
+        "steps": [
+          [
+            "Product presentation",
+            "Choose how to wrap each bag and where to place labels and barcodes."
+          ],
+          [
+            "Transport preparation",
+            "Agree on carton sizes, quantities and protection for the journey."
+          ],
+          [
+            "Order documentation",
+            "Confirm the delivery address, shipping marks and paperwork before dispatch."
+          ]
+        ]
+      }
+    },
     purpose: {
       "eyebrow": "PEOPLE, PURPOSE & CRAFT",
       "title": "Made with purpose. Built for partnership.",
@@ -2721,7 +2758,7 @@ security: {
       specialization:
         "Custom manufacturing of EVA cases, bags, and multipurpose organizers.",
       description:
-        "With 145 employees, a 6,500 m² factory, 8 regular production lines, and 4 reserve lines, we provide custom manufacturing services from material selection and sample development to bulk production.",
+        "In our Jiangxi workshop, we help you choose materials, develop a sample and prepare for bulk production.",
       factoryLocation:
         "Yejia, Gangkou Village, Nanshan Township, Yushan County, Shangrao, Jiangxi, China",
       productFamilies: [
@@ -2783,7 +2820,7 @@ security: {
       whyWeStarted: "Why We Started",
       ourDevelopment: "Our Development",
       ourSpecialization: "Our Specialization",
-      internationalExperience: "International Experience",
+      internationalExperience: "Working with overseas buyers",
       discussProject: "Discuss Your Project",
       imageAlt: "Company manufacturing facility",
     },
