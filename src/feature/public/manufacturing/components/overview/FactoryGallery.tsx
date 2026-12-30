@@ -12,18 +12,12 @@ export default function FactoryGallery({
   return (
     <ManufacturingBlock>
       <ManufacturingHeading {...copy.gallery} />
-      <div className="atelier-photos">
-        {images.map((image, index) => {
+      <FactoryGalleryCard
+        images={images.map((image, index) => {
           const caption = copy.photos.galleryCaptions[index] ?? image.caption;
-          return (
-            <FactoryGalleryCard
-              key={image.src}
-              index={index}
-              image={{ ...image, alt: image.alt || caption, caption }}
-            />
-          );
+          return { ...image, alt: image.alt || caption, caption };
         })}
-      </div>
+      />
     </ManufacturingBlock>
   );
 }
