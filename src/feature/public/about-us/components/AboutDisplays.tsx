@@ -93,7 +93,7 @@ function follow(menu: HTMLDetailsElement | null) {
     active = -1;
   function update() {
     frame = 0;
-    const line = Math.max(160, innerHeight * 0.32);
+    const line = Math.min(240, Math.max(160, innerHeight * 0.28));
     let index = 0;
     sections.forEach((s, i) => {
       if (s.getBoundingClientRect().top <= line) index = i;

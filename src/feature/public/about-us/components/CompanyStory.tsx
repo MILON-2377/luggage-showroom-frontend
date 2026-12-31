@@ -61,40 +61,46 @@ export default function CompanyStory({
 
   return (
     <section id="story" data-chapter={translations.eyebrow}>
-      <div className="ap-split">
+      <div className="ap-album">
         <div>
           <div className="ap-label">{translations.eyebrow}</div>
           <h2>{t.aboutUs.profile.story}</h2>
           <p>{introduction}</p>
+          <DepthCard as="figure" className="ap-team" strength={7}>
+            <div>
+              <Image
+                fill
+                src={image || "/manufacturing-atelier/story/team.webp"}
+                alt={
+                  image
+                    ? imageAlt || translations.imageAlt
+                    : t.aboutUs.profile.photos[3]
+                }
+                sizes="(max-width:850px) 92vw, 50vw"
+              />
+            </div>
+            <figcaption>
+              {t.aboutUs.profile.photos[3]}
+              <b aria-hidden="true">CC</b>
+            </figcaption>
+          </DepthCard>
         </div>
-        <DepthCard as="figure" className="ap-team">
-          <Image
-            fill
-            src={image || "/manufacturing-atelier/story/team.webp"}
-            alt={
-              image
-                ? imageAlt || translations.imageAlt
-                : t.aboutUs.profile.photos[3]
-            }
-            sizes="(max-width:850px) 92vw, 50vw"
-          />
-        </DepthCard>
+        <div className="ap-stories">
+          {storyItems.map((item) => (
+            <DepthCard as="article" strength={3} key={item.number}>
+              <span className="ap-icon">
+                <item.icon />
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </DepthCard>
+          ))}
+          <Button variant="outline" onClick={() => router.push("/inquiry")}>
+            {translations.discussProject}
+            <ArrowUpRight />
+          </Button>
+        </div>
       </div>
-      <div className="ap-stories">
-        {storyItems.map((item) => (
-          <article key={item.number}>
-            <span className="ap-icon">
-              <item.icon />
-            </span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </article>
-        ))}
-      </div>
-      <Button variant="outline" onClick={() => router.push("/inquiry")}>
-        {translations.discussProject}
-        <ArrowUpRight />
-      </Button>
     </section>
   );
 }

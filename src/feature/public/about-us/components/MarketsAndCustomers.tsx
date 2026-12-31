@@ -2,7 +2,7 @@
 
 import { DepthCard } from "./About3D";
 
-import { Globe2, Store, ShoppingBag, Users } from "lucide-react";
+import { Globe2, Store, Boxes, ShoppingCart, Tags } from "lucide-react";
 import { useLanguage } from "@/src/providers";
 
 export interface MarketsAndCustomersProps {
@@ -21,7 +21,7 @@ export default function MarketsAndCustomers({
   const { t } = useLanguage();
   const translations = t.aboutUs.markets;
 
-  const customerIcons = [Store, ShoppingBag, Users];
+  const customerIcons = [Globe2, Boxes, Store, ShoppingCart, Tags];
 
   return (
     <section
@@ -45,15 +45,22 @@ export default function MarketsAndCustomers({
           <Store />
         </div>
       </div>
-      <DepthCard className="ap-buyers">
+      <div className="ap-buyers">
         {customerTypes.map((customer, index) => {
           const Icon = customerIcons[index % customerIcons.length];
           return (
-            <div key={customer}>
-              <Icon />
+            <DepthCard
+              as="article"
+              className="ap-leather"
+              strength={6}
+              key={customer}
+            >
+              <span aria-hidden="true">
+                <Icon />
+              </span>
               <h3>{customer}</h3>
               <small>0{index + 1}</small>
-            </div>
+            </DepthCard>
           );
         })}
         {exportRegions.length > 0 && (
@@ -71,7 +78,7 @@ export default function MarketsAndCustomers({
             {translations.businessPartners} · {brands.join(", ")}
           </p>
         )}
-      </DepthCard>
+      </div>
     </section>
   );
 }

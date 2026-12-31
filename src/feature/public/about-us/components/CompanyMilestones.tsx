@@ -27,7 +27,7 @@ export default function CompanyMilestones({
       {milestones.map((m) => (
         <DepthCard
           key={m.year + m.title}
-          className="ap-year"
+          className="ap-year ap-leather"
           as="article"
           strength={3}
         >
@@ -36,8 +36,10 @@ export default function CompanyMilestones({
             <h2>{m.title}</h2>
             <p>{m.description}</p>
           </div>
-          <span className="ap-seal" aria-hidden="true">
-            CC
+          <span className="ap-pin" aria-hidden="true">
+            <span className="ap-pendant">
+              <span className="ap-seal">CC</span>
+            </span>
           </span>
         </DepthCard>
       ))}

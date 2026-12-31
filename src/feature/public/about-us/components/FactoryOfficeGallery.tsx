@@ -37,22 +37,24 @@ export default function FactoryOfficeGallery({
       <h2>{t.aboutUs.profile.process}</h2>
       <div className="ap-prints">
         {images.map((image, index) => (
-          <DepthCard as="figure" key={image.src}>
+          <DepthCard as="figure" strength={9} key={image.src}>
             <button
               type="button"
               onClick={() => setActiveIndex(index)}
               aria-label={translations.viewImage + " " + image.alt}
             >
-              <Image
-                src={image.src}
-                alt={image.alt || translations.imageAlt}
-                fill
-                sizes="(max-width:700px) 90vw, 44vw"
-              />
-              <span>
+              <span className="ap-negative">
+                <Image
+                  src={image.src}
+                  alt={image.alt || translations.imageAlt}
+                  fill
+                  sizes="(max-width:950px) 46vw, 26vw"
+                />
+                <Expand size={17} />
+              </span>
+              <span className="ap-caption">
                 <i>0{index + 1}</i>
                 {image.alt}
-                <Expand size={17} />
               </span>
             </button>
           </DepthCard>

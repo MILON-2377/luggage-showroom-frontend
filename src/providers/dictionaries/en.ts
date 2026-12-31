@@ -2749,7 +2749,6 @@ security: {
         "Pencil Cases",
         "First Aid Bags",
         "Toiletry Bags",
-        "Bra Organizers",
         "Electronics Organizers",
         "Automotive Accessory Bags",
       ],
@@ -2768,7 +2767,7 @@ security: {
         businessDevelopment:
           "Today, our operation includes 145 employees and a 6,500 m² factory, supported by 8 regular production lines and 4 reserve lines. Material processing, forming, sewing, and packaging are carried out in-house.",
         productSpecialization:
-          "Our products include EVA cases, pencil cases, first aid bags, toiletry bags,pet-carry bags, and automotive accessory bags. Material options include EVA, PU, PVC, and polyester.",
+          "Our products include EVA cases, pencil cases, first aid bags, toiletry bags, pet carriers, and automotive accessory bags. Material options include EVA, PU, PVC, and polyester.",
         internationalExperience:
           "Our vision is to help overseas customers work directly with the factory through clear communication, custom development, and manufacturing services. Our goal is to build lasting partnerships by providing packaging and storage solutions suited to each customer's products.",
         imageAlt: "Our manufacturing facility",
