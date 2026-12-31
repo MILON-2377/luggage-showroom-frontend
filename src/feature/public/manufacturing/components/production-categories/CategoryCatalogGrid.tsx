@@ -6,8 +6,15 @@ import { Images } from "lucide-react";
 import { Button, buttonVariants } from "@/src/components/ui/button";
 import type { ManufacturingCopy } from "../../types/manufacturing.types";
 import ManufacturingSurface from "../shared/ManufacturingSurface";
-import ProductionCategoryCard from "./ProductionCategoryCard";
+import ProductionCategoryCard, {
+  cardFrame,
+  cardMedia,
+  cardBody,
+} from "./ProductionCategoryCard";
 import type { CategoryCatalogItem } from "./category-catalog.helpers";
+
+const grid =
+  "grid grid-cols-1 gap-[clamp(16px,1.8vw,24px)] min-[560px]:grid-cols-2 min-[800px]:grid-cols-3 min-[1024px]:grid-cols-4";
 
 interface CategoryCatalogGridProps {
   copy: ManufacturingCopy;
@@ -41,13 +48,17 @@ export default function CategoryCatalogGrid({
 
   if (isLoading && !items.length) {
     return (
-      <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, idx) => (
-          <ManufacturingSurface key={idx} className="h-80 animate-pulse p-6">
-            <div className="h-44 rounded-2xl bg-muted" />
-            <div className="mt-5 h-6 w-2/3 rounded bg-muted" />
-            <div className="mt-3 h-4 w-1/2 rounded bg-muted" />
-          </ManufacturingSurface>
+      <div className={grid} aria-busy="true">
+        {Array.from({ length: 8 }, (_, index) => (
+          <div key={index} className={cardFrame} aria-hidden="true">
+            <div className={cardMedia} />
+            <div className={cardBody}>
+              <span className="rounded bg-[#f4f1e9] h-3 w-[46%]" />
+              <span className="rounded bg-[#f4f1e9] h-7 w-3/4" />
+              <span className="rounded bg-[#f4f1e9] mt-auto h-10 w-full" />
+            </div>
+            <div className="pointer-events-none absolute inset-0 [transform:translateX(100%)] bg-[linear-gradient(110deg,transparent_24%,#e4d8bf38_42%,#ffffffcf_52%,transparent_74%)] motion-safe:animate-in motion-safe:slide-in-from-left-full motion-safe:duration-[1700ms] motion-safe:ease-in-out motion-safe:repeat-infinite motion-reduce:hidden" />
+          </div>
         ))}
       </div>
     );
@@ -75,7 +86,10 @@ export default function CategoryCatalogGrid({
         <p className="mt-4 max-w-2xl text-base leading-8 text-secondary">
           {p.empty}
         </p>
-        <Link href="#manufacturing-inquiry" className={buttonVariants({ className: "mt-6" })}>
+        <Link
+          href="#manufacturing-inquiry"
+          className={buttonVariants({ className: "mt-6" })}
+        >
           {c.contact}
         </Link>
       </ManufacturingSurface>
@@ -84,7 +98,7 @@ export default function CategoryCatalogGrid({
 
   return (
     <>
-      <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={grid}>
         {items.map((item) => (
           <ProductionCategoryCard
             key={item.id}
