@@ -2716,6 +2716,26 @@ security: {
       ]
     },
 
+    profile: {
+      "sections": "On this page",
+      "factory": "Inside the workshop",
+      "process": "How a pencil case takes shape",
+      "photos": [
+        "Selecting materials",
+        "Stitching the shell",
+        "Checking the finish",
+        "Working on the production line"
+      ],
+      "story": "Why we manufacture here",
+      "customers": "Who we work with",
+      "inspect": "Drag to rotate the sample",
+      "products": "Explore products",
+      "verify": "Discuss a factory visit",
+      "sample": "Explorer pencil case",
+      "guide": "Bring a sample, a sketch or the dimensions of the items you want to carry. We can discuss the shell, lining and closures before sampling.",
+      "heroAlt": "A sewing machine finishing the edge of a blue pencil case",
+      "logistics": "For a shipping discussion, share your order quantity, destination and preferred delivery date. These details help our team review packing and transport options."
+    },
     pageContent: {
       companyName: "Yiwu Chucheng Bags Co., Ltd.",
       specialization:

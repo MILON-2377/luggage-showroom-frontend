@@ -9,6 +9,8 @@ const AboutUs = () => {
 
   return (
     <AboutUsSection
+      copy={t.aboutUs}
+      rotation={t.oemOdm.hero}
       introduction={{
         companyName: content.companyName,
         establishmentYear: "2011",
@@ -54,7 +56,13 @@ const AboutUs = () => {
         members: [],
       }}
       gallery={{
-        images: [],
+        images: ["materials", "stitching", "finishing", "team"].map(
+          (file, index) => ({
+            src: "/manufacturing-atelier/story/" + file + ".webp",
+            alt: t.aboutUs.profile.photos[index],
+            category: t.aboutUs.profile.factory,
+          }),
+        ),
       }}
     />
   );

@@ -1,10 +1,11 @@
+import type en from "@/src/providers/dictionaries/en";
+import "./about.css";
+import { AboutGuide, ProductStudy } from "./AboutDisplays";
 import AboutIntroduction, {
   type AboutIntroductionProps,
 } from "./AboutIntroduction";
 
-import CompanyStory, {
-  type CompanyStoryProps,
-} from "./CompanyStory";
+import CompanyStory, { type CompanyStoryProps } from "./CompanyStory";
 
 import CompanyVerification, {
   type CompanyVerificationProps,
@@ -22,15 +23,15 @@ import MarketsAndCustomers, {
   type MarketsAndCustomersProps,
 } from "./MarketsAndCustomers";
 
-import OurTeam, {
-  type OurTeamProps,
-} from "./OurTeam";
+import OurTeam, { type OurTeamProps } from "./OurTeam";
 
 import FactoryOfficeGallery, {
   type FactoryOfficeGalleryProps,
 } from "./FactoryOfficeGallery";
 
 export interface AboutUsSectionProps {
+  copy: typeof en.aboutUs;
+  rotation: typeof en.oemOdm.hero;
   introduction: AboutIntroductionProps;
   story: CompanyStoryProps;
   verification: CompanyVerificationProps;
@@ -42,6 +43,8 @@ export interface AboutUsSectionProps {
 }
 
 export default function AboutUsSection({
+  copy,
+  rotation,
   introduction,
   story,
   verification,
@@ -52,34 +55,21 @@ export default function AboutUsSection({
   gallery,
 }: AboutUsSectionProps) {
   return (
-    <div className="w-full bg-background text-foreground">
-      {/* 1. Company Introduction */}
+    <div className="ap-page">
+      <AboutGuide label={copy.profile.sections} />
       <AboutIntroduction {...introduction} />
-
-      {/* 2. Company Story */}
+      {statistics && <CompanyStatistics {...statistics} />}
       <CompanyStory {...story} />
-
-      {/* 3. Company Verification */}
-      <CompanyVerification {...verification} />
-
-      {/* 4. Company Statistics */}
-      {statistics && (
-        <CompanyStatistics {...statistics} />
-      )}
-
-      {/* 5. Company Milestones */}
       <CompanyMilestones {...milestones} />
-
-      {/* 6. Markets & Customers */}
-      <MarketsAndCustomers {...markets} />
-
-      {/* 7. Our Team */}
-      {team && (
-        <OurTeam {...team} />
-      )}
-
-      {/* 8. Factory & Office Gallery */}
+      {team && <OurTeam {...team} />}
+      <ProductStudy
+        copy={copy}
+        rotation={rotation}
+        products={introduction.productFamilies}
+      />
       <FactoryOfficeGallery {...gallery} />
+      <MarketsAndCustomers {...markets} />
+      <CompanyVerification {...verification} />
     </div>
   );
 }

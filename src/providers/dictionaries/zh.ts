@@ -2696,6 +2696,26 @@ const zh = {
       ]
     },
 
+    profile: {
+      "sections": "本页导航",
+      "factory": "走进生产车间",
+      "process": "一个笔袋是如何制成的",
+      "photos": [
+        "挑选材料",
+        "缝制包壳",
+        "检查成品细节",
+        "生产线上的员工"
+      ],
+      "story": "为什么选择在这里建厂",
+      "customers": "我们的合作对象",
+      "inspect": "拖动旋转样品",
+      "products": "浏览产品",
+      "verify": "咨询工厂参观事宜",
+      "sample": "探险家笔袋",
+      "guide": "您可以提供样品、草图或需要收纳的物品尺寸。打样前，我们可以一起讨论外壳、内衬和开合方式。",
+      "heroAlt": "缝纫机正在为蓝色笔袋缝边",
+      "logistics": "请提供订购数量、目的地和期望交货日期，以便我们评估包装和运输方案。"
+    },
     pageContent: {
       companyName: "义乌市初橙箱包有限公司",
       specialization:
