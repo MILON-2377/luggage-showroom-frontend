@@ -7,7 +7,8 @@ export type PublicNavigationKey =
   | "faq"
   | "aboutUs"
   | "reviews"
-  | "inquiry";
+  | "inquiry"
+  | "contact";
 
 export interface NavigationItem {
   key: PublicNavigationKey;
@@ -60,6 +61,11 @@ export const publicNavigation: NavigationItem[] = [
     key: "inquiry",
     label: "Inquiry",
     href: "/inquiry",
+  },
+  {
+    key: "contact",
+    label: "Contact Us",
+    href: "/contact-us",
   },
 ];
 

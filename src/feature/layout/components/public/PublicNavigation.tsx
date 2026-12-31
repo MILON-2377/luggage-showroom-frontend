@@ -18,7 +18,7 @@ function PublicNavigationList({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={t.mobileNavigation.navigationLabel ?? "Main navigation"}
-      className="flex items-center gap-3 whitespace-nowrap xl:gap-4"
+      className="flex items-center gap-2.5 whitespace-nowrap xl:gap-3"
     >
       {publicNavigation.map((item) => {
         const label = resolvePublicNavigationLabel(item, links);
@@ -33,7 +33,7 @@ function PublicNavigationList({ pathname }: { pathname: string | null }) {
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "text-sm font-medium transition-colors",
+              "text-[13px] font-medium transition-colors",
               isActive
                 ? "font-semibold text-foreground"
                 : "text-muted-foreground hover:text-foreground",
