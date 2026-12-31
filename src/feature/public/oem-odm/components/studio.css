@@ -425,7 +425,8 @@
 }
 
 .oem-studio #project-inquiry {
-  background: radial-gradient(ellipse at 18% 30%, #73182e, #300a19 80%);
+  background: var(--background);
+  color: var(--foreground);
 }
 .oem-studio #project-inquiry button[type="submit"] {
   background: var(--wine);
