@@ -2263,6 +2263,18 @@ const zh = {
     },
   },
 
+  homeSectionGuide: {
+    navigation: "首页分区导航",
+    hero: "首页首屏",
+    collection: "产品系列",
+    trust: "信赖保障",
+    customization: "定制服务",
+    engineering: "产品研发",
+    manufacturing: "生产制造",
+    "quality-control": "质量控制",
+    partnership: "合作优势",
+  },
+
   hero: {
     announcement: "全新日常奢华概念表达 — COLLECTION N° 01 — 创新设计研究",
     eyebrow: "●   铭记于心的雕塑艺术",

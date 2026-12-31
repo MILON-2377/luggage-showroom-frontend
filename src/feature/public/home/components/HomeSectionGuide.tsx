@@ -12,20 +12,23 @@ import {
   PencilRuler,
   ShieldCheck,
 } from "lucide-react";
+import { useLanguage } from "@/src/providers";
 
 const sections = [
-  { id: "hero", label: "Hero", Icon: House },
-  { id: "collection", label: "Our Collection", Icon: Layers3 },
-  { id: "trust", label: "Trust", Icon: ShieldCheck },
-  { id: "customization", label: "Customization", Icon: Palette },
-  { id: "engineering", label: "Product Engineering", Icon: PencilRuler },
-  { id: "manufacturing", label: "Manufacturing", Icon: Factory },
-  { id: "quality-control", label: "Quality Control", Icon: PackageCheck },
-  { id: "partnership", label: "Partnership", Icon: Handshake },
-];
+  { id: "hero", Icon: House },
+  { id: "collection", Icon: Layers3 },
+  { id: "trust", Icon: ShieldCheck },
+  { id: "customization", Icon: Palette },
+  { id: "engineering", Icon: PencilRuler },
+  { id: "manufacturing", Icon: Factory },
+  { id: "quality-control", Icon: PackageCheck },
+  { id: "partnership", Icon: Handshake },
+] as const;
 
 export default function HomeSectionGuide() {
-  const [active, setActive] = useState(sections[0].id);
+  const { t } = useLanguage();
+  const labels = t.homeSectionGuide;
+  const [active, setActive] = useState<string>(sections[0].id);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ export default function HomeSectionGuide() {
 
   return (
     <nav
-      aria-label="Homepage sections"
+      aria-label={labels.navigation}
       className="fixed top-[89px] right-[clamp(12px,3vw,54px)] z-40 max-w-[calc(100vw-24px)]"
     >
       <button
@@ -92,7 +95,7 @@ export default function HomeSectionGuide() {
           {String(activeIndex + 1).padStart(2, "0")}
         </span>
         <strong className="text-sm leading-[1.2] font-medium text-[#fff5da] [text-shadow:0_1px_2px_#240009]">
-          {current.label}
+          {labels[current.id]}
         </strong>
         <span
           aria-hidden="true"
@@ -108,7 +111,7 @@ export default function HomeSectionGuide() {
       </button>
       {open && (
         <div className="absolute top-full right-0 mt-3 max-h-[calc(100dvh-170px)] w-[min(250px,90vw)] overflow-y-auto overscroll-contain rounded-[20px] border border-[#dac398] bg-[linear-gradient(140deg,#fffdf7,#f8efdf)] p-2 shadow-[0_3px_#c5a16a,0_14px_30px_#2b080f33]">
-          {sections.map(({ id, label, Icon }) => (
+          {sections.map(({ id, Icon }) => (
             <button
               key={id}
               type="button"
@@ -122,7 +125,7 @@ export default function HomeSectionGuide() {
                 strokeWidth={1.6}
                 className="shrink-0 text-[#935d30] group-aria-[current=location]:text-[#ffda92]"
               />
-              {label}
+              {labels[id]}
             </button>
           ))}
         </div>
