@@ -1,7 +1,7 @@
 "use client";
 
 import type { PublicProductCategoryTreeItemResponse } from "../types/public-categories.types";
-import { PublicCategoryCard } from "./PublicCategoryCard";
+import { categoryStyles, PublicCategoryCard } from "./PublicCategoryCard";
 
 export interface PublicCategoriesGridProps {
   categories: PublicProductCategoryTreeItemResponse[];
@@ -15,7 +15,7 @@ export function PublicCategoriesGrid({
   onToggleExpand,
 }: PublicCategoriesGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={categoryStyles.grid}>
       {categories.map((category) => (
         <PublicCategoryCard
           key={category.category_id}
