@@ -9,6 +9,7 @@ export function studio(root: HTMLDivElement | null) {
   const button = root.querySelector<HTMLButtonElement>(
     "button[data-rotation]",
   )!;
+  const explorer = root.dataset.model === "explorer";
   const bag = root.dataset.model === "rose";
   const image = new Image();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,16 +43,20 @@ export function studio(root: HTMLDivElement | null) {
       finish = root!.dataset.finish;
     const custom = bag && tint !== "original";
     const hex = parseInt(tint.slice(1), 16);
-    const body = custom
+    const body = explorer
+      ? [12, 137, 210]
+      : custom
+        ? [hex >> 16, (hex >> 8) & 255, hex & 255]
+        : bag
+          ? [255, 182, 216]
+          : [39, 193, 208];
+    const trim = explorer
       ? [hex >> 16, (hex >> 8) & 255, hex & 255]
-      : bag
-        ? [255, 182, 216]
-        : [39, 193, 208];
-    const trim = custom
-      ? body.map((n) => n * 0.69)
-      : bag
-        ? [219, 57, 118]
-        : [205, 12, 86];
+      : custom
+        ? body.map((n) => n * 0.69)
+        : bag
+          ? [219, 57, 118]
+          : [205, 12, 86];
     const palette = [
       body,
       body,
@@ -131,7 +136,11 @@ export function studio(root: HTMLDivElement | null) {
               w * vertices[i][2] + t * vertices[j][2] + u * vertices[k][2];
             const edge = Math.max(
               0,
-              Math.min(1, (localZ - (bag ? 0.13 : 0.23)) / 0.14),
+              Math.min(
+                1,
+                (localZ - (explorer ? 0.046 : bag ? 0.13 : 0.23)) /
+                  (explorer ? 0.048 : 0.14),
+              ),
             );
             const mix = edge * edge * (3 - 2 * edge);
             if (custom) light *= 1 + (texture[q] / 251 - 1) * mix;
@@ -241,11 +250,13 @@ export function studio(root: HTMLDivElement | null) {
     const context = buffer.getContext("2d")!;
     context.drawImage(image, 0, 0, 768, 768);
     texture = context.getImageData(0, 0, 768, 768).data;
-    model = makeCase(bag);
+    model = makeCase(bag, explorer);
     projected = new Float32Array(model.vertices.length * 4);
     paint();
   };
-  image.src = "/oem-studio/" + root.dataset.model + ".webp";
+  image.src = explorer
+    ? "/explorer.webp"
+    : "/oem-studio/" + root.dataset.model + ".webp";
   return () => {
     disposed = true;
     image.onload = null;

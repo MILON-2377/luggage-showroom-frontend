@@ -10,14 +10,19 @@ export default function FactoryGallery({
 }: CopyProps & { images: GalleryImage[] }) {
   if (!images.length) return null;
   return (
-    <ManufacturingBlock>
+    <ManufacturingBlock id="factory-photos">
       <ManufacturingHeading {...copy.gallery} />
-      <FactoryGalleryCard
-        images={images.map((image, index) => {
+      <div className="mf-reel">
+        {images.map((image, index) => {
           const caption = copy.photos.galleryCaptions[index] ?? image.caption;
-          return { ...image, alt: image.alt || caption, caption };
+          return (
+            <FactoryGalleryCard
+              key={image.src}
+              image={{ ...image, alt: image.alt || caption, caption }}
+            />
+          );
         })}
-      />
+      </div>
     </ManufacturingBlock>
   );
 }

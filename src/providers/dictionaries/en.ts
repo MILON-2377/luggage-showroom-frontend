@@ -2716,6 +2716,26 @@ security: {
       ]
     },
 
+    profile: {
+      "sections": "On this page",
+      "factory": "Inside the workshop",
+      "process": "How a pencil case takes shape",
+      "photos": [
+        "Selecting materials",
+        "Stitching the shell",
+        "Checking the finish",
+        "Working on the production line"
+      ],
+      "story": "Why we manufacture here",
+      "customers": "Who we work with",
+      "inspect": "Drag to rotate the sample",
+      "products": "Explore products",
+      "verify": "Discuss a factory visit",
+      "sample": "Explorer pencil case",
+      "guide": "Bring a sample, a sketch or the dimensions of the items you want to carry. We can discuss the shell, lining and closures before sampling.",
+      "heroAlt": "A sewing machine finishing the edge of a blue pencil case",
+      "logistics": "For a shipping discussion, share your order quantity, destination and preferred delivery date. These details help our team review packing and transport options."
+    },
     pageContent: {
       companyName: "Yiwu Chucheng Bags Co., Ltd.",
       specialization:
@@ -2729,7 +2749,6 @@ security: {
         "Pencil Cases",
         "First Aid Bags",
         "Toiletry Bags",
-        "Bra Organizers",
         "Electronics Organizers",
         "Automotive Accessory Bags",
       ],
@@ -2748,7 +2767,7 @@ security: {
         businessDevelopment:
           "Today, our operation includes 145 employees and a 6,500 m² factory, supported by 8 regular production lines and 4 reserve lines. Material processing, forming, sewing, and packaging are carried out in-house.",
         productSpecialization:
-          "Our products include EVA cases, pencil cases, first aid bags, toiletry bags,pet-carry bags, and automotive accessory bags. Material options include EVA, PU, PVC, and polyester.",
+          "Our products include EVA cases, pencil cases, first aid bags, toiletry bags, pet carriers, and automotive accessory bags. Material options include EVA, PU, PVC, and polyester.",
         internationalExperience:
           "Our vision is to help overseas customers work directly with the factory through clear communication, custom development, and manufacturing services. Our goal is to build lasting partnerships by providing packaging and storage solutions suited to each customer's products.",
         imageAlt: "Our manufacturing facility",

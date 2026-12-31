@@ -63,11 +63,14 @@ export default function ManufacturingInquiryCta({
           <ManufacturingHeading {...c} />
           <WorkstationIllustration variant={2} />
         </div>
-        <div className="rounded-[26px] border border-[#d9c29d] bg-[#fffbf4] p-6 text-foreground shadow-[0_5px_0_#d9c29d,0_22px_40px_-24px_#57241966] sm:p-8">
+        <div className="rounded-[32px] border border-white bg-background p-6 text-foreground shadow-[9px_11px_0_#8d754a,0_30px_45px_-25px_black] sm:p-8">
           <form onSubmit={prepare} className="space-y-6">
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor={id + "name"} className="mb-2 block text-sm font-medium">
+                <label
+                  htmlFor={id + "name"}
+                  className="mb-2 block text-sm font-medium"
+                >
                   {c.name} *
                 </label>
                 <Input
@@ -155,7 +158,9 @@ export default function ManufacturingInquiryCta({
               />
             </div>
             <fieldset>
-              <legend className="mb-3 text-base font-medium">{c.options}</legend>
+              <legend className="mb-3 text-base font-medium">
+                {c.options}
+              </legend>
               <div className="space-y-3">
                 {options.map((option: DiscussionOption) => (
                   <label
@@ -201,7 +206,11 @@ export default function ManufacturingInquiryCta({
               </div>
             </div>
           )}
-          <p role="status" aria-live="polite" className="mt-3 text-sm text-secondary">
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-3 text-sm text-secondary"
+          >
             {message}
           </p>
         </div>

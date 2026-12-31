@@ -26,7 +26,7 @@ export default function CategoryDetailDrawer({
   const p = copy.photos;
 
   return (
-    <div ref={detailRef} className="scroll-mt-40">
+    <div ref={detailRef} className="scroll-mt-24">
       {focus && (
         <ManufacturingSurface className="mt-12 p-7 sm:p-9">
           <div className="grid items-center gap-9 md:grid-cols-2">
@@ -38,7 +38,7 @@ export default function CategoryDetailDrawer({
                   fill
                   unoptimized={focus.kind === "local"}
                   sizes="(max-width:768px) 85vw,40vw"
-                  className="rounded-[30px] bg-white object-contain"
+                  className="object-contain p-7 drop-shadow-[10px_20px_15px_#0004]"
                 />
               ) : (
                 <Images className="size-14 text-muted-foreground" strokeWidth={1.25} />
