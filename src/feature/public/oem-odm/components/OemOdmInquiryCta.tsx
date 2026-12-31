@@ -4,18 +4,11 @@ import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
 
-import {
-  Button,
-  buttonVariants,
-} from "@/src/components/ui/button";
+import { Button, buttonVariants } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { Checkbox } from "@/src/components/ui/checkbox";
 
-import {
-  Section,
-  SectionHeading,
-  SculptedMark,
-} from "./OemOdmUi";
+import { Section, SectionHeading, SculptedMark } from "./OemOdmUi";
 
 import type {
   Approach,
@@ -24,11 +17,7 @@ import type {
   Selection,
 } from "../types/oem-odm.types";
 
-const discussionOptions = [
-  "logo",
-  "packaging",
-  "sample",
-] as const;
+const discussionOptions = ["logo", "packaging", "sample"] as const;
 
 type DiscussionOption = (typeof discussionOptions)[number];
 
@@ -51,28 +40,17 @@ export default function OemOdmInquiryCta({
   const [summary, setSummary] = useState<string>("");
   const [message, setMessage] = useState<string>("");
 
-  function toggleExtra(
-    option: DiscussionOption,
-    checked: boolean,
-  ): void {
-    setExtras(
-      (previous: DiscussionOption[]): DiscussionOption[] => {
-        if (checked) {
-          return previous.includes(option)
-            ? previous
-            : [...previous, option];
-        }
+  function toggleExtra(option: DiscussionOption, checked: boolean): void {
+    setExtras((previous: DiscussionOption[]): DiscussionOption[] => {
+      if (checked) {
+        return previous.includes(option) ? previous : [...previous, option];
+      }
 
-        return previous.filter(
-          (value: DiscussionOption) => value !== option,
-        );
-      },
-    );
+      return previous.filter((value: DiscussionOption) => value !== option);
+    });
   }
 
-  function prepare(
-    event: FormEvent<HTMLFormElement>,
-  ): void {
+  function prepare(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
 
     const fields = new FormData(event.currentTarget);
@@ -80,9 +58,7 @@ export default function OemOdmInquiryCta({
     const name = String(fields.get("name") ?? "").trim();
     const email = String(fields.get("email") ?? "").trim();
     const quantity = String(fields.get("quantity") ?? "").trim();
-    const requirements = String(
-      fields.get("requirements") ?? "",
-    ).trim();
+    const requirements = String(fields.get("requirements") ?? "").trim();
 
     if (!name || !email || !quantity || !requirements) {
       setMessage(c.required);
@@ -90,10 +66,7 @@ export default function OemOdmInquiryCta({
     }
 
     const selectedExtras = extras
-      .map(
-        (option: DiscussionOption): string =>
-          c.choices[option],
-      )
+      .map((option: DiscussionOption): string => c.choices[option])
       .join(", ");
 
     const lines: string[] = [
@@ -122,14 +95,13 @@ export default function OemOdmInquiryCta({
   }
 
   return (
-    <Section id="project-inquiry" dark>
+    <Section id="project-inquiry">
       <div className="grid gap-12 lg:grid-cols-2">
         <div>
           <SectionHeading
             eyebrow={c.eyebrow}
             title={c.title}
             description={c.description}
-            dark
           />
 
           <SculptedMark />
@@ -150,24 +122,18 @@ export default function OemOdmInquiryCta({
               </legend>
 
               <div className="flex gap-3">
-                {(["OEM", "ODM"] as const).map(
-                  (value: Approach) => (
-                    <Button
-                      key={value}
-                      variant={
-                        selection.approach === value
-                          ? "default"
-                          : "outline"
-                      }
-                      aria-pressed={
-                        selection.approach === value
-                      }
-                      onClick={() => onApproach(value)}
-                    >
-                      {value}
-                    </Button>
-                  ),
-                )}
+                {(["OEM", "ODM"] as const).map((value: Approach) => (
+                  <Button
+                    key={value}
+                    variant={
+                      selection.approach === value ? "default" : "outline"
+                    }
+                    aria-pressed={selection.approach === value}
+                    onClick={() => onApproach(value)}
+                  >
+                    {value}
+                  </Button>
+                ))}
               </div>
             </fieldset>
 
@@ -258,50 +224,37 @@ export default function OemOdmInquiryCta({
               </legend>
 
               <div className="space-y-3">
-                {discussionOptions.map(
-                  (option: DiscussionOption) => (
-                    <label
-                      key={option}
-                      className="
+                {discussionOptions.map((option: DiscussionOption) => (
+                  <label
+                    key={option}
+                    className="
                         flex cursor-pointer items-center
                         gap-3 text-sm
                       "
-                    >
-                      <Checkbox
-                        checked={extras.includes(option)}
-                        onCheckedChange={(checked) =>
-                          toggleExtra(
-                            option,
-                            checked === true,
-                          )
-                        }
-                      />
+                  >
+                    <Checkbox
+                      checked={extras.includes(option)}
+                      onCheckedChange={(checked) =>
+                        toggleExtra(option, checked === true)
+                      }
+                    />
 
-                      {c.choices[option]}
-                    </label>
-                  ),
-                )}
+                    {c.choices[option]}
+                  </label>
+                ))}
               </div>
             </fieldset>
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-            >
+            <Button type="submit" size="lg" className="w-full">
               {c.prepare}
             </Button>
 
-            <p className="text-sm leading-7 text-secondary">
-              {c.note}
-            </p>
+            <p className="text-sm leading-7 text-secondary">{c.note}</p>
           </form>
 
           {summary && (
             <div className="mt-7 border-t border-border pt-6">
-              <h3 className="font-serif text-2xl">
-                {c.summary}
-              </h3>
+              <h3 className="font-serif text-2xl">{c.summary}</h3>
 
               <pre
                 className="
@@ -314,29 +267,17 @@ export default function OemOdmInquiryCta({
               </pre>
 
               <div className="flex flex-wrap gap-3">
-                <Button
-                  variant="outline"
-                  onClick={copySummary}
-                >
+                <Button variant="outline" onClick={copySummary}>
                   {message === c.copied ? (
-                    <Check
-                      className="size-4"
-                      aria-hidden="true"
-                    />
+                    <Check className="size-4" aria-hidden="true" />
                   ) : (
-                    <Copy
-                      className="size-4"
-                      aria-hidden="true"
-                    />
+                    <Copy className="size-4" aria-hidden="true" />
                   )}
 
                   {c.copy}
                 </Button>
 
-                <Link
-                  href={data.contactHref}
-                  className={buttonVariants()}
-                >
+                <Link href={data.contactHref} className={buttonVariants()}>
                   {c.contact}
                 </Link>
               </div>
