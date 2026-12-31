@@ -65,7 +65,7 @@ export default function FeaturedProductsSection({
   }, []);
 
   return (
-    <section id="collection" className="scroll-mt-20 relative overflow-hidden bg-[var(--background)] px-6 py-28 text-[var(--foreground)] md:py-36">
+    <section id="collection" className="relative scroll-mt-20 overflow-hidden bg-[var(--background)] px-6 py-28 text-[var(--foreground)] md:py-36">
       <div className="mx-auto max-w-7xl">
         <FeaturedProductsHeader
           canScrollLeft={canScrollLeft}
