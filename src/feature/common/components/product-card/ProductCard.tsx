@@ -20,6 +20,7 @@ import type { CatalogProductCardItem } from "./product-card.types";
 
 interface ProductCardProps {
   product: CatalogProductCardItem;
+  arched?: boolean;
   onInquire?: () => void;
   redirectToInquiryOnAdd?: boolean;
 }
@@ -46,6 +47,7 @@ export default function ProductCard({
   product,
   onInquire,
   redirectToInquiryOnAdd = false,
+  arched = false,
 }: ProductCardProps) {
   const router = useRouter();
   const { locale, t } = useLanguage();
@@ -131,7 +133,11 @@ export default function ProductCard({
         rotateY: reducedMotion ? 0 : rotateY,
         transformPerspective: 1200,
       }}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-surface p-2 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.2)] transition-all duration-500 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_28px_56px_-22px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className={
+        arched
+          ? "group relative flex min-w-0 flex-col overflow-hidden rounded-t-full border border-border bg-white motion-safe:transition-shadow hover:shadow-lg"
+          : "group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-surface p-2 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.2)] transition-all duration-500 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_28px_56px_-22px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      }
     >
       {/* Dynamic specular glare */}
       {!reducedMotion && (
@@ -143,7 +149,13 @@ export default function ProductCard({
       )}
 
       {/* Full-bleed vibrant image frame (~68% of card) */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-gradient-to-br from-accent/15 via-surface-muted to-background">
+      <div
+        className={
+          arched
+            ? "relative aspect-[15/19] w-full overflow-hidden bg-[#fbfaf7]"
+            : "relative aspect-square w-full overflow-hidden rounded-2xl bg-gradient-to-br from-accent/15 via-surface-muted to-background"
+        }
+      >
         <Link
           href={detailsHref}
           aria-label={`${t.productDetails.fullDetails}: ${product.name}`}
@@ -157,7 +169,11 @@ export default function ProductCard({
               loading="lazy"
               decoding="async"
               onError={() => setFailedImage(imageUrl)}
-              className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108 motion-reduce:transition-none"
+              className={
+                arched
+                  ? "h-full w-full object-contain px-3 pt-[26%] pb-9 mix-blend-multiply motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                  : "h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108 motion-reduce:transition-none"
+              }
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
@@ -172,12 +188,22 @@ export default function ProductCard({
           {/* Soft vignette for depth & badge contrast */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+            className={
+              arched
+                ? "hidden"
+                : "pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+            }
           />
         </Link>
 
         {/* Top-left floating badges */}
-        <div className="pointer-events-none absolute left-3 top-3 z-20 flex flex-wrap items-center gap-1.5">
+        <div
+          className={
+            arched
+              ? "pointer-events-none absolute inset-x-2 bottom-2 flex justify-center [&>span:last-child]:hidden"
+              : "pointer-events-none absolute left-3 top-3 z-20 flex flex-wrap items-center gap-1.5"
+          }
+        >
           {product.is_featured && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white shadow-sm">
               <Sparkles className="size-3" aria-hidden="true" />
@@ -196,21 +222,61 @@ export default function ProductCard({
           size="icon"
           onClick={() => router.push(detailsHref)}
           aria-label={`${t.productDetails.fullDetails}: ${product.name}`}
-          className="absolute right-3 top-3 z-20 size-9 rounded-full bg-white/85 text-zinc-900 shadow-md backdrop-blur-md transition-all hover:scale-105 hover:bg-white"
+          className={
+            arched
+              ? "absolute top-[10%] right-[21%] size-8 rounded-full bg-white/75 text-primary/70 hover:bg-white"
+              : "absolute right-3 top-3 z-20 size-9 rounded-full bg-white/85 text-zinc-900 shadow-md backdrop-blur-md transition-all hover:scale-105 hover:bg-white"
+          }
         >
           <ArrowUpRight className="size-4" aria-hidden="true" />
         </Button>
 
         {/* Bottom-left code overlay */}
-        <span className="pointer-events-none absolute bottom-3 left-3 z-20 font-mono text-[10px] font-medium tracking-[0.14em] text-white/95 drop-shadow">
+        <span
+          className={
+            arched
+              ? "pointer-events-none absolute top-[10%] left-[19%] flex h-8 max-w-[43%] items-center truncate font-mono text-[10px] text-secondary"
+              : "pointer-events-none absolute bottom-3 left-3 z-20 font-mono text-[10px] font-medium tracking-[0.14em] text-white/95 drop-shadow"
+          }
+        >
           {product.product_code}
         </span>
       </div>
 
       {/* Compact details panel (~32% of card) */}
-      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 font-serif text-xl font-medium leading-snug tracking-tight text-primary transition-colors group-hover:text-accent">
+      <div
+        className={
+          arched
+            ? "flex min-h-[165px] flex-1 flex-col gap-1 bg-white px-4 py-3"
+            : "flex flex-1 flex-col px-2.5 pb-2 pt-3.5"
+        }
+      >
+        <div
+          className={
+            arched
+              ? "flex min-w-0 flex-col gap-1"
+              : "flex items-start justify-between gap-2"
+          }
+        >
+          {arched && (
+            <div className="flex w-full items-center justify-between gap-1 text-[11px] text-[#946027]">
+              <span className="truncate" title={product.category.name}>
+                {product.category.name}
+              </span>
+              {priceLabel && (
+                <span className="shrink-0 font-medium tabular-nums">
+                  {priceLabel}
+                </span>
+              )}
+            </div>
+          )}
+          <h3
+            className={
+              arched
+                ? "line-clamp-2 w-full wrap-anywhere font-serif text-xl leading-6 text-primary group-hover:text-accent"
+                : "line-clamp-1 font-serif text-xl font-medium leading-snug tracking-tight text-primary transition-colors group-hover:text-accent"
+            }
+          >
             <Link
               href={detailsHref}
               className="rounded outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
@@ -219,7 +285,7 @@ export default function ProductCard({
             </Link>
           </h3>
 
-          {priceLabel && (
+          {!arched && priceLabel && (
             <span className="shrink-0 rounded-full bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent tabular-nums">
               {priceLabel}
             </span>
@@ -227,16 +293,32 @@ export default function ProductCard({
         </div>
 
         {product.short_description && (
-          <p className="mt-1 line-clamp-1 text-xs text-secondary">
+          <p
+            className={
+              arched
+                ? "line-clamp-1 text-xs text-secondary"
+                : "mt-1 line-clamp-1 text-xs text-secondary"
+            }
+          >
             {product.short_description}
           </p>
         )}
 
         {/* Action row */}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div
+          className={
+            arched
+              ? "mt-auto flex items-center gap-2 pt-2"
+              : "mt-auto flex items-center justify-between gap-2 pt-3"
+          }
+        >
           <Link
             href={detailsHref}
-            className="inline-flex items-center gap-1 text-xs font-medium text-primary/80 transition-colors hover:text-accent"
+            className={
+              arched
+                ? "flex min-h-10 flex-1 items-center justify-center gap-1 rounded-md border border-border bg-background px-1 text-center text-xs font-medium hover:bg-primary hover:text-white"
+                : "inline-flex items-center gap-1 text-xs font-medium text-primary/80 transition-colors hover:text-accent"
+            }
           >
             {justAdded
               ? isZh

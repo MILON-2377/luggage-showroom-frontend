@@ -1,22 +1,28 @@
 "use client";
 import { useLanguage } from "@/src/providers";
+import { productGridLayout } from "./ProductGrid";
 export default function ProductGridSkeleton() {
   const { t } = useLanguage();
   return (
     <div
       role="status"
       aria-label={t.productPage.loading}
-      className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+      aria-busy="true"
+      className={productGridLayout}
     >
-      {Array.from({ length: 6 }, (_, i) => (
+      {Array.from({ length: 8 }, (_, i) => (
         <div
           key={i}
           aria-hidden="true"
-          className="rounded-[28px] border border-border bg-surface p-3 motion-safe:animate-pulse"
+          className="relative overflow-hidden rounded-t-full border border-border bg-white"
         >
-          <div className="aspect-square rounded-[22px] bg-surface-muted" />
-          <div className="m-4 h-5 w-2/3 rounded bg-surface-muted" />
-          <div className="m-4 h-3 rounded bg-surface-muted" />
+          <div className="aspect-[15/19] bg-[#fbfaf7]" />
+          <div className="flex min-h-[165px] flex-col gap-2 px-4 py-3">
+            <span className="h-3 w-[46%] rounded bg-[#f4f1e9]" />
+            <span className="h-7 w-3/4 rounded bg-[#f4f1e9]" />
+            <span className="mt-auto h-10 rounded bg-[#f4f1e9]" />
+          </div>
+          <div className="pointer-events-none absolute inset-0 [transform:translateX(100%)] bg-[linear-gradient(110deg,transparent_24%,#e4d8bf38_42%,#ffffffcf_52%,transparent_74%)] motion-safe:animate-in motion-safe:slide-in-from-left-full motion-safe:duration-[1700ms] motion-safe:ease-in-out motion-safe:repeat-infinite motion-reduce:hidden" />
         </div>
       ))}
     </div>
