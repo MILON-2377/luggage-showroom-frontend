@@ -1,15 +1,19 @@
+import ProductionScene from "./ProductionScene";
 import type { ReactNode } from "react";
 import {
   Check,
   Layers3,
-  Search,
   PackageCheck,
   Scissors,
   PenTool,
   ShieldCheck,
 } from "lucide-react";
 import ManufacturingSurface from "./ManufacturingSurface";
-import type { ContentCopy, HeadingCopy, ModelKind } from "../../types/manufacturing.types";
+import type {
+  ContentCopy,
+  HeadingCopy,
+  ModelKind,
+} from "../../types/manufacturing.types";
 export function ManufacturingBlock({
   children,
   id,
@@ -23,7 +27,7 @@ export function ManufacturingBlock({
     <section
       id={id}
       className={
-        "relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
+        "mf-section relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
         (dark ? "bg-[#1b1a17] text-[#f2eadb]" : "bg-background text-foreground")
       }
     >
@@ -62,7 +66,8 @@ export function ManufacturingHeading({
       </h2>
       <p
         className={
-          "mt-6 text-base leading-8 " + (dark ? "text-[#c7c1b6]" : "text-secondary")
+          "mt-6 text-base leading-8 " +
+          (dark ? "text-[#c7c1b6]" : "text-secondary")
         }
       >
         {description}
@@ -79,21 +84,28 @@ export function ManufacturingCards({
 }) {
   return (
     <div className="mt-12 grid gap-8 md:grid-cols-3">
-      {items.map((item, index) => (
-        <ManufacturingSurface key={item.title} dark={dark} className="p-7 sm:p-8">
+      {items.map((item) => (
+        <ManufacturingSurface
+          key={item.title}
+          dark={dark}
+          className="p-7 sm:p-8"
+        >
           <div className="mb-8 flex items-center justify-between">
             <div className="flex size-14 items-center justify-center rounded-[19px] border border-[#f6e6c2] bg-gradient-to-br from-[#f7e8c5] via-[#ccb079] to-[#9c793f] text-[#5c4523] shadow-[3px_4px_0_#8a6b39,inset_1px_1px_2px_#fff9] [transform:rotateY(-15deg)_rotateZ(-6deg)]">
               <Check className="size-6" strokeWidth={1.4} />
             </div>
             <span
               aria-hidden="true"
-              className={"h-px w-12 " + (dark ? "bg-[#c2a26a]/30" : "bg-accent/30")}
+              className={
+                "h-px w-12 " + (dark ? "bg-[#c2a26a]/30" : "bg-accent/30")
+              }
             />
           </div>
           <h3 className="font-serif text-2xl leading-tight">{item.title}</h3>
           <p
             className={
-              "mt-4 text-base leading-8 " + (dark ? "text-[#c7c1b6]" : "text-secondary")
+              "mt-4 text-base leading-8 " +
+              (dark ? "text-[#c7c1b6]" : "text-secondary")
             }
           >
             {item.description}
@@ -103,7 +115,12 @@ export function ManufacturingCards({
     </div>
   );
 }
-export function ProductionObject({ kind, color }: { kind: ModelKind; color: string }) {
+export function ProductionObject({
+  color,
+}: {
+  kind: ModelKind;
+  color: string;
+}) {
   return (
     <div
       aria-hidden="true"
@@ -120,7 +137,14 @@ export function ProductionObject({ kind, color }: { kind: ModelKind; color: stri
     </div>
   );
 }
-const icons = [Layers3, Scissors, PenTool, PackageCheck, ShieldCheck, PackageCheck];
+const icons = [
+  Layers3,
+  Scissors,
+  PenTool,
+  PackageCheck,
+  ShieldCheck,
+  PackageCheck,
+];
 export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
   const Icon = icons[variant % icons.length];
   return (
@@ -136,7 +160,9 @@ export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
             <div
               key={i}
               style={{
-                backgroundColor: ["#ded1b4", "#ae7f85", "#64705c", "#c2a36a"][i],
+                backgroundColor: ["#ded1b4", "#ae7f85", "#64705c", "#c2a36a"][
+                  i
+                ],
                 transform:
                   "translate(" +
                   (i - 1) * 16 +
@@ -179,24 +205,32 @@ export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
 export function ManufacturingStage({
   content,
   variant,
-  dark = false,
 }: {
   content: ContentCopy;
   variant: number;
   dark?: boolean;
 }) {
   return (
-    <ManufacturingBlock dark={dark}>
-      <div
-        className={
-          "grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] " +
-          (variant % 2 ? "lg:[&>div:first-child]:order-2" : "")
-        }
-      >
-        <ManufacturingHeading {...content} dark={dark} />
-        <WorkstationIllustration variant={variant} />
+    <ManufacturingBlock
+      id={variant === 1 ? "manufacturing-process" : "operation-" + variant}
+    >
+      <div className="mf-stage" data-step={variant}>
+        <div>
+          <ManufacturingHeading {...content} />
+          <ProductionScene step={variant} />
+        </div>
+        <div className="mf-notes">
+          {content.items.map((item, index) => (
+            <ManufacturingSurface key={item.title} className="mf-note">
+              <span aria-hidden="true">0{index + 1}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </ManufacturingSurface>
+          ))}
+        </div>
       </div>
-      <ManufacturingCards items={content.items} dark={dark} />
     </ManufacturingBlock>
   );
 }
