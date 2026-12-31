@@ -2,7 +2,6 @@
 
 import { DepthCard } from "./About3D";
 
-import { Flag } from "lucide-react";
 import { useLanguage } from "@/src/providers";
 
 export interface CompanyMilestone {
@@ -24,22 +23,24 @@ export default function CompanyMilestones({
   if (milestones.length === 0) return null;
 
   return (
-    <section className="ap-wrap" aria-label={translations.title}>
-      {milestones.map(({ year, title, description }) => (
-        <DepthCard key={year + title} className="ap-leather" strength={4}>
-          <em>{year}</em>
+    <section id="founding" data-chapter={translations.title}>
+      {milestones.map((m) => (
+        <DepthCard
+          key={m.year + m.title}
+          className="ap-year ap-leather"
+          as="article"
+          strength={3}
+        >
+          <strong>{m.year}</strong>
           <div>
-            <h3>
-              <Flag size={20} />
-              {title}
-            </h3>
-            <p>{description}</p>
+            <h2>{m.title}</h2>
+            <p>{m.description}</p>
           </div>
-          <div aria-hidden="true" className="ap-stamp">
-            <span>
-              C<i>C</i>
+          <span className="ap-pin" aria-hidden="true">
+            <span className="ap-pendant">
+              <span className="ap-seal">CC</span>
             </span>
-          </div>
+          </span>
         </DepthCard>
       ))}
     </section>

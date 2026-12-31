@@ -1,6 +1,6 @@
 "use client";
-
 import Image from "next/image";
+
 import { DepthCard } from "./About3D";
 
 import { useRouter } from "next/navigation";
@@ -60,35 +60,46 @@ export default function CompanyStory({
   ];
 
   return (
-    <section className="ap-wrap ap-pair ap-story">
-      <DepthCard className="ap-team" strength={2}>
-        <Image
-          fill
-          unoptimized
-          src={image || "/manufacturing-atelier/story/team.webp"}
-          alt={imageAlt || translations.imageAlt}
-        />
-      </DepthCard>
-      <div>
-        <small>{translations.eyebrow}</small>
-        <h2>{t.aboutUs.atelier.story}</h2>
-        <p>{introduction}</p>
-        {storyItems.map(({ number, title, description, icon: Icon }) => (
-          <details key={number} open={number === "01"}>
-            <summary>
-              <Icon size={19} />
-              {title}
-            </summary>
-            <p>{description}</p>
-          </details>
-        ))}
-        <Button
-          className="mt-6 bg-[#671426] text-white hover:bg-[#45101b]"
-          onClick={() => router.push("/quote")}
-        >
-          {translations.discussProject}
-          <ArrowUpRight />
-        </Button>
+    <section id="story" data-chapter={translations.eyebrow}>
+      <div className="ap-album">
+        <div>
+          <div className="ap-label">{translations.eyebrow}</div>
+          <h2>{t.aboutUs.profile.story}</h2>
+          <p>{introduction}</p>
+          <DepthCard as="figure" className="ap-team" strength={7}>
+            <div>
+              <Image
+                fill
+                src={image || "/manufacturing-atelier/story/team.webp"}
+                alt={
+                  image
+                    ? imageAlt || translations.imageAlt
+                    : t.aboutUs.profile.photos[3]
+                }
+                sizes="(max-width:850px) 92vw, 50vw"
+              />
+            </div>
+            <figcaption>
+              {t.aboutUs.profile.photos[3]}
+              <b aria-hidden="true">CC</b>
+            </figcaption>
+          </DepthCard>
+        </div>
+        <div className="ap-stories">
+          {storyItems.map((item) => (
+            <DepthCard as="article" strength={3} key={item.number}>
+              <span className="ap-icon">
+                <item.icon />
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </DepthCard>
+          ))}
+          <Button variant="outline" onClick={() => router.push("/inquiry")}>
+            {translations.discussProject}
+            <ArrowUpRight />
+          </Button>
+        </div>
       </div>
     </section>
   );

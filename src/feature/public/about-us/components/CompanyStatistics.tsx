@@ -57,18 +57,21 @@ export default function CompanyStatistics({
   if (statistics.length === 0) return null;
 
   return (
-    <section className="ap-wrap ap-facts" aria-label={translations.title}>
-      <div className="ap-stats">
-        {statistics.map(({ label, value, icon: Icon }) => (
-          <DepthCard key={label} className="ap-tile">
-            <Icon />
-            <div>
-              <strong>{value}</strong>
-              {label}
-            </div>
-          </DepthCard>
-        ))}
-      </div>
+    <section
+      className="ap-stats"
+      id="capacity"
+      data-chapter={translations.eyebrow}
+    >
+      <h2 className="sr-only">{translations.title}</h2>
+      {statistics.map((item) => (
+        <DepthCard key={item.label} as="article">
+          <item.icon />
+          <div>
+            <strong>{item.value}</strong>
+            <p>{item.label}</p>
+          </div>
+        </DepthCard>
+      ))}
     </section>
   );
 }

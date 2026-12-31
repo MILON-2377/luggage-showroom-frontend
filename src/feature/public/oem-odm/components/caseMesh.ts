@@ -2,17 +2,17 @@
 // Each vertex stores model position, projected photo coordinates and surface normal.
 export type Point = [number, number, number];
 type Face = [number, number, number, number];
-export function makeCase(bag: boolean) {
+export function makeCase(bag: boolean, explorer = false) {
   const vertices: Point[] = [],
     normals: Point[] = [],
     uv: number[] = [],
     faces: Face[] = [];
   const tau = Math.PI * 2;
   const signPow = (v: number, n: number) => Math.sign(v) * Math.abs(v) ** n;
-  const center = bag ? -0.31 : -0.05;
-  const w = bag ? 1.04 : 0.83,
-    h = bag ? 0.85 : 1.03,
-    depth = bag ? 0.36 : 0.46;
+  const center = explorer ? 0 : bag ? -0.31 : -0.05;
+  const w = explorer ? 0.505 : bag ? 1.04 : 0.83,
+    h = explorer ? 1.16 : bag ? 0.85 : 1.03,
+    depth = explorer ? 0.19 : bag ? 0.36 : 0.46;
   // Material indices: photo, body, trim, metal, recessed zipper tape, lining.
   function surface(
     n: number,
@@ -20,6 +20,7 @@ export function makeCase(bag: boolean) {
     point: (u: number, v: number) => Point,
     mat: number,
     closed = true,
+    reverseNormals = false,
   ) {
     const start = vertices.length;
     for (let j = 0; j <= m; j++)
@@ -27,10 +28,16 @@ export function makeCase(bag: boolean) {
         const p = point(i / n, j / m);
         vertices.push(p);
         const [x, y] = p;
-        const tx = bag ? 752 + (365 * x) / w : 402 + (208 * x) / w;
-        const ty = bag
-          ? 915 - (311 * (y - center)) / h + (30 * x) / w
-          : 398 - (260 * (y - center)) / h;
+        const tx = explorer
+          ? 400 + (137 * x) / w
+          : bag
+            ? 752 + (365 * x) / w
+            : 402 + (208 * x) / w;
+        const ty = explorer
+          ? 414 - (324 * y) / h
+          : bag
+            ? 915 - (311 * (y - center)) / h + (30 * x) / w
+            : 398 - (260 * (y - center)) / h;
         const scale = bag ? 1536 : 800;
         uv.push(
           Math.round((ty * 768) / scale) * 768 + Math.round((tx * 768) / scale),
@@ -48,7 +55,9 @@ export function makeCase(bag: boolean) {
           ny = az * bx - ax * bz,
           nz = ax * by - ay * bx,
           len = Math.hypot(nx, ny, nz) || 1;
-        normals.push([nx / len, ny / len, nz / len]);
+        // The rear shell follows the front contour in reverse depth.
+        const divisor = explorer && reverseNormals ? -len : len;
+        normals.push([nx / divisor, ny / divisor, nz / divisor]);
         if (i && j) {
           const k = vertices.length - 1;
           faces.push(
@@ -61,6 +70,12 @@ export function makeCase(bag: boolean) {
   }
   function contour(u: number, r: number, z: number): Point {
     const t = tau * u;
+    if (explorer)
+      return [
+        w * r * signPow(Math.cos(t), 0.49),
+        h * r * signPow(Math.sin(t), 0.49),
+        z,
+      ];
     const y =
       signPow(Math.sin(t), bag ? 0.54 : Math.sin(t) > 0 ? 0.87 : 0.41) * r;
     const x =
@@ -80,6 +95,8 @@ export function makeCase(bag: boolean) {
         );
       },
       side === 1 ? 0 : 1,
+      true,
+      side === -1,
     );
   }
   function band(z: number, r: number, thickness: number, mat: number) {
@@ -118,7 +135,10 @@ export function makeCase(bag: boolean) {
       mat,
     );
   }
-  if (bag) {
+  if (explorer) {
+    // Reinforced hinge on the long edge opposite the zip.
+    oval(-w, 0, 0, 0.038, 0.76, 0.094, 1);
+  } else if (bag) {
     // Flat curved strap with raised edges.
     for (const offset of [0, -0.093, 0.093]) {
       surface(
@@ -162,8 +182,24 @@ export function makeCase(bag: boolean) {
       oval(x, -0.12, -0.422, 0.048, 0.6, 0.039, 1);
   }
   for (const s of [-1, 1]) {
-    oval(0.067 * s, center + h + 0.047, 0, 0.081, 0.036, 0.045, 3);
-    oval(0.23 * s, center + h + 0.055, 0, 0.13, 0.023, 0.047, 2);
+    oval(
+      0.067 * s,
+      center + h + (explorer ? 0.036 : 0.047),
+      0,
+      0.081,
+      0.036,
+      0.045,
+      3,
+    );
+    oval(
+      (explorer ? 0.18 : 0.23) * s,
+      center + h + (explorer ? 0.038 : 0.055),
+      0,
+      explorer ? 0.095 : 0.13,
+      0.023,
+      0.047,
+      2,
+    );
   }
   return { vertices, normals, faces, uv };
 }

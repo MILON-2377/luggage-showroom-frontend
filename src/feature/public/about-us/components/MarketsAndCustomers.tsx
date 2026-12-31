@@ -1,9 +1,8 @@
 "use client";
 
-import AboutDispatch from "./AboutDispatch";
 import { DepthCard } from "./About3D";
 
-import { Store, ShoppingBag, Users } from "lucide-react";
+import { Globe2, Store, Boxes, ShoppingCart, Tags } from "lucide-react";
 import { useLanguage } from "@/src/providers";
 
 export interface MarketsAndCustomersProps {
@@ -22,36 +21,64 @@ export default function MarketsAndCustomers({
   const { t } = useLanguage();
   const translations = t.aboutUs.markets;
 
-  const customerIcons = [Store, ShoppingBag, Users, Store, ShoppingBag];
+  const customerIcons = [Globe2, Boxes, Store, ShoppingCart, Tags];
 
   return (
-    <>
-      <section className="ap-wrap ap-pair ap-buyers">
-        <div>
-          <small>{translations.customerTypes}</small>
-          <h2>{t.aboutUs.atelier.buyers}</h2>
-          <p>{t.aboutUs.atelier.intro}</p>
-          {[exportRegions, countries, brands].map(
-            (items, i) =>
-              items.length > 0 && <p key={i}>{items.join(" · ")}</p>,
-          )}
+    <section
+      id="buyers"
+      data-chapter={translations.customerTypes}
+      className="ap-split"
+    >
+      <div>
+        <div className="ap-label">{translations.eyebrow}</div>
+        <h2>{t.aboutUs.profile.customers}</h2>
+        <p>{t.aboutUs.profile.logistics}</p>
+        <div className="ap-road" aria-hidden="true">
+          <Globe2 />
+          <div>
+            <span>
+              <b>CC</b>
+              <i />
+              <i />
+            </span>
+          </div>
+          <Store />
         </div>
-        <div>
-          {customerTypes.map((name, i) => {
-            const Icon = customerIcons[i % customerIcons.length];
-            return (
-              <DepthCard key={name} className="ap-row" strength={2}>
+      </div>
+      <div className="ap-buyers">
+        {customerTypes.map((customer, index) => {
+          const Icon = customerIcons[index % customerIcons.length];
+          return (
+            <DepthCard
+              as="article"
+              className="ap-leather"
+              strength={6}
+              key={customer}
+            >
+              <span aria-hidden="true">
                 <Icon />
-                <div>
-                  <h3>{name}</h3>
-                  <p>{t.aboutUs.atelier.tips[i]}</p>
-                </div>
-              </DepthCard>
-            );
-          })}
-        </div>
-      </section>
-      <AboutDispatch copy={t.aboutUs.atelier.dispatch} />
-    </>
+              </span>
+              <h3>{customer}</h3>
+              <small>0{index + 1}</small>
+            </DepthCard>
+          );
+        })}
+        {exportRegions.length > 0 && (
+          <p>
+            {translations.regions} · {exportRegions.join(", ")}
+          </p>
+        )}
+        {countries.length > 0 && (
+          <p>
+            {translations.countries} · {countries.join(", ")}
+          </p>
+        )}
+        {brands.length > 0 && (
+          <p>
+            {translations.businessPartners} · {brands.join(", ")}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

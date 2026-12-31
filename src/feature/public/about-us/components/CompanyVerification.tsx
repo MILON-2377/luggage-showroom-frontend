@@ -13,8 +13,8 @@ import {
   MapPin,
   Video,
 } from "lucide-react";
-import { buttonVariants } from "@/src/components/ui/button";
-import { cn } from "@/src/lib/utils";
+import Link from "next/link";
+
 import { useLanguage } from "@/src/providers";
 
 export interface CompanyVerificationProps {
@@ -107,54 +107,54 @@ export default function CompanyVerification({
   ];
 
   return (
-    <section className="ap-wrap ap-pair ap-verify">
-      <div>
-        <small>{translations.eyebrow}</small>
-        <h2>{translations.title}</h2>
-        <p>{translations.description}</p>
-        {details.map(({ key, label, value, icon: Icon }) => (
-          <div className="ap-row" key={key}>
-            <Icon />
-            <div>
-              <small>{label}</small>
-              {value}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div>
-        {accessOptions.map((option) => {
-          const Status =
-            option.available === undefined
-              ? Clock3
-              : option.available
-                ? CheckCircle2
-                : CircleMinus;
-          return (
-            <DepthCard key={option.key} className="ap-tile">
-              <h3>
+    <section id="verification" data-chapter={translations.eyebrow}>
+      <div className="ap-label">{translations.eyebrow}</div>
+      <h2>{translations.title}</h2>
+      <div className="ap-split">
+        <DepthCard className="ap-record">
+          <dl>
+            {details.map((item) => (
+              <div key={item.key}>
+                <dt>
+                  <item.icon size={18} />
+                  {item.label}
+                </dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </DepthCard>
+        <div>
+          <p>{translations.description}</p>
+          {accessOptions.map((option) => {
+            const Status =
+              option.available === undefined
+                ? Clock3
+                : option.available
+                  ? CheckCircle2
+                  : CircleMinus;
+            return (
+              <article key={option.key}>
                 <option.icon />
-                {option.title}
-              </h3>
-              <p>
-                <Status size={16} />
-                {option.description}
-              </p>
-              {option.href && (
-                <a
-                  href={option.href}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "mt-3 whitespace-normal",
+                <div>
+                  <h3>{option.title}</h3>
+                  <p>{option.description}</p>
+                  {option.href && (
+                    <a href={option.href}>
+                      {translations.viewVisitInformation}
+                      <ArrowUpRight />
+                    </a>
                   )}
-                >
-                  {translations.viewVisitInformation}
-                  <ArrowUpRight />
-                </a>
-              )}
-            </DepthCard>
-          );
-        })}
+                </div>
+                <Status size={16} />
+              </article>
+            );
+          })}
+          <Link className="ap-link" href="/contact-us#general-enquiry">
+            {t.aboutUs.profile.verify}
+            <ArrowUpRight />
+          </Link>
+        </div>
       </div>
     </section>
   );

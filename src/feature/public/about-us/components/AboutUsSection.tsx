@@ -1,4 +1,6 @@
-import "./about-profile.css";
+import type en from "@/src/providers/dictionaries/en";
+import "./about.css";
+import { AboutGuide, ProductStudy } from "./AboutDisplays";
 import AboutIntroduction, {
   type AboutIntroductionProps,
 } from "./AboutIntroduction";
@@ -28,6 +30,8 @@ import FactoryOfficeGallery, {
 } from "./FactoryOfficeGallery";
 
 export interface AboutUsSectionProps {
+  copy: typeof en.aboutUs;
+  rotation: typeof en.oemOdm.hero;
   introduction: AboutIntroductionProps;
   story: CompanyStoryProps;
   verification: CompanyVerificationProps;
@@ -39,6 +43,8 @@ export interface AboutUsSectionProps {
 }
 
 export default function AboutUsSection({
+  copy,
+  rotation,
   introduction,
   story,
   verification,
@@ -49,12 +55,18 @@ export default function AboutUsSection({
   gallery,
 }: AboutUsSectionProps) {
   return (
-    <div className="about-profile bg-background">
+    <div className="ap-page">
+      <AboutGuide label={copy.profile.sections} />
       <AboutIntroduction {...introduction} />
       {statistics && <CompanyStatistics {...statistics} />}
       <CompanyStory {...story} />
       <CompanyMilestones {...milestones} />
       {team && <OurTeam {...team} />}
+      <ProductStudy
+        copy={copy}
+        rotation={rotation}
+        products={introduction.productFamilies}
+      />
       <FactoryOfficeGallery {...gallery} />
       <MarketsAndCustomers {...markets} />
       <CompanyVerification {...verification} />
