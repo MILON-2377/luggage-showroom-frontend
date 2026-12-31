@@ -92,7 +92,7 @@ export default function TrustStrip({
   }
 
   return (
-    <section
+    <section id="home-trust"
       aria-labelledby={`${id}-heading`}
       className="relative isolate overflow-hidden bg-background px-5 pb-20 pt-12 text-[#281c17] sm:px-8 lg:px-10 lg:pb-[120px] lg:pt-10"
     >

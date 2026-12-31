@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import HomeTencentMap from "./HomeTencentMap";
+import VisitPreview from "./VisitPreview";
 import Link from "next/link";
 import { ContactMethods } from "./ContactMethods";
 import { motion, useSpring, useReducedMotion } from "motion/react";
@@ -10,7 +10,7 @@ import { useLanguage } from "@/src/providers";
 import { Button, buttonVariants } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { cn } from "@/src/lib/utils";
-import { Mail, Phone, MessageCircle, MapPin, Clock3, ArrowUpRight, Check, ArrowDown } from "lucide-react";
+import { Mail, Phone, MessageCircle, MapPin, Clock3, ArrowUpRight, CalendarDays, MapPinCheck, UsersRound, ArrowDown } from "lucide-react";
 
 const contact = {
   whatsapp: "",
@@ -191,17 +191,19 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
         aria-labelledby="contact-heading"
       >
         <div className="mx-auto max-w-[1280px] px-7 max-[720px]:px-5">
-          <div className="flex gap-[14px] pt-[30px] text-[10px] text-secondary">
-            <Link href="/">{data.home}</Link>
-            <span>/</span>
-            <span>{data.breadcrumb}</span>
-          </div>
+          {!home && (
+            <div className="flex gap-[14px] pt-[30px] text-[10px] text-secondary">
+              <Link href="/">{data.home}</Link>
+              <span>/</span>
+              <span>{data.breadcrumb}</span>
+            </div>
+          )}
 
           <div className="grid grid-cols-[1.45fr_1fr] items-center gap-[60px] pt-[65px] pb-[70px] [&_h1]:my-[26px] [&_p]:mb-7 [&_p]:max-w-[490px] max-[1000px]:gap-[25px] max-[720px]:grid-cols-1 max-[720px]:gap-7 max-[720px]:pt-[42px] max-[720px]:pb-[38px]">
             <div>
-              <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+              {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                 {data.introduction.eyebrow}
-              </span>
+              </span>)}
 
               <h1 id="contact-heading" className="my-[26px] font-serif text-[clamp(44px,5.5vw,76px)] font-normal leading-[1.06] tracking-[-0.045em] max-[720px]:text-[49px]">
                 {data.introduction.title}
@@ -280,29 +282,33 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
             </div>
           </div>
 
-          <div className="flex justify-between border-t border-border py-5 text-[8px] tracking-[0.12em] text-secondary max-[720px]:gap-5 max-[720px]:text-[7px] max-[720px]:leading-[1.8]">
-            <span>{data.introduction.footerText}</span>
-            <a href="#contact-methods">
-              {data.introduction.scrollText} <ArrowDown className="inline size-3" aria-hidden="true" />
-            </a>
-          </div>
+          {!home && (
+            <div className="flex justify-between border-t border-border py-5 text-[8px] tracking-[0.12em] text-secondary max-[720px]:gap-5 max-[720px]:text-[7px] max-[720px]:leading-[1.8]">
+              <span>{data.introduction.footerText}</span>
+              <a href="#contact-methods">
+                {data.introduction.scrollText} <ArrowDown className="inline size-3" aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       </section>
 
       <div className="mx-auto max-w-[1280px] px-7 max-[720px]:px-5 pt-[75px] max-[720px]:pt-[45px]">
+        {home && <VisitPreview zh={locale === "zh"} />}
+
         {/* 02–04. Email, telephone and WhatsApp */}
         <ContactMethods data={data} business={business} copied={copied} copyEmail={copyEmail} phoneHref={phoneHref} whatsapp={contact.whatsapp} />
 
         {/* 05–08. Addresses, hours and response time */}
         <section
-          className="my-[65px] grid grid-cols-[1.1fr_1fr] gap-[70px] border-t border-border pt-10 [&_article+article]:border-t [&_article+article]:border-border [&_article+article]:pt-[30px] [&_p]:my-2.5 [&_p]:text-xs max-[1000px]:gap-[35px] max-[720px]:my-10 max-[720px]:grid-cols-1 max-[720px]:gap-[35px]"
-          aria-label={data.locations.label}
+          className={home ? "my-12 grid gap-8 border-t border-border pt-8 md:grid-cols-2" : "my-[65px] grid grid-cols-[1.1fr_1fr] gap-[70px] border-t border-border pt-10 [&_article+article]:border-t [&_article+article]:border-border [&_article+article]:pt-[30px] [&_p]:my-2.5 [&_p]:text-xs max-[1000px]:gap-[35px] max-[720px]:my-10 max-[720px]:grid-cols-1 max-[720px]:gap-[35px]"}
+          aria-label={home ? data.businessHours.label : data.locations.label}
         >
-          <div className="grid gap-8">
+          {!home && <div className="grid gap-8">
             <article>
-              <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+              {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                 {data.locations.headOffice.label}
-              </span>
+              </span>)}
 
               <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.locations.headOffice.title}</h3>
 
@@ -310,9 +316,9 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
             </article>
 
             <article>
-              <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+              {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                 {data.locations.factory.label}
-              </span>
+              </span>)}
 
               <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.locations.factory.title}</h3>
 
@@ -321,13 +327,13 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
                   data.locations.factory.pendingAddress}
               </address>
             </article>
-          </div>
+          </div>}
 
-          <div className="grid gap-8 max-[720px]:border-t max-[720px]:border-border max-[720px]:pt-[30px]">
+          <div className={home ? "contents" : "grid gap-8 max-[720px]:border-t max-[720px]:border-border max-[720px]:pt-[30px]"}>
             <article>
-              <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+              {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                 {data.businessHours.label}
-              </span>
+              </span>)}
 
               <div className="mt-4 flex items-center gap-[15px] text-sm [&_b]:mt-[5px] [&_b]:block [&_b]:text-[10px] [&_b]:font-normal [&_b]:text-accent">
                 <Icon kind="clock" />
@@ -344,9 +350,9 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
             </article>
 
             <article>
-              <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+              {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
                 {data.responseTime.label}
-              </span>
+              </span>)}
 
               <h3 className="my-3 font-serif text-2xl font-normal leading-[1.35]">{data.responseTime.title}</h3>
 
@@ -360,13 +366,13 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
 
         {/* 09. Factory visits */}
         <section
-          className="grid grid-cols-[1.1fr_1fr] gap-[70px] rounded-[4px] bg-primary p-[50px] text-background [&_h2]:text-[44px] [&_p]:text-xs [&_p]:text-white/60 [&_ol]:m-0 [&_ol]:list-none [&_ol]:self-center [&_ol]:p-0 [&_li]:flex [&_li]:gap-6 [&_li]:border-b [&_li]:border-white/10 [&_li]:py-5 [&_li:last-child]:border-0 [&_li>span]:pt-[7px] [&_li>span]:font-serif [&_li>span]:text-xl [&_li>span]:text-accent [&_li>span]:italic [&_li_h3]:mt-0 [&_li_h3]:mb-[5px] [&_li_h3]:text-[21px] [&_li_p]:m-0 [&_li_p]:text-[11px] max-[1000px]:gap-[35px] max-[1000px]:p-[35px] max-[720px]:grid-cols-1 max-[720px]:gap-[25px] max-[720px]:px-6 max-[720px]:py-[30px] max-[720px]:[&_h2]:text-[38px]"
+          className={home ? "cc-visit" : "grid grid-cols-[1.1fr_1fr] gap-[70px] rounded-[4px] bg-primary p-[50px] text-background [&_h2]:text-[44px] [&_p]:text-xs [&_p]:text-white/60 [&_ol]:m-0 [&_ol]:list-none [&_ol]:self-center [&_ol]:p-0 [&_li]:flex [&_li]:gap-6 [&_li]:border-b [&_li]:border-white/10 [&_li]:py-5 [&_li:last-child]:border-0 [&_li>span]:pt-[7px] [&_li>span]:font-serif [&_li>span]:text-xl [&_li>span]:text-accent [&_li>span]:italic [&_li_h3]:mt-0 [&_li_h3]:mb-[5px] [&_li_h3]:text-[21px] [&_li_p]:m-0 [&_li_p]:text-[11px] max-[1000px]:gap-[35px] max-[1000px]:p-[35px] max-[720px]:grid-cols-1 max-[720px]:gap-[25px] max-[720px]:px-6 max-[720px]:py-[30px] max-[720px]:[&_h2]:text-[38px]"}
           aria-labelledby="visit-heading"
         >
           <div>
-            <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+            {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
               {data.factoryVisit.eyebrow}
-            </span>
+            </span>)}
 
             <h2 id="visit-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">
               {data.factoryVisit.title}
@@ -388,8 +394,11 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
           </div>
 
           <ol>
-            {data.factoryVisit.steps.map((step) => (
+            {data.factoryVisit.steps.map((step, index) => {
+              const Icon = [UsersRound, CalendarDays, MapPinCheck][index] ?? MapPinCheck;
+              return (
               <li key={step.number}>
+                {home && <span className="cc-brass" aria-hidden="true"><Icon /></span>}
                 <span>{step.number}</span>
 
                 <div>
@@ -397,11 +406,12 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
                   <p className="text-[13px] leading-[1.9] text-secondary">{step.description}</p>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </section>
 
-        {home ? <HomeTencentMap /> : (
+        {!home && (
         <section
           className="my-[70px] max-[720px]:my-[45px]"
           aria-labelledby="map-heading"
@@ -482,9 +492,9 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
           aria-labelledby="enquiry-heading"
         >
           <div>
-            <span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
+            {!home && (<span className="block text-[9px] leading-[1.8] tracking-[0.2em] text-accent">
               {data.form.eyebrow}
-            </span>
+            </span>)}
 
             <h2 id="enquiry-heading" className="my-3 font-serif text-[clamp(30px,3.2vw,43px)] font-normal leading-[1.2] tracking-[-0.03em]">
               {data.form.title}
@@ -602,8 +612,30 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
           </form>
         </section>
 
+        {home && (
+          <div id="partnership-cta" className="cc-editorial pb-16 flex flex-col items-start justify-between gap-6 border-t border-border pt-10 md:flex-row md:items-center">
+            <div>
+              <h3 className="text-2xl font-semibold text-primary">
+                {t.whyPartner.ctaTitle}
+              </h3>
+
+              <p className="mt-2 text-sm leading-7 text-secondary">
+                {t.whyPartner.ctaDescription}
+              </p>
+            </div>
+
+            <Link
+              href="/about-us"
+              className="inline-flex shrink-0 items-center gap-3 rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-white transition hover:bg-accent"
+            >
+              {t.whyPartner.cta}
+              <span>→</span>
+            </Link>
+          </div>
+        )}
+
         {/* 12. Social media */}
-        <section
+        {!home && <section
           className="flex items-center justify-between gap-10 border-t border-border pt-[45px] pb-[65px] [&_h2]:text-[34px] [&_p]:text-[11px] max-[720px]:flex-col max-[720px]:items-start max-[720px]:gap-5 max-[720px]:pb-[45px] max-[720px]:[&_h2]:text-[30px]"
           aria-labelledby="social-heading"
         >
@@ -647,7 +679,7 @@ export default function ContactUsSection({ home = false }: { home?: boolean }) {
               </div>
             )}
           </div>
-        </section>
+        </section>}
       </div>
     </div>
   );

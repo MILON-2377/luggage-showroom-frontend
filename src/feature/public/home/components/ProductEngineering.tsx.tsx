@@ -83,7 +83,7 @@ export default function ProductEngineering({ images = defaultImages, artworkSrc 
             <p className="mt-5 max-w-[510px] text-sm leading-6 text-[#44382c] sm:text-base sm:leading-7">{copy.description}</p>
           </div>
           <div className="hidden shrink-0 text-right lg:block">
-            <p className="text-[9px] font-medium uppercase tracking-[.2em]">{c.eyebrow} / {String(index + 1).padStart(2,"0")}</p>
+
             <div className="mt-8 flex justify-end gap-5">{copy.topics.map((label,number) => <Button key={label} variant="ghost" className="h-9 rounded-none border-b border-transparent px-1 text-xs font-normal text-[#3e2a23] hover:border-[#793442] hover:bg-transparent hover:text-[#793442]" aria-expanded={topic === number} aria-controls="engineering-campaign-details" onClick={event => openDetail(number,event.currentTarget)}>{label}</Button>)}</div>
           </div>
         </header>

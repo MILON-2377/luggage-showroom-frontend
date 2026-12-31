@@ -660,6 +660,7 @@ export default function CustomizationSection({
 
   return (
     <section
+      id="atelier"
       ref={root}
       aria-labelledby={`${id}-title`}
       className="relative isolate overflow-hidden bg-background text-[#2b211b]"

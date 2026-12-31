@@ -113,75 +113,9 @@ export default function ManufacturingCapabilities({ media, manifestSrc = "/manuf
   const cta = cn(buttonVariants({variant:"outline"}),"group h-auto min-h-14 justify-between gap-5 whitespace-normal rounded-full border-[#d7b37b] bg-gradient-to-b from-[#842c3b] to-[#3f111f] py-1.5 pl-6 pr-1.5 font-serif text-lg font-normal text-[#fce9c6] shadow-[0_0_0_3px_#ab87562b,inset_0_1px_0_#ffebbd80,0_5px_12px_#4b20252b] hover:bg-[#752536] hover:text-[#fff3dc]");
 
   return <>
-    <section className="bg-background py-20 md:py-28"><div className="mx-auto max-w-7xl px-5 md:px-8">
-        {/* Section Heading */}
-        <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-              {data.eyebrow}
-            </span>
 
-            <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight text-primary md:text-5xl">
-              {data.title}
-            </h2>
-          </div>
-
-          <p className="max-w-md text-sm leading-7 text-secondary md:text-base">
-            {data.description}
-          </p>
-        </div>
-{/* Full-width Manufacturing Video */}
-<div className="group relative mb-16 h-[300px] overflow-hidden rounded-2xl bg-surface md:h-[480px]">
-
-  {/* Background Video */}
-  <video
-    className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-    autoPlay
-    muted
-    loop
-    playsInline
-    controls
-    preload="auto"
-    poster="/manufacturing-factory.jpg"
-    aria-label="Luggage manufacturing factory production video"
-  >
-    <source
-      src="/manufacturing-factory.mp4"
-      type="video/mp4"
-    />
-    Your browser does not support HTML video.
-  </video>
-
-  {/* Dark Overlay */}
-  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-
-  {/* Video Content */}
-  <div className="pointer-events-none absolute inset-0 flex flex-col justify-end p-7 md:max-w-2xl md:p-12">
-    <span className="text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
-      {data.imageEyebrow}
-    </span>
-
-    <h3 className="mt-4 max-w-xl text-3xl font-semibold leading-tight text-white md:text-5xl">
-      {data.imageTitle}
-    </h3>
-
-    <p className="mt-4 max-w-lg text-sm leading-7 text-white/80">
-      {data.imageDescription}
-    </p>
-  </div>
-
-  {/* Video Label */}
-  <div className="pointer-events-none absolute right-6 top-6 hidden rounded-full border border-white/30 bg-black/30 px-5 py-2 text-xs font-medium tracking-wider text-white backdrop-blur-sm md:block">
-    {data.imageLabel}
-  </div>
-
-</div>
-
-
-
-    </div></section>
     <Dialog open={open} modal={pinned} onOpenChange={next => { if(!next)close(); }}>
-      <section ref={root} className="relative isolate overflow-hidden bg-[#f4ebdc] text-[#30211b]">
+      <section id="home-production" ref={root} className="relative isolate overflow-hidden bg-[#f4ebdc] text-[#30211b]">
         <Image src="/manufacturing-atelier/background.webp" alt="" fill unoptimized sizes="100vw" className="pointer-events-none -z-10 object-cover"/>
         <div className="mx-auto max-w-[1680px] px-5 pb-10 pt-16 sm:px-8 lg:px-12 lg:pt-20">
           <div className="grid items-center gap-10 lg:grid-cols-[.83fr_1.45fr] lg:gap-12">

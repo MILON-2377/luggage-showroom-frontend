@@ -1,6 +1,7 @@
 
 "use client";
 
+import { ShieldCheck, Layers3, Settings2, Gauge, ClipboardCheck } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,14 +15,14 @@ export default function QualityAssuranceTesting() {
   const currentTab = data.tabs[activeTab] || data.tabs[0];
 
   return (
-    <section id="quality-control" className="scroll-mt-24 bg-background py-20 md:py-28">
+    <section id="quality-control" className="cc-editorial scroll-mt-24 bg-background py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         
         {/* Section Header */}
         <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-              {data.eyebrow}
+              {data.eyebrow.replace(/^07[.、\s]+/, "")}
             </span>
 
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-primary md:text-5xl">
@@ -34,13 +35,13 @@ export default function QualityAssuranceTesting() {
               {data.description}
             </p>
             <span className="mt-3 inline-block text-xs font-medium text-accent">
-              💡 {data.interactiveHint}
+              {data.interactiveHint}
             </span>
           </div>
         </div>
 
         {/* Impact Metrics Bar */}
-        <div className="mb-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="cc-testing-stats mb-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {data.stats.map((stat, idx) => (
             <div
               key={idx}
@@ -60,12 +61,13 @@ export default function QualityAssuranceTesting() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
           
           {/* Left Navigation Tabs (5 Cols) */}
-          <div className="flex flex-col gap-3 lg:col-span-5">
+          <div className="cc-testing-list flex flex-col gap-3 lg:col-span-5">
             {data.tabs.map((tab, index) => {
+              const StageIcon = [Layers3, Settings2, Gauge, ClipboardCheck][index] ?? ShieldCheck;
               const isActive = activeTab === index;
               return (
                 <button
-                  key={tab.id}
+                  key={tab.id} aria-pressed={isActive}
                   onClick={() => setActiveTab(index)}
                   className={`group text-left rounded-2xl border p-5 transition-all duration-300 flex items-center justify-between ${
                     isActive
@@ -73,7 +75,8 @@ export default function QualityAssuranceTesting() {
                       : "border-border bg-surface text-primary hover:border-primary/40 hover:bg-surface-muted"
                   }`}
                 >
-                  <div>
+                  <span className="cc-brass" aria-hidden="true"><StageIcon /></span>
+                  <div className="min-w-0 flex-1">
                     <div className={`text-xs font-bold tracking-widest uppercase ${isActive ? "text-accent" : "text-accent"}`}>
                       Stage 0{index + 1}
                     </div>
@@ -94,7 +97,7 @@ export default function QualityAssuranceTesting() {
           </div>
 
           {/* Right Active Lab Showcase Card (7 Cols) */}
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 md:p-8 lg:col-span-7 shadow-sm">
+          <div className="cc-lab flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 md:p-8 lg:col-span-7 shadow-sm">
             <div>
               {/* Top Banner inside showcase */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
@@ -112,7 +115,7 @@ export default function QualityAssuranceTesting() {
               </div>
 
               {/* Real Testing Photography */}
-              <div className="relative mt-6 h-64 w-full overflow-hidden rounded-xl bg-surface-muted md:h-72">
+              <div key={currentTab.id} className="cc-scan relative mt-6 h-64 w-full overflow-hidden rounded-xl bg-surface-muted md:h-72">
                 <Image
                   src={currentTab.image}
                   alt={currentTab.imageAlt}
@@ -154,8 +157,8 @@ export default function QualityAssuranceTesting() {
         </div>
 
         {/* Quality Dossier Callout Banner */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-surface p-8 md:flex-row md:p-10">
-          <div className="max-w-xl">
+        <div className="cc-dossier mt-16 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-surface p-8 md:flex-row md:p-10">
+          <span className="cc-medallion" aria-hidden="true"><ShieldCheck size={38}/></span><div className="max-w-xl">
             <span className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
               Wholesale Assurance
             </span>

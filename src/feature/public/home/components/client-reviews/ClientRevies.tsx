@@ -14,7 +14,6 @@ export default function ClientReviews() {
 
   return (
     <section aria-labelledby="partner-reviews-title" className="relative isolate overflow-hidden bg-background py-12 text-[#700d19] md:py-20">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[url('/footer/atelier.webp')] bg-size-[auto_210%] bg-center opacity-45" />
       <div className="mx-auto grid max-w-[1480px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-[32%_1fr] lg:gap-x-[4%] lg:gap-y-10 lg:px-14">
         <header className="text-center lg:self-end lg:text-left">
           <p className="flex items-center justify-center gap-5 font-serif text-xs uppercase tracking-[.21em] text-[#754518] before:h-px before:w-14 before:bg-[#bb8848] lg:justify-start lg:text-base">

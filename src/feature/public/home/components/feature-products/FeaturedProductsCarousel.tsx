@@ -1,5 +1,7 @@
 "use client";
 
+import "./FeaturedArch.css";
+
 import type { RefObject } from "react";
 
 import ProductCard from "@/src/feature/common/components/product-card/ProductCard";
@@ -24,10 +26,7 @@ export default function FeaturedProductsCarousel({
       className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 pt-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((item) => (
-        <div
-          key={item.product_id || item.slug}
-          className="min-w-[300px] flex-1 snap-start sm:min-w-[340px] lg:min-w-[calc(25%-18px)]"
-        >
+        <div key={item.product_id || item.slug} className="cc-home-slot">
           <ProductCard product={item} redirectToInquiryOnAdd />
         </div>
       ))}
