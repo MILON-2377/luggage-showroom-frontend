@@ -1401,7 +1401,7 @@ security: {
       manufacturing: "Manufacturing",
       services: "Services",
       aboutUs: "About Us",
-      contact: "Contact",
+      contact: "Contact Us",
     },
   },
 
