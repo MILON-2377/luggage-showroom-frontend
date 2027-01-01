@@ -1,5 +1,7 @@
+import ProductionScene from "./ProductionScene";
 import type { ReactNode } from "react";
 import {
+  Check,
   Layers3,
   PackageCheck,
   Scissors,
@@ -25,10 +27,8 @@ export function ManufacturingBlock({
     <section
       id={id}
       className={
-        "work-block relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
-        (dark
-          ? "work-dark bg-[#1b1a17] text-[#f2eadb]"
-          : "bg-background text-foreground")
+        "mf-section relative isolate scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 " +
+        (dark ? "bg-[#1b1a17] text-[#f2eadb]" : "bg-background text-foreground")
       }
     >
       <div
@@ -51,7 +51,7 @@ export function ManufacturingHeading({
   dark = false,
 }: HeadingCopy & { dark?: boolean }) {
   return (
-    <div className="work-heading max-w-3xl">
+    <div className="max-w-3xl">
       <p
         className={
           "flex items-center gap-3 text-sm font-medium tracking-[0.13em] " +
@@ -83,8 +83,8 @@ export function ManufacturingCards({
   dark?: boolean;
 }) {
   return (
-    <div className="work-notes mt-12 grid gap-8 md:grid-cols-3">
-      {items.map((item, index) => (
+    <div className="mt-12 grid gap-8 md:grid-cols-3">
+      {items.map((item) => (
         <ManufacturingSurface
           key={item.title}
           dark={dark}
@@ -92,9 +92,7 @@ export function ManufacturingCards({
         >
           <div className="mb-8 flex items-center justify-between">
             <div className="flex size-14 items-center justify-center rounded-[19px] border border-[#f6e6c2] bg-gradient-to-br from-[#f7e8c5] via-[#ccb079] to-[#9c793f] text-[#5c4523] shadow-[3px_4px_0_#8a6b39,inset_1px_1px_2px_#fff9] [transform:rotateY(-15deg)_rotateZ(-6deg)]">
-              <span aria-hidden="true" className="font-serif text-2xl italic">
-                0{index + 1}
-              </span>
+              <Check className="size-6" strokeWidth={1.4} />
             </div>
             <span
               aria-hidden="true"
@@ -152,7 +150,7 @@ export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
   return (
     <div
       aria-hidden="true"
-      className="work-figure relative mx-auto flex aspect-[4/3] w-full max-w-[390px] items-center justify-center [perspective:900px]"
+      className="relative mx-auto flex aspect-[4/3] w-full max-w-[390px] items-center justify-center [perspective:900px]"
     >
       <div className="absolute bottom-[10%] h-10 w-[65%] rounded-[50%] bg-black/20 blur-xl" />
       <div className="absolute bottom-[11%] h-12 w-[75%] rounded-[50%] border border-[#d6b982]/70 bg-gradient-to-r from-[#c3a56b] via-[#f0ddb7] to-[#8a6c3c] [transform:rotateX(65deg)]" />
@@ -207,24 +205,32 @@ export function WorkstationIllustration({ variant = 0 }: { variant?: number }) {
 export function ManufacturingStage({
   content,
   variant,
-  dark = false,
 }: {
   content: ContentCopy;
   variant: number;
   dark?: boolean;
 }) {
   return (
-    <ManufacturingBlock dark={dark}>
-      <div
-        className={
-          "grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] " +
-          (variant % 2 ? "lg:[&>div:first-child]:order-2" : "")
-        }
-      >
-        <ManufacturingHeading {...content} dark={dark} />
-        <WorkstationIllustration variant={variant} />
+    <ManufacturingBlock
+      id={variant === 1 ? "manufacturing-process" : "operation-" + variant}
+    >
+      <div className="mf-stage" data-step={variant}>
+        <div>
+          <ManufacturingHeading {...content} />
+          <ProductionScene step={variant} />
+        </div>
+        <div className="mf-notes">
+          {content.items.map((item, index) => (
+            <ManufacturingSurface key={item.title} className="mf-note">
+              <span aria-hidden="true">0{index + 1}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </ManufacturingSurface>
+          ))}
+        </div>
       </div>
-      <ManufacturingCards items={content.items} dark={dark} />
     </ManufacturingBlock>
   );
 }
