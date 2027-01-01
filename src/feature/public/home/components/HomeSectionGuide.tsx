@@ -1,20 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  ChevronDown,
+  Factory,
+  Handshake,
+  House,
+  Layers3,
+  PackageCheck,
+  Palette,
+  PencilRuler,
+  ShieldCheck,
+} from "lucide-react";
+import { useLanguage } from "@/src/providers";
 
 const sections = [
-  { id: "hero", label: "Hero" },
-  { id: "collection", label: "Our Collection" },
-  { id: "trust", label: "Trust" },
-  { id: "customization", label: "Customization" },
-  { id: "engineering", label: "Product Engineering" },
-  { id: "manufacturing", label: "Manufacturing" },
-  { id: "quality-control", label: "Quality Control" },
-  { id: "partnership", label: "Partnership" },
-];
+  { id: "hero", Icon: House },
+  { id: "collection", Icon: Layers3 },
+  { id: "trust", Icon: ShieldCheck },
+  { id: "customization", Icon: Palette },
+  { id: "engineering", Icon: PencilRuler },
+  { id: "manufacturing", Icon: Factory },
+  { id: "quality-control", Icon: PackageCheck },
+  { id: "partnership", Icon: Handshake },
+] as const;
 
 export default function HomeSectionGuide() {
-  const [active, setActive] = useState(sections[0].id);
+  const { t } = useLanguage();
+  const labels = t.homeSectionGuide;
+  const [active, setActive] = useState<string>(sections[0].id);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -48,43 +62,74 @@ export default function HomeSectionGuide() {
 
   return (
     <nav
-      aria-label="Homepage sections"
-      className="fixed right-5 top-20 z-[60] sm:right-7 sm:top-24"
+      aria-label={labels.navigation}
+      className="fixed top-[89px] right-[clamp(12px,3vw,54px)] z-40 max-w-[calc(100vw-24px)]"
     >
-      {open && (
-        <div className="absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 rounded-[18px] border border-[#d8b477]/70 bg-[#fff8e9] p-2 shadow-[0_18px_35px_#3b1b2033]">
-          {sections.map((section, index) => (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => selectSection(section.id)}
-              className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] transition ${active === section.id ? "bg-[#74172c] text-[#ffe8af]" : "text-[#6d3b35] hover:bg-[#f0dfc2]"}`}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <span>{section.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="group flex min-w-[218px] items-center gap-3 rounded-full border border-[#e5bd74]/80 bg-[linear-gradient(135deg,#7b1c31,#3c0e1b_65%,#6e1a2c)] px-3 py-2 text-[#fff0c9] shadow-[0_8px_0_#45131d,0_14px_25px_#35101944,inset_0_1px_0_#fff2ba66] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transform-none"
+        className="group relative flex max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-[#4b0b15] bg-[#570e1c] bg-[linear-gradient(135deg,#b65a4830,#36041170),url('/reviews/burgundy-leather.webp')] bg-center bg-size-[435px] py-[5px] pr-[15px] pl-[7px] text-[#ffe4ad] shadow-[inset_0_2px_3px_#ffcc9970,inset_0_-3px_4px_#200007b3,0_2px_#370811,0_4px_#cfa365,0_9px_20px_-5px_#43102259] before:pointer-events-none before:absolute before:inset-1 before:rounded-full before:border before:border-dashed before:border-[#edc582c9] before:shadow-[inset_0_0_3px_#22001090] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#b38340] motion-safe:transition-transform motion-safe:duration-250 motion-safe:hover:[transform:perspective(500px)_rotateX(6deg)_translateY(-2px)] motion-safe:active:translate-y-0.5 lg:gap-[11px] lg:py-2 lg:pr-[17px] lg:pl-[9px]"
       >
-        <span className="rounded-full border border-[#f3d18e]/70 bg-[#541323] px-2 py-1 font-serif text-xs italic text-[#ffe5a8]">
-          {String(activeIndex + 1).padStart(2, "0")} /{" "}
-          {String(sections.length).padStart(2, "0")}
+        <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-[#3106109c] [font:italic_15px_Georgia] tabular-nums lg:size-[38px] lg:text-[17px]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 40 40"
+            fill="none"
+            strokeWidth="2.5"
+            className="absolute inset-0 size-full -rotate-90"
+          >
+            <circle cx="20" cy="20" r="18" stroke="#f6d59b40" />
+            <circle
+              cx="20"
+              cy="20"
+              r="18"
+              pathLength={sections.length}
+              stroke="#ffda8a"
+              strokeLinecap="round"
+              strokeDasharray={sections.length}
+              strokeDashoffset={sections.length - activeIndex - 1}
+              className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-550 motion-safe:ease-[cubic-bezier(.23,1,.32,1)]"
+            />
+          </svg>
+          {String(activeIndex + 1).padStart(2, "0")}
         </span>
-        <span className="flex-1 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-[#fff3d2]">
-          {current.label}
-        </span>
+        <strong className="text-sm leading-[1.2] font-medium text-[#fff5da] [text-shadow:0_1px_2px_#240009]">
+          {labels[current.id]}
+        </strong>
         <span
-          className={`grid size-6 place-items-center rounded-full border border-[#f3d18e]/55 text-sm transition-transform duration-300 group-hover:translate-y-0.5 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#ffefbb,#c68c3b_50%,#ffdfa2)] pr-[3px] [font:14px_Georgia] tracking-[-3px] text-[#641123] shadow-[inset_0_0_0_2px_#f4d08d,inset_0_0_0_3px_#995f27,0_2px_3px_#22000a] [text-shadow:0_1px_#fff1c0] lg:size-7 lg:pr-1 lg:text-base lg:tracking-[-4px]"
         >
-          ⌄
+          CC
         </span>
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className="shrink-0 motion-safe:transition-transform motion-safe:duration-250 group-aria-expanded:rotate-180"
+        />
       </button>
+      {open && (
+        <div className="absolute top-full right-0 mt-3 max-h-[calc(100dvh-170px)] w-[min(250px,90vw)] overflow-y-auto overscroll-contain rounded-[20px] border border-[#dac398] bg-[linear-gradient(140deg,#fffdf7,#f8efdf)] p-2 shadow-[0_3px_#c5a16a,0_14px_30px_#2b080f33]">
+          {sections.map(({ id, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={active === id ? "location" : undefined}
+              onClick={() => selectSection(id)}
+              className="group flex min-h-[46px] w-full cursor-pointer items-center gap-3 rounded-[13px] px-3.5 py-2.5 text-left text-sm text-[#541226] transition-colors hover:bg-[#f0e3cc] focus-visible:outline-2 focus-visible:outline-[#b38340] aria-[current=location]:bg-[#601328] aria-[current=location]:text-[#fff9e9] aria-[current=location]:after:ml-auto aria-[current=location]:after:size-1.5 aria-[current=location]:after:rounded-full aria-[current=location]:after:bg-[#fbd897]"
+            >
+              <Icon
+                aria-hidden="true"
+                size={18}
+                strokeWidth={1.6}
+                className="shrink-0 text-[#935d30] group-aria-[current=location]:text-[#ffda92]"
+              />
+              {labels[id]}
+            </button>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }

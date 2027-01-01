@@ -2049,6 +2049,18 @@ security: {
     }
   },
 
+  homeSectionGuide: {
+    navigation: "Homepage sections",
+    hero: "Hero",
+    collection: "Our Collection",
+    trust: "Trust",
+    customization: "Customization",
+    engineering: "Product Engineering",
+    manufacturing: "Manufacturing",
+    "quality-control": "Quality Control",
+    partnership: "Partnership",
+  },
+
   hero: {
     announcement: "THE NEW EXPRESSION OF EVERYDAY LUXURY — COLLECTION N° 01 — A DESIGN CONCEPT",
     eyebrow: "●   SCULPTED TO BE REMEMBERED",
